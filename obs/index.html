@@ -15,6 +15,9 @@
   font-style: normal;
   font-display: swap;
 }
+@font-face { font-family: "MKW Bungee"; src: url("fonts/bungee/bungee-latin-400-normal.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "MKW Pacifico"; src: url("fonts/pacifico/pacifico-latin-400-normal.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "MKW Press Start 2P"; src: url("fonts/press-start-2p/press-start-2p-latin-400-normal.woff2") format("woff2"); font-display: swap; }
 :root {
   --red: #ff3b30;
   --black: #000;
@@ -67,6 +70,7 @@ nav a:hover { background: #222; }
 /* Controls */
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 32px; }
 .field { display: block; }
+.field[hidden] { display: none; }
 .field > .lbl { display: block; font-family: var(--head); font-weight: 700; font-size: 18px; margin-bottom: 8px; }
 .field .help { font-size: 14px; color: var(--muted); margin: 6px 0 0; }
 textarea, select { width: 100%; font: inherit; font-size: 18px; padding: 12px; border: 2px solid #bbb; border-radius: 10px; background: #fff; color: var(--ink); }
@@ -85,6 +89,7 @@ input[type=range] { width: 100%; height: 44px; accent-color: var(--red); }
 .file-btn:focus-within { outline: 3px solid var(--red); outline-offset: 3px; }
 .status { font-size: 15px; color: #b00020; min-height: 1.4em; margin: 6px 0 0; }
 .private { font-weight: 700; }
+.fonts button { font-size: 18px; }
 
 .dl { margin-top: 28px; }
 ol.steps { padding-left: 1.3em; margin: 0 0 14px; }
@@ -157,6 +162,38 @@ footer p { margin: 4px 0; }
       </div>
 
       <div class="field">
+        <span class="lbl" id="look-l">Look</span>
+        <div class="seg" role="group" aria-labelledby="look-l" data-k="look">
+          <button type="button" data-v="led">LED dots</button>
+          <button type="button" data-v="smooth">Smooth text</button>
+        </div>
+      </div>
+
+      <div class="field" id="styleF">
+        <span class="lbl" id="style-l">Style</span>
+        <div class="seg" role="group" aria-labelledby="style-l" data-k="style">
+          <button type="button" data-v="plain">Plain</button>
+          <button type="button" data-v="neon">Neon glow</button>
+          <button type="button" data-v="outline">Outline</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="lbl" id="font-l">Font</span>
+        <div class="seg fonts" role="group" aria-labelledby="font-l" data-k="font">
+          <button type="button" data-v="inter" style="font-family:'MKW Inter';font-weight:700">Inter Bold</button>
+          <button type="button" data-v="bungee" style="font-family:'MKW Bungee';font-weight:400">Bungee</button>
+          <button type="button" data-v="pacifico" style="font-family:'MKW Pacifico';font-weight:400">Pacifico</button>
+          <button type="button" data-v="ps2p" style="font-family:'MKW Press Start 2P';font-weight:400;font-size:13px">Press Start 2P</button>
+          <button type="button" data-v="arialblack" style="font-family:'Arial Black';font-weight:400">Arial Black</button>
+          <button type="button" data-v="impact" style="font-family:Impact;font-weight:400">Impact</button>
+          <button type="button" data-v="comic" style="font-family:'Comic Sans MS';font-weight:700">Comic Sans MS</button>
+          <button type="button" data-v="segoe" style="font-family:'Segoe UI';font-weight:700">Segoe UI</button>
+        </div>
+        <p class="status" id="fontNote" role="status" aria-live="polite"></p>
+      </div>
+
+      <div class="field">
         <span class="lbl" id="tint-l">Logo colour</span>
         <div class="seg" role="group" aria-labelledby="tint-l" data-k="tint">
           <button type="button" data-v="0">Original</button>
@@ -181,6 +218,20 @@ footer p { margin: 4px 0; }
           <button type="button" data-v="#39ff14" aria-label="Green" title="Green" style="background:#39ff14"></button>
           <button type="button" data-v="#18c8ff" aria-label="Blue" title="Blue" style="background:#18c8ff"></button>
           <button type="button" data-v="#ffffff" aria-label="White" title="White" style="background:#ffffff"></button>
+        </div>
+      </div>
+
+      <div class="field" id="col2F">
+        <span class="lbl" id="col2-l">Glow colour</span>
+        <div class="seg sw" role="group" aria-labelledby="col2-l" data-k="color2">
+          <button type="button" data-v="#2266ff" aria-label="Blue" title="Blue" style="background:#2266ff"></button>
+          <button type="button" data-v="#18c8ff" aria-label="Light blue" title="Light blue" style="background:#18c8ff"></button>
+          <button type="button" data-v="#ff2ad4" aria-label="Pink" title="Pink" style="background:#ff2ad4"></button>
+          <button type="button" data-v="#ff2a2a" aria-label="Red" title="Red" style="background:#ff2a2a"></button>
+          <button type="button" data-v="#ffb000" aria-label="Amber" title="Amber" style="background:#ffb000"></button>
+          <button type="button" data-v="#39ff14" aria-label="Green" title="Green" style="background:#39ff14"></button>
+          <button type="button" data-v="#ffffff" aria-label="White" title="White" style="background:#ffffff"></button>
+          <button type="button" data-v="#000000" aria-label="Black" title="Black" style="background:#000000"></button>
         </div>
       </div>
 
@@ -210,7 +261,7 @@ footer p { margin: 4px 0; }
         <span class="lbl" id="bg-l">Background</span>
         <div class="seg" role="group" aria-labelledby="bg-l" data-k="bg">
           <button type="button" data-v="clear">See-through</button>
-          <button type="button" data-v="black">Black LED board</button>
+          <button type="button" data-v="black" id="bgBlack">Black LED board</button>
         </div>
       </div>
 
@@ -265,28 +316,33 @@ footer p { margin: 4px 0; }
   <div class="wrap">
     <p><strong>Made by MKW</strong></p>
     <p><a href="../index.html">Back to the MKW shop</a></p>
+    <p>Fonts: Inter, Bungee, Pacifico, Press Start 2P – SIL Open Font License</p>
   </div>
 </footer>
 
 <script>
 /* ENGINE START - this function is copied into the downloaded file as-is. Keep it self-contained. */
 function mkwTicker(C){
-  /* LED dot renderer, adapted from LED Scroller (products/led-scroller/app/index.html) */
+  /* LED dot renderer adapted from LED Scroller (products/led-scroller/app/index.html), plus a smooth text renderer */
   const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
-  const FONT='"Segoe UI","Microsoft YaHei","PingFang SC",Arial,system-ui,sans-serif';
+  const FONT=String(C.ff||'"Segoe UI"')+',"Microsoft YaHei","PingFang SC",Arial,system-ui,sans-serif',FW=+C.fw||700;
+  const smooth=C.look==='smooth';
   const bgc=C.bg==='black'?'#000':'transparent';
   document.documentElement.style.background=bgc;document.body.style.background=bgc;
   const rows=Math.max(8,Math.min(40,+C.rows||22)),spd=Math.max(1,Math.min(15,+C.spd||7)),dir=+C.dir<0?-1:1;
+  const SZ=({30:0.6,22:0.8,16:1})[rows]||0.8;
   const msgs=(Array.isArray(C.msgs)?C.msgs:[]).map(t=>String(t).replace(/\s+/g,' ').trim()).filter(Boolean);
-  let logo=null,W=0,H=0,dpr=1,cell=10,cols=0,lit=null,rgb=null,bmW=0,pos=0,last=0;
+  let logo=null,W=0,H=0,dpr=1,cell=10,cols=0,lit=null,rgb=null,bmW=0,pos=0,last=0,ready=false;
+  let SL=null,slogo=null;const tiles=new Map(),TW=1024;
 
   function resize(){
     dpr=Math.min(window.devicePixelRatio||1,2);W=window.innerWidth;H=window.innerHeight;
     cv.width=Math.max(1,Math.round(W*dpr));cv.height=Math.max(1,Math.round(H*dpr));ctx.setTransform(dpr,0,0,dpr,0,0);
     cell=H/rows;cols=Math.ceil(W/cell)+1;
+    if(smooth&&ready)buildSmooth();
   }
-  function layout(o,h){
-    const f=Math.max(4,Math.round(h*0.82));o.font='700 '+f+'px '+FONT;
+  function layout(o,h,cap){
+    const f=Math.max(4,Math.round(h*0.82));o.font=FW+' '+f+'px '+FONT;
     const gap=f*0.6,list=[];
     const addLogo=()=>{const a=(logo.naturalWidth||1)/(logo.naturalHeight||1),lh=h*0.9;list.push({k:'logo',w:lh*a,lh,lw:lh*a})};
     if(!msgs.length&&logo)addLogo();
@@ -297,12 +353,12 @@ function mkwTicker(C){
     });
     let x=0;
     list.forEach((it,i)=>{it.x=x;x+=it.w;if(list[i+1])x+=gap});
-    return {list,width:Math.max(1,Math.min(30000,Math.ceil(x)))};
+    return {list,f,width:Math.max(1,Math.min(cap,Math.ceil(x)))};
   }
   function build(){
     const t=document.createElement('canvas'),o=t.getContext('2d');
-    let L=layout(o,rows);const w=L.width;
-    t.width=w;t.height=rows;L=layout(o,rows);
+    let L=layout(o,rows,30000);const w=L.width;
+    t.width=w;t.height=rows;L=layout(o,rows,30000);
     o.fillStyle='#fff';o.textBaseline='middle';o.textAlign='left';
     for(const it of L.list)if(it.k==='txt')o.fillText(it.t,it.x,rows/2+rows*0.03);
     const td=o.getImageData(0,0,w,rows).data;
@@ -322,8 +378,50 @@ function mkwTicker(C){
     }
     bmW=w;
   }
+  /* smooth text: layout in device pixels, drawn lazily into 1024px wide tiles */
+  function buildSmooth(){
+    if(logo&&!slogo){
+      slogo=logo;
+      if(+C.tint){const c=document.createElement('canvas');c.width=logo.naturalWidth;c.height=logo.naturalHeight;const o=c.getContext('2d');
+        o.drawImage(logo,0,0);o.globalCompositeOperation='source-in';o.fillStyle=C.color||'#ff2a2a';o.fillRect(0,0,c.width,c.height);slogo=c}
+    }
+    const o=document.createElement('canvas').getContext('2d');
+    SL=layout(o,cv.height*SZ,1e7);SL.pad=Math.ceil(SL.f*1.2);
+    for(const it of SL.list)it.x+=SL.pad;
+    bmW=SL.width+SL.pad*2;tiles.clear();
+  }
+  function paint(o,x0,x1){
+    const f=SL.f,Hd=cv.height,y=Hd/2+f*0.035,col=C.color||'#ff2a2a',c2=C.color2||'#2266ff';
+    o.font=FW+' '+f+'px '+FONT;o.textBaseline='middle';o.textAlign='left';o.lineJoin='round';
+    for(const it of SL.list){
+      if(it.k==='gap'||it.x+it.w<x0||it.x>x1)continue;
+      const draw=()=>{if(it.k==='txt')o.fillText(it.t,it.x,y);else o.drawImage(slogo,it.x,(Hd-it.lh)/2,it.lw,it.lh)};
+      if(C.style==='neon'){o.fillStyle=c2;o.shadowColor=c2;for(const b of [0.12,0.3,0.6]){o.shadowBlur=f*b;draw()}o.shadowBlur=0}
+      if(C.style==='outline'&&it.k==='txt'){o.lineWidth=Math.max(2,f*0.14);o.strokeStyle=c2;o.strokeText(it.t,it.x,y)}
+      o.fillStyle=col;draw();
+    }
+  }
+  function tile(n){
+    let t=tiles.get(n);if(t)return t;
+    t=document.createElement('canvas');t.width=TW;t.height=cv.height;
+    const o=t.getContext('2d');o.translate(-n*TW,0);paint(o,n*TW-SL.pad,(n+1)*TW+SL.pad);
+    tiles.set(n,t);return t;
+  }
+  function frameSmooth(dt){
+    ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);
+    if(C.bg==='black'){ctx.fillStyle='#000';ctx.fillRect(0,0,cv.width,cv.height)}
+    if(!SL||!(msgs.length||logo))return;
+    const bw=bmW/dpr,travel=W+bw;
+    pos+=spd*dt*0.012*(H/22);
+    if(pos>=travel)pos-=travel;
+    const X=Math.round((dir<0?W-pos:pos-bw)*dpr);
+    const n0=Math.max(0,Math.floor(-X/TW)),n1=Math.min(Math.floor((bmW-1)/TW),Math.floor((cv.width-X)/TW));
+    for(let n=n0;n<=n1;n++)ctx.drawImage(tile(n),X+n*TW,0);
+    for(const k of tiles.keys())if(k<n0||k>n1)tiles.delete(k);
+  }
   function frame(t){
     const dt=last?Math.min(t-last,60):0;last=t;
+    if(smooth){frameSmooth(dt);requestAnimationFrame(frame);return}
     ctx.clearRect(0,0,W,H);
     if(C.bg==='black'){ctx.fillStyle='#000';ctx.fillRect(0,0,W,H)}
     const r=cell*0.38,col=C.color||'#ff2a2a';
@@ -345,20 +443,24 @@ function mkwTicker(C){
     }
     requestAnimationFrame(frame);
   }
-  function start(){build();requestAnimationFrame(frame)}
+  function start(){if(smooth)buildSmooth();else build();ready=true;requestAnimationFrame(frame)}
   window.addEventListener('resize',resize);resize();
-  if(C.logo){const im=new Image();im.onload=()=>{logo=im.naturalWidth?im:null;start()};im.onerror=start;im.src=C.logo}
-  else start();
+  let wait=2;const go=()=>{if(--wait===0)start()};
+  const fl=document.fonts&&document.fonts.load?document.fonts.load(FW+' 20px '+FONT,msgs.join('').slice(0,300)||'A'):null;
+  if(fl)fl.then(go,go);else go();
+  if(C.logo){const im=new Image();im.onload=()=>{logo=im.naturalWidth?im:null;go()};im.onerror=go;im.src=C.logo}
+  else go();
 }
 /* ENGINE END */
 
 /* BUILD START - makes the complete standalone overlay file as a string */
-function buildOverlay(cfg){
+function buildOverlay(cfg,fontB64){
+  const face=fontB64?'@font-face{font-family:"MKW Font";src:url(data:font/woff2;base64,'+fontB64+') format("woff2");font-weight:'+(+cfg.fw||400)+';font-style:normal;font-display:block}':'';
   const json=JSON.stringify(cfg).replace(/</g,'\\u003c');
   return '<!doctype html>\n'+
     '<!-- Made with LED Scroller for OBS by MKW: https://btimeay.github.io/mkw-site/obs/ -->\n'+
     '<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>MKW ticker</title>\n'+
-    '<style>html,body{background:transparent;margin:0;overflow:hidden;width:100%;height:100%}canvas{display:block;width:100vw;height:100vh}</style>\n'+
+    '<style>'+face+'html,body{background:transparent;margin:0;overflow:hidden;width:100%;height:100%}canvas{display:block;width:100vw;height:100vh}</style>\n'+
     '</head>\n<body>\n<canvas id="cv"></canvas>\n<script>\n'+
     '('+mkwTicker.toString()+')('+json+');\n'+
     '<\/script>\n</body>\n</html>\n';
@@ -368,7 +470,7 @@ function buildOverlay(cfg){
 (function(){
   const $=id=>document.getElementById(id);
   const KEY='mkw-obs-ticker-v1';
-  const DEF={text:'Welcome to our livestream!\nSay hello in the chat',logo:null,tint:'0',sep:'logo',color:'#ff2a2a',rows:'22',spd:7,dir:'-1',bg:'clear',h:'120'};
+  const DEF={text:'Welcome to our livestream!\nSay hello in the chat',logo:null,look:'led',style:'neon',font:'segoe',color2:'#2266ff',tint:'0',sep:'logo',color:'#ff2a2a',rows:'22',spd:7,dir:'-1',bg:'clear',h:'120'};
   let S=Object.assign({},DEF);
   try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s==='object')S=Object.assign(S,s)}catch(e){}
 
@@ -376,12 +478,52 @@ function buildOverlay(cfg){
     try{localStorage.setItem(KEY,JSON.stringify(S))}
     catch(e){try{localStorage.setItem(KEY,JSON.stringify(Object.assign({},S,{logo:null})))}catch(e2){}}
   }
-  const cfg=()=>({msgs:S.text.split('\n'),logo:S.logo,tint:+S.tint,sep:S.sep,color:S.color,rows:+S.rows,spd:+S.spd,dir:+S.dir,bg:S.bg});
+  const cfg=()=>({msgs:S.text.split('\n'),logo:S.logo,tint:+S.tint,sep:S.sep,look:S.look,style:S.style,color:S.color,color2:S.color2,rows:+S.rows,spd:+S.spd,dir:+S.dir,bg:S.bg});
 
-  let timer=null;
+  /* fonts: bundled ones are fetched from ./fonts/ and embedded as base64; system ones are only named */
+  const FONTS={
+    inter:{fw:700,file:'fonts/inter/inter-latin-700-normal.woff2'},
+    bungee:{fw:400,file:'fonts/bungee/bungee-latin-400-normal.woff2'},
+    pacifico:{fw:400,file:'fonts/pacifico/pacifico-latin-400-normal.woff2'},
+    ps2p:{fw:400,file:'fonts/press-start-2p/press-start-2p-latin-400-normal.woff2'},
+    arialblack:{ff:'"Arial Black"',fw:400},
+    impact:{ff:'Impact',fw:400},
+    comic:{ff:'"Comic Sans MS"',fw:700},
+    segoe:{ff:'"Segoe UI"',fw:700}
+  };
+  const fontData={};
+  function getFont(id,cb){
+    const F=FONTS[id];if(!F.file)return cb(null);
+    if(id in fontData)return cb(fontData[id]);
+    fetch(F.file).then(r=>{if(!r.ok)throw new Error('font');return r.arrayBuffer()}).then(b=>{
+      const u=new Uint8Array(b);let t='';
+      for(let i=0;i<u.length;i+=32768)t+=String.fromCharCode.apply(null,u.subarray(i,i+32768));
+      fontData[id]=btoa(t);
+    },()=>{fontData[id]=null}).then(()=>cb(fontData[id]));
+  }
+  function make(cb){
+    const id=FONTS[S.font]?S.font:'segoe',F=FONTS[id];
+    getFont(id,b64=>{
+      const c=cfg();
+      if(F.file&&b64){c.ff='"MKW Font"';c.fw=F.fw}
+      else if(F.file){c.ff='"Segoe UI"';c.fw=700}
+      else{c.ff=F.ff;c.fw=F.fw}
+      $('fontNote').textContent=F.file&&!b64?'This font can only be added when the page is opened from the website. Using Segoe UI for now.':'';
+      cb(buildOverlay(c,b64));
+    });
+  }
+
+  let timer=null,gen=0;
   function refresh(){
     clearTimeout(timer);
-    timer=setTimeout(()=>{$('pv').srcdoc=buildOverlay(cfg())},150);
+    timer=setTimeout(()=>{const n=++gen;make(h=>{if(n===gen)$('pv').srcdoc=h})},150);
+    const sm=S.look==='smooth';
+    $('styleF').hidden=!sm;
+    $('col2F').hidden=!(sm&&S.style!=='plain');
+    $('col2-l').textContent=S.style==='outline'?'Outline colour':'Glow colour';
+    $('col-l').textContent=sm?'Text colour':'LED colour';
+    $('rows-l').textContent=sm?'Size':'Dot size';
+    $('bgBlack').textContent=sm?'Black':'Black LED board';
     $('pv').style.aspectRatio='1920 / '+S.h;
     $('obsH').textContent=S.h;
     $('spdV').textContent=S.spd;
@@ -430,10 +572,12 @@ function buildOverlay(cfg){
   });
   $('logoDel').addEventListener('click',()=>{S.logo=null;refresh()});
   $('dl').addEventListener('click',()=>{
-    const blob=new Blob([buildOverlay(cfg())],{type:'text/html'});
-    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='mkw-ticker.html';
-    document.body.appendChild(a);a.click();a.remove();
-    setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+    make(h=>{
+      const blob=new Blob([h],{type:'text/html'});
+      const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='mkw-ticker.html';
+      document.body.appendChild(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+    });
   });
   refresh();
 })();
