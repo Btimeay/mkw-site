@@ -123,6 +123,8 @@ th.pro { background: var(--red); color: #000; }
 td { font-size: 16px; }
 td ul { margin: 0; padding-left: 1.1em; }
 .price { font-size: 16px; color: var(--muted); margin-top: 10px; }
+.help { font-size: 14px; color: var(--muted); margin: 8px 0 0; }
+.note { font-size: 16px; color: var(--muted); }
 kbd { font-family: ui-monospace, Consolas, monospace; background: #eee; border: 1px solid #ccc; border-bottom-width: 2px; border-radius: 5px; padding: 1px 6px; font-size: 15px; }
 
 /* Cards */
@@ -161,8 +163,8 @@ footer p { margin: 4px 0; }
     <div class="top">
       <a class="wordmark" href="#">MK<span>W</span></a>
       <nav aria-label="Products">
-        <a href="#led-scroller">LED Scroller</a>
         <a href="#countdown">MKW Countdown</a>
+        <a href="#led-scroller">LED Scroller</a>
         <a href="#faq">FAQ</a>
       </nav>
     </div>
@@ -171,66 +173,14 @@ footer p { margin: 4px 0; }
       <p>Two small Windows apps for the screen at the front of the room. Download Free and try it.</p>
       <p class="facts">Pro is USD 10 each, one time. No subscription, no account.</p>
       <div class="btns">
-        <a class="btn btn-red" href="#led-scroller">See LED Scroller</a>
-        <a class="btn btn-ghost" href="#countdown">See MKW Countdown</a>
+        <a class="btn btn-red" href="#countdown">See MKW Countdown</a>
+        <a class="btn btn-ghost" href="#led-scroller">See LED Scroller</a>
       </div>
     </div>
   </div>
 </header>
 
 <main>
-
-<!-- ============ LED SCROLLER ============ -->
-<section id="led-scroller" class="dark">
-  <div class="wrap">
-    <div class="prod-head">
-      <h2>LED Scroller</h2>
-    </div>
-    <p class="tag">A scrolling LED-style message that floats over your slides.</p>
-    <div class="slide" role="img" aria-label="Demo: a red LED-style message scrolling along the bottom of a PowerPoint-style slide. The message reads: Welcome! Wi-Fi: Guest, Parent of number 214, please come to the nursery.">
-      <div class="slide-content" aria-hidden="true">
-        <p class="s-title">Sunday Morning</p>
-        <ul>
-          <li>Welcome and notices</li>
-          <li>Songs</li>
-          <li>Talk</li>
-        </ul>
-      </div>
-      <span class="slide-label" aria-hidden="true">Your slide</span>
-      <div class="ticker" aria-hidden="true">
-        <div class="ticker-text">Welcome! Wi-Fi: Guest &middot; Parent of #214, please come to the nursery</div>
-      </div>
-    </div>
-    <p class="demo-cap">Demo only. The real app runs on Windows.</p>
-  </div>
-</section>
-
-<section class="soft" aria-labelledby="led-details">
-  <div class="wrap two">
-    <div>
-      <h3 id="led-details">What it does</h3>
-      <ul class="does">
-        <li>Floats over PowerPoint.</li>
-        <li>Full screen or as a strip.</li>
-        <li>Portable .exe, no install.</li>
-        <li>Works offline after Pro is activated once.</li>
-      </ul>
-      <div class="btns">
-        <a class="btn btn-ghost" data-link="ledFree" href="https://github.com/Btimeay/led-scroller/releases/latest">Download Free</a>
-        <a class="btn btn-red" data-link="ledPro" href="https://weemeng.gumroad.com/l/zbwbkl">Buy Pro (USD 10)</a>
-      </div>
-      <p class="price">USD 10 one time. No subscription, no account. One key = one PC.</p>
-    </div>
-    <table>
-      <caption style="position:absolute;left:-9999px">LED Scroller Free vs Pro</caption>
-      <thead><tr><th scope="col">Free</th><th scope="col" class="pro">Pro</th></tr></thead>
-      <tbody><tr>
-        <td><ul><li>One logo</li><li>Small watermark badge</li><li>Full screen or strip</li></ul></td>
-        <td><ul><li>Message playlist</li><li>Schedule</li><li>Up to 3 logos</li><li>Fonts and styles</li><li>No badge</li></ul></td>
-      </tr></tbody>
-    </table>
-  </div>
-</section>
 
 <!-- ============ MKW COUNTDOWN ============ -->
 <section id="countdown" class="dark">
@@ -263,6 +213,9 @@ footer p { margin: 4px 0; }
         <a class="btn btn-ghost" data-link="countdownFree" href="https://github.com/Btimeay/mkw-countdown/releases/latest">Download Free</a>
         <a class="btn btn-red" data-link="countdownPro" href="https://weemeng.gumroad.com/l/teuff">Buy Pro (USD 10)</a>
       </div>
+      <p class="help">Opens GitHub. Under Assets, click the .exe file (MKW-Countdown-v&hellip;-Portable.exe, about 72 MB). Windows 10 or 11.<br>
+      Windows may warn that the publisher is unknown (the app isn't code-signed yet). Click <strong>More info</strong>, then <strong>Run anyway</strong>.</p>
+      <p class="help"><a href="https://github.com/Btimeay/mkw-countdown/releases" target="_blank" rel="noopener">Latest: v1.0.2</a></p>
       <p class="price">USD 10 one time. No subscription, no account. One key = one PC.</p>
     </div>
     <table>
@@ -271,6 +224,62 @@ footer p { margin: 4px 0; }
       <tbody><tr>
         <td><ul><li>Countdown to a time or for N minutes</li><li>One logo</li><li>Title</li><li>Message at zero</li><li>Optional beep</li><li>Full screen on the chosen screen</li><li>MKW badge</li></ul></td>
         <td><ul><li>Floats over PowerPoint as a see-through strip or corner box</li><li>Weekly schedule</li><li>Rotating messages</li><li>Colours, fonts and background</li><li>No badge</li></ul></td>
+      </tr></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============ LED SCROLLER ============ -->
+<section id="led-scroller" class="dark">
+  <div class="wrap">
+    <div class="prod-head">
+      <h2>LED Scroller</h2>
+    </div>
+    <p class="tag">A scrolling LED-style message that floats over PowerPoint.</p>
+    <div class="slide" role="img" aria-label="Demo: a red LED-style message scrolling along the bottom of a PowerPoint-style slide. The message reads: Welcome! Wi-Fi: Guest, Parent of number 214, please come to the nursery.">
+      <div class="slide-content" aria-hidden="true">
+        <p class="s-title">Sunday Morning</p>
+        <ul>
+          <li>Welcome and notices</li>
+          <li>Songs</li>
+          <li>Talk</li>
+        </ul>
+      </div>
+      <span class="slide-label" aria-hidden="true">Your slide</span>
+      <div class="ticker" aria-hidden="true">
+        <div class="ticker-text">Welcome! Wi-Fi: Guest &middot; Parent of #214, please come to the nursery</div>
+      </div>
+    </div>
+    <p class="demo-cap">Demo only. The real app runs on Windows.</p>
+  </div>
+</section>
+
+<section class="soft" aria-labelledby="led-details">
+  <div class="wrap two">
+    <div>
+      <h3 id="led-details">What it does</h3>
+      <ul class="does">
+        <li>Floats over PowerPoint.</li>
+        <li>Full screen or as a strip.</li>
+        <li>Portable .exe, no install.</li>
+        <li>Works offline. Pro needs internet once to activate.</li>
+      </ul>
+      <p class="note">Great for calling a parent to the nursery: show the child's check-in code, not their name. For churches running PowerPoint.</p>
+      <div class="btns">
+        <a class="btn btn-ghost" data-link="ledFree" href="https://github.com/Btimeay/led-scroller/releases/latest">Download Free</a>
+        <a class="btn btn-red" data-link="ledPro" href="https://weemeng.gumroad.com/l/zbwbkl">Buy Pro (USD 10)</a>
+      </div>
+      <p class="help">Opens GitHub. Under Assets, click the .exe file (LED-Scroller-v&hellip;-Portable.exe, about 72 MB). Windows 10 or 11.<br>
+      Windows may warn that the publisher is unknown (the app isn't code-signed yet). Click <strong>More info</strong>, then <strong>Run anyway</strong>.</p>
+      <p class="help"><a href="https://github.com/Btimeay/led-scroller/releases" target="_blank" rel="noopener">Latest: v2.1</a></p>
+      <p class="price">USD 10 one time. No subscription, no account. One key = one PC.</p>
+    </div>
+    <table>
+      <caption style="position:absolute;left:-9999px">LED Scroller Free vs Pro</caption>
+      <thead><tr><th scope="col">Free</th><th scope="col" class="pro">Pro</th></tr></thead>
+      <tbody><tr>
+        <td><ul><li>One logo</li><li>Small watermark badge</li><li>Full screen or strip</li></ul></td>
+        <td><ul><li>Message playlist</li><li>Schedule</li><li>Up to 3 logos</li><li>Fonts and styles</li><li>No badge</li></ul></td>
       </tr></tbody>
     </table>
   </div>
@@ -302,7 +311,7 @@ footer p { margin: 4px 0; }
     </details>
     <details>
       <summary>Do I need internet?</summary>
-      <p>Only once, to activate Pro. After that it works offline.</p>
+      <p>No. Both apps work offline. Pro needs internet once, to activate your key. After that it never checks again.</p>
     </details>
     <details>
       <summary>Can I use one key on several PCs?</summary>
