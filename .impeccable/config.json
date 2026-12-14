@@ -1,0 +1,35 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-14T09:51:13.990Z",
+        "reason": "LED Scroller dots glow in the real app; the demo shows the product as it looks"
+      },
+      {
+        "rule": "marquee",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-14T09:53:30.300Z",
+        "reason": "The LED Scroller demo is the product being shown; stops under reduced motion"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-14T09:53:30.438Z",
+        "reason": "LED display cell and fake PowerPoint slide are edge-to-edge by design"
+      }
+    ]
+  }
+}

@@ -5,7 +5,14 @@ Brief: `studio/briefs/mkw-site.md` (GO by MK 2026-12-12).
 ## What is in the folder
 - `index.html` - whole site, CSS and JS inline. Shop links are in one `LINKS` block at the top of the file.
 - `img/` - `countdown-fullscreen.png` (Open Graph preview), `icon-512.png` (Countdown icon, apple-touch-icon), `icon.png`, `favicon.png` (copy of icon.png, 256x256).
-- `fonts/` - Inter Bold (latin) woff2 plus its licence. Used for headings and buttons only. Body text uses Inter if installed, else the system font. No Google Fonts, no third-party requests.
+- `fonts/` - Barlow 500/700/800 and Barlow Condensed 700 (latin + latin-ext woff2, SIL OFL, `BARLOW-LICENSE.txt`) for the shop page; Inter Bold is kept for the OBS maker. No Google Fonts, no third-party requests.
+
+## Redesign 2026-12-14 (approved by MK)
+- Shop page rebuilt in the "Departure board" look (Impeccable design skill): yellow station-sign fields, a black split-flap departures board with one row per app, Download Free and Buy Pro side by side in each row. Design record: `DESIGN.md`; product facts: `PRODUCT.md`; direction: `.impeccable/surfaces/index-html.md`.
+- Facts, prices, versions and all four shop links unchanged. Nav "FAQ" (was "Questions"). Board ticket reads "~72 MB" / "Windows 10/11".
+- Countdown board shows real values at load, then flips each second; label cycles Service / Doors / Exam every 7 s. Reduced motion: static. Pauses when the tab is hidden.
+- Tested: phone 320/390 and desktop 1440 (no sideways scroll, first Download Free visible without scrolling), scripts pass `node --check`, Impeccable finish review: ship.
+- The OBS maker (`obs/`) still has the old look; to be moved to this look later.
 
 ## What was tested (by Dev)
 - [x] Inline scripts extracted and checked with `node --check` - passes.

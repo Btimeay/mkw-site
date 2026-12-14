@@ -1,0 +1,160 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-14T00:00:00Z",
+  "title": "Design System: MKW",
+  "extensions": {
+    "colorMeta": {
+      "sign": { "role": "primary", "displayName": "Station-Sign Yellow", "canonical": "#ffc91a", "tonalRamp": ["#2e2300", "#4d3b00", "#745900", "#a07b00", "#cc9d00", "#ffc91a", "#ffdb6b", "#fff1c4"] },
+      "sign-hi": { "role": "primary", "displayName": "Lit Sign", "canonical": "#ffd84d", "tonalRamp": ["#2e2300", "#4d3b00", "#745900", "#a07b00", "#cc9d00", "#ffd84d", "#ffe58a", "#fff5d6"] },
+      "on-sign": { "role": "primary", "displayName": "Sign Ink", "canonical": "#141517", "tonalRamp": ["#0b0b0c", "#141517", "#1d1e21", "#26272b", "#44454b", "#6e6f76", "#a9aab0", "#e6e6e9"] },
+      "on-sign-2": { "role": "primary", "displayName": "Faded Sign Ink", "canonical": "#44391a", "tonalRamp": ["#1d180a", "#2f2711", "#44391a", "#5f5026", "#7d6a35", "#a08c55", "#c7b885", "#ece3c6"] },
+      "ground": { "role": "neutral", "displayName": "Concourse", "canonical": "#141517", "tonalRamp": ["#0b0b0c", "#141517", "#1d1e21", "#26272b", "#44454b", "#7a7870", "#bdb9ad", "#f1efe8"] },
+      "board": { "role": "neutral", "displayName": "Board Black", "canonical": "#0b0b0c", "tonalRamp": ["#0b0b0c", "#141517", "#1d1e21", "#26272b", "#44454b", "#7a7870", "#bdb9ad", "#f1efe8"] },
+      "flap-top": { "role": "neutral", "displayName": "Flap Top", "canonical": "#26272b", "tonalRamp": ["#0b0b0c", "#141517", "#1d1e21", "#26272b", "#44454b", "#7a7870", "#bdb9ad", "#f1efe8"] },
+      "flap-bottom": { "role": "neutral", "displayName": "Flap Bottom", "canonical": "#1d1e21", "tonalRamp": ["#0b0b0c", "#141517", "#1d1e21", "#26272b", "#44454b", "#7a7870", "#bdb9ad", "#f1efe8"] },
+      "rule": { "role": "neutral", "displayName": "Board Rule", "canonical": "#2a2b2f", "tonalRamp": ["#0b0b0c", "#141517", "#1d1e21", "#2a2b2f", "#44454b", "#7a7870", "#bdb9ad", "#f1efe8"] },
+      "text": { "role": "neutral", "displayName": "Platform White", "canonical": "#f1efe8", "tonalRamp": ["#1c1b18", "#33312b", "#4f4c43", "#706c61", "#959083", "#bdb9ad", "#dcd9d0", "#f1efe8"] },
+      "text-2": { "role": "neutral", "displayName": "Worn White", "canonical": "#bdb9ad", "tonalRamp": ["#1c1b18", "#33312b", "#4f4c43", "#706c61", "#959083", "#bdb9ad", "#dcd9d0", "#f1efe8"] },
+      "led": { "role": "tertiary", "displayName": "LED Red", "canonical": "#ff5a3c", "tonalRamp": ["#3a1a14", "#5e2215", "#8f2e19", "#c23d22", "#ff5a3c", "#ff8569", "#ffb3a1", "#ffe3db"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "The one hook headline in the yellow sign band." },
+      "headline": { "displayName": "Headline", "purpose": "App plate names, section heads and the close headline." },
+      "title": { "displayName": "Title", "purpose": "App names on board rows, Who-it's-for destinations, close-row names." },
+      "body": { "displayName": "Body", "purpose": "Reading copy; 17px under 760px; tabular figures throughout." },
+      "label": { "displayName": "Label", "purpose": "Uppercase yellow board column heads only." },
+      "button": { "displayName": "Button", "purpose": "Download Free and Buy Pro labels." },
+      "flap": { "displayName": "Flap", "purpose": "Every character inside a split-flap cell; also LED text and step numerals." }
+    },
+    "shadows": [
+      { "name": "board-hang", "value": "inset 0 0 0 2px #2a2b2f, 0 18px 40px rgba(0,0,0,.45)", "purpose": "The departures board." },
+      { "name": "screen-hang", "value": "0 0 0 2px #2a2b2f, 0 14px 32px rgba(0,0,0,.4)", "purpose": "Countdown screenshot and LED slide demo." },
+      { "name": "rule-frame", "value": "inset 0 0 0 2px #2a2b2f", "purpose": "Dark panels: Free or Pro table, get-it panel, OBS row, note." },
+      { "name": "outline-button", "value": "inset 0 0 0 2px #ffc91a", "purpose": "Buy Pro outline; #141517 inside yellow fields." },
+      { "name": "led-glow", "value": "0 0 8px rgba(255,90,60,.65)", "purpose": "text-shadow on LED text only." }
+    ],
+    "motion": [
+      { "name": "ease", "value": "cubic-bezier(.16, 1, .3, 1)", "purpose": "House ease for hovers, FAQ plus, and the lower flap leaf." },
+      { "name": "button-transition", "value": "0.2s", "purpose": "Button background, colour and outline changes." },
+      { "name": "faq-toggle", "value": "0.3s", "purpose": "FAQ plus rotating to minus." },
+      { "name": "flap-top-leaf", "value": "110ms ease-in", "purpose": "Upper leaf falls from 0 to -90deg." },
+      { "name": "flap-bottom-leaf", "value": "130ms, 110ms delay, house ease", "purpose": "Lower leaf lands from 90deg to 0." },
+      { "name": "flap-cascade", "value": "40ms per cell", "purpose": "Stagger when the label row changes." },
+      { "name": "label-cycle", "value": "7000ms", "purpose": "Service starts in / Doors open in / Exam ends in." },
+      { "name": "led-scroll", "value": "14s linear infinite (board), 16s (slide demo)", "purpose": "LED message scroll." },
+      { "name": "reduced-motion", "value": "prefers-reduced-motion: reduce", "purpose": "Flips set instantly, LED parks at left, transitions off, smooth scroll off." }
+    ],
+    "breakpoints": [
+      { "name": "board-fold", "value": "1180px" },
+      { "name": "single-column", "value": "900px" },
+      { "name": "phone", "value": "760px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Download Free Button",
+      "kind": "button",
+      "refersTo": "button-free",
+      "description": "Solid yellow primary action; always first in the pair.",
+      "html": "<a class=\"ds-btn ds-btn-free\" href=\"#\">Download Free</a>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 22px; border-radius: 6px; font: 800 17px/1 Barlow, 'Segoe UI', system-ui, sans-serif; text-decoration: none; white-space: nowrap; transition: background-color .2s cubic-bezier(.16,1,.3,1), color .2s cubic-bezier(.16,1,.3,1); } .ds-btn-free { background: #ffc91a; color: #141517; } .ds-btn-free:hover { background: #ffd84d; } .ds-btn-free:focus-visible { outline: 3px solid #ffc91a; outline-offset: 3px; } .ds-btn-free:active { background: #cc9d00; }"
+    },
+    {
+      "name": "Buy Pro Button",
+      "kind": "button",
+      "refersTo": "button-pro",
+      "description": "Yellow outline action paired with Download Free.",
+      "html": "<a class=\"ds-btn-pro\" href=\"#\">Buy Pro · USD 10</a>",
+      "css": ".ds-btn-pro { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 22px; border-radius: 6px; font: 800 17px/1 Barlow, 'Segoe UI', system-ui, sans-serif; text-decoration: none; white-space: nowrap; color: #ffc91a; background: #141517; box-shadow: inset 0 0 0 2px #ffc91a; transition: background-color .2s cubic-bezier(.16,1,.3,1); } .ds-btn-pro:hover { background: rgba(255,201,26,.12); } .ds-btn-pro:focus-visible { outline: 3px solid #ffc91a; outline-offset: 3px; } .ds-btn-pro:active { background: rgba(255,201,26,.2); }"
+    },
+    {
+      "name": "Button Pair on Sign",
+      "kind": "button",
+      "refersTo": "button-free-on-sign",
+      "description": "The same pair inverted to ink inside a yellow field.",
+      "html": "<div class=\"ds-sign\"><a class=\"ds-sfree\" href=\"#\">Download Free</a><a class=\"ds-spro\" href=\"#\">Buy Pro · USD 10</a></div>",
+      "css": ".ds-sign { display: flex; flex-wrap: wrap; gap: 10px; padding: 24px; background: #ffc91a; } .ds-sfree, .ds-spro { display: inline-flex; align-items: center; min-height: 52px; padding: 0 22px; border-radius: 6px; font: 800 17px/1 Barlow, 'Segoe UI', system-ui, sans-serif; text-decoration: none; } .ds-sfree { background: #141517; color: #ffc91a; } .ds-sfree:hover { background: #2c2d31; } .ds-spro { color: #141517; box-shadow: inset 0 0 0 2px #141517; } .ds-spro:hover { background: rgba(20,21,23,.08); } .ds-sfree:focus-visible, .ds-spro:focus-visible { outline: 3px solid #141517; outline-offset: 3px; } .ds-sfree:active, .ds-spro:active { opacity: .9; }"
+    },
+    {
+      "name": "Sign Band",
+      "kind": "nav",
+      "refersTo": "wordmark",
+      "description": "Yellow header field with the ink MKW plate and 44px nav targets.",
+      "html": "<header class=\"ds-band\"><a class=\"ds-mark\" href=\"#\">MKW</a><nav class=\"ds-nav\"><a href=\"#\">Countdown</a><a href=\"#\">LED Scroller</a><a href=\"#\">FAQ</a></nav></header>",
+      "css": ".ds-band { display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; min-height: 76px; padding: 12px 20px; background: #ffc91a; color: #141517; border-bottom: 2px solid rgba(20,21,23,.14); } .ds-mark { display: inline-flex; align-items: center; height: 44px; padding: 0 12px; background: #141517; color: #ffc91a; border-radius: 6px; font: 800 26px/1 Barlow, 'Segoe UI', sans-serif; letter-spacing: .04em; text-decoration: none; } .ds-nav { display: flex; gap: 6px; } .ds-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 6px; color: #141517; font: 700 17px/1 Barlow, 'Segoe UI', sans-serif; text-decoration: none; } .ds-nav a:hover { background: rgba(20,21,23,.09); } .ds-nav a:focus-visible, .ds-mark:focus-visible { outline: 3px solid #141517; outline-offset: 3px; } .ds-nav a:active { background: rgba(20,21,23,.16); }"
+    },
+    {
+      "name": "Split-Flap Clock",
+      "kind": "custom",
+      "refersTo": "flap-cell-big",
+      "description": "Big split-flap cells with hinge line and two-square colon; the board's signature figure.",
+      "html": "<div class=\"ds-flaps\"><span class=\"ds-cell\">0</span><span class=\"ds-cell\">4</span><span class=\"ds-colon\"><i></i><i></i></span><span class=\"ds-cell\">5</span><span class=\"ds-cell\">9</span></div>",
+      "css": ".ds-flaps { display: inline-flex; align-items: center; gap: 5px; padding: 16px; background: #0b0b0c; border-radius: 12px; } .ds-cell { position: relative; width: 62px; height: 86px; border-radius: 4px; background: linear-gradient(#26272b 50%, #1d1e21 50%); color: #ffc91a; font: 700 64px/86px 'Barlow Condensed', Barlow, sans-serif; text-align: center; } .ds-cell::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 3px; margin-top: -1.5px; background: #0b0b0c; } .ds-colon { display: grid; gap: 16px; width: 16px; justify-items: center; } .ds-colon i { width: 9px; height: 9px; border-radius: 2px; background: #ffc91a; }"
+    },
+    {
+      "name": "Board Row",
+      "kind": "card",
+      "refersTo": "board",
+      "description": "One departures-board row: name, purpose, fact ticket and the get-it pair.",
+      "html": "<div class=\"ds-board\"><div class=\"ds-head\">App</div><div class=\"ds-row\"><p class=\"ds-name\">MKW Countdown</p><p class=\"ds-what\">A big, clear countdown before things start.</p><p class=\"ds-ticket\"><span>v1.0.2</span><span>~72 MB</span><span>Windows 10/11</span></p></div></div>",
+      "css": ".ds-board { background: #0b0b0c; border-radius: 12px; padding: 8px 26px; box-shadow: inset 0 0 0 2px #2a2b2f, 0 18px 40px rgba(0,0,0,.45); color: #f1efe8; font: 500 18px/1.55 Barlow, 'Segoe UI', sans-serif; } .ds-head { padding: 14px 0 12px; border-bottom: 2px solid #2a2b2f; color: #ffc91a; font: 700 14px/1 Barlow, sans-serif; letter-spacing: .1em; text-transform: uppercase; } .ds-row { padding: 18px 0; } .ds-name { margin: 0; font: 800 30px/1.1 Barlow, sans-serif; } .ds-what { margin: 4px 0 0; color: #bdb9ad; font-size: 17px; line-height: 1.35; } .ds-ticket { display: inline-flex; gap: 16px; margin: 10px 0 0; padding: 4px 10px; border-radius: 4px; background: #1c1d20; color: #bdb9ad; font-size: 14px; font-weight: 700; line-height: 1.4; }"
+    },
+    {
+      "name": "LED Display",
+      "kind": "custom",
+      "refersTo": "board",
+      "description": "Dot-masked red LED message pane; the only use of LED Red.",
+      "html": "<div class=\"ds-led\"><span>Welcome! Wi-Fi: Guest</span></div>",
+      "css": ".ds-led { position: relative; overflow: hidden; display: flex; align-items: center; width: 372px; height: 86px; background: #070707; border-radius: 6px; } .ds-led span { white-space: nowrap; padding-left: 12px; font: 700 52px/1 'Barlow Condensed', Barlow, sans-serif; text-transform: uppercase; letter-spacing: .03em; color: #ff5a3c; text-shadow: 0 0 8px rgba(255,90,60,.65); } .ds-led::after { content: ''; position: absolute; inset: 0; pointer-events: none; background-image: radial-gradient(circle, transparent 1.15px, rgba(7,7,7,.9) 1.7px); background-size: 4px 4px; }"
+    },
+    {
+      "name": "App Plate",
+      "kind": "custom",
+      "refersTo": "plate",
+      "description": "Full-width yellow field naming an app section.",
+      "html": "<div class=\"ds-plate\"><span class=\"ds-icon\"></span><div><h2>MKW Countdown</h2><p>A big, clear countdown on the screen before things start.</p></div></div>",
+      "css": ".ds-plate { display: flex; align-items: center; gap: 18px; min-height: 112px; padding: 20px; background: #ffc91a; color: #141517; font-family: Barlow, 'Segoe UI', sans-serif; } .ds-icon { width: 64px; height: 64px; border-radius: 14px; background: #141517; flex: none; } .ds-plate h2 { margin: 0; font: 800 52px/1.08 Barlow, sans-serif; letter-spacing: -.015em; } .ds-plate p { margin: 4px 0 0; color: #44391a; font-size: 20px; line-height: 1.35; }"
+    },
+    {
+      "name": "Free or Pro Table",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "Two-column comparison; the Pro head is a yellow field.",
+      "html": "<table class=\"ds-fvp\"><thead><tr><th>Free</th><th class=\"ds-pro\">Pro · USD 10 once</th></tr></thead><tbody><tr><td>One logo</td><td>No badge</td></tr></tbody></table>",
+      "css": ".ds-fvp { width: 100%; border-collapse: separate; border-spacing: 0; background: #0b0b0c; border-radius: 10px; overflow: hidden; box-shadow: inset 0 0 0 2px #2a2b2f; color: #f1efe8; font: 500 16px/1.35 Barlow, sans-serif; } .ds-fvp th { text-align: left; padding: 14px 18px; font: 800 18px/1 Barlow, sans-serif; background: #222327; } .ds-fvp th.ds-pro { background: #ffc91a; color: #141517; } .ds-fvp td { width: 50%; padding: 14px 18px; vertical-align: top; } .ds-fvp td + td { box-shadow: inset 2px 0 0 #2a2b2f; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Departures Board",
+    "overview": "The shop is a station concourse. A station-sign yellow field hangs at the top like the sign over the platform, and below it a near-black departures board is already running: each app is one row, its display flipping or scrolling, its name and one line of purpose beside it, and its two ways to get it in the row's own last column. Everything after the board repeats that grammar at a calmer pace: yellow plates name each app, dark board panels carry the facts, and yellow fields return for \"Who it's for\" and the closing call so the page alternates sign and board the whole way down.\n\nRank comes from the board's columns, cell counts and type weight, not from boxes, glows or gradients. The page is plain-spoken signage for volunteers in a hurry: large type, short lines, and every price and action stated in the same place each time. It rejects the dark SaaS hero-plus-feature-cards page, including the earlier black-and-red version of this site.",
+    "keyCharacteristics": [
+      "Yellow as whole fields (sign band, app plates, Who it's for, close), never as thin accents.",
+      "A near-black board on a slightly lighter concourse, framed by a 2px inset rule.",
+      "Split-flap cells with a hinge line and top and bottom halves for every live figure.",
+      "One sans family (Barlow 500/700/800) for all reading; Barlow Condensed only inside flap cells and LED text.",
+      "Two actions, always paired: solid = Download Free, outline = Buy Pro · USD 10."
+    ],
+    "rules": [
+      { "name": "The Whole Field Rule", "body": "Yellow appears as a field you could stand under, at least a full-width band or a solid button; a yellow hairline, underline or small accent bar is wrong. The only small yellow marks are signage furniture native to a board: flap characters, colon dots, list squares and the FAQ plus.", "section": "colors" },
+      { "name": "The One Lamp Rule", "body": "LED Red belongs to the LED Scroller's display and icon alone. No red buttons, links, badges or warnings anywhere else.", "section": "colors" },
+      { "name": "The Board Speaks Uppercase Rule", "body": "Uppercase belongs to the board: flap cells, LED text and the column heads. Everything a visitor reads as a sentence stays in sentence case.", "section": "typography" }
+    ],
+    "dos": [
+      "Do give yellow (#ffc91a) whole fields: sign band, plates, Who it's for, close.",
+      "Do pair Download Free (solid yellow) and Buy Pro · USD 10 (yellow outline) in that order wherever an app can be got.",
+      "Do put every live figure in split-flap cells set in Barlow Condensed 700 with a hinge line.",
+      "Do frame dark panels with a 2px inset rule (#2a2b2f) on board black (#0b0b0c).",
+      "Do keep targets at least 44px and buttons 52px, full width on phones.",
+      "Do stop every flip and scroll under reduced motion and show the static value.",
+      "Do self-host every font from `fonts/`; no outside requests."
+    ],
+    "donts": [
+      "Don't use yellow as a thin accent, underline or hairline divider.",
+      "Don't use LED Red (#ff5a3c) outside the LED Scroller display and its icon.",
+      "Don't build the dark SaaS hero with a grid of feature cards, glows or gradients.",
+      "Don't set sentence copy in uppercase; uppercase is for flaps, LED text and board column heads.",
+      "Don't add a third button style or push one action harder than the other.",
+      "Don't bring in a third type family; Barlow and Barlow Condensed cover everything on this world's surfaces."
+    ]
+  }
+}
