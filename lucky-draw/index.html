@@ -25,7 +25,7 @@ header h1{font-size:clamp(24px,4vw,52px);overflow-wrap:anywhere}
 #logo{max-height:80px;max-width:220px}
 #mid{display:grid;align-content:center;justify-items:center;gap:clamp(12px,2.4vw,28px)}
 #prize{font-size:clamp(20px,3vw,40px);font-weight:700;color:var(--gold);overflow-wrap:anywhere}
-#ticket{width:min(1080px,100%);min-height:clamp(180px,34vh,380px);display:grid;place-items:center;padding:24px clamp(28px,6vw,80px);background:radial-gradient(circle at 0 50%,transparent 21px,var(--paper) 22px) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,transparent 21px,var(--paper) 22px) right/51% 100% no-repeat;color:var(--ink);filter:drop-shadow(0 14px 0 var(--deep))}
+#ticket{width:min(1080px,100%);min-height:clamp(180px,34vh,380px);display:grid;place-items:center;padding:24px clamp(28px,6vw,80px);background:radial-gradient(circle at 0 50%,transparent 21px,var(--paper) 22px) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,transparent 21px,var(--paper) 22px) right/51% 100% no-repeat;color:var(--ink);filter:drop-shadow(0 14px 0 var(--deep));margin-bottom:14px}
 #name{font:900 clamp(32px,8vw,112px)/1.05 "Arial Black","Segoe UI Black",Impact,system-ui,sans-serif;overflow-wrap:anywhere;max-width:100%}
 #name.long{font-size:clamp(24px,5vw,68px)}
 #ticket.won #name{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
@@ -39,7 +39,7 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:cen
 <header><img id="logo" alt="Event logo" hidden><h1 id="ttl">Annual Dinner Lucky Draw</h1></header>
 <div id="mid"><div id="prize"></div><div id="ticket" aria-live="polite"><div id="name">Ready</div></div>
 <div id="acts"><button id="draw">Draw winner</button><button id="absent" disabled>Not here, draw again</button><button id="full">Full screen</button></div></div>
-<footer><span id="left"></span><span>Free from <a href="../index.html" style="color:inherit">Wansan <span lang="zh">完善</span></a></span></footer>
+<footer><span id="left"></span><span>Free from <a href="https://btimeay.github.io/mkw-site/" style="color:inherit">Wansan <span lang="zh">完善</span></a></span></footer>
 </section>
 <style>
 #panel{background:var(--dark);padding:clamp(24px,4vw,56px) clamp(16px,4vw,48px)}
@@ -57,11 +57,12 @@ li span:last-child{color:var(--gold);text-align:right}
 .row button{background:var(--red)}
 </style>
 <section id="panel"><div>
-<div><h2>Guests</h2><label for="names">One name or ticket number per line</label><textarea id="names" rows="11"></textarea><p class="n" id="cnt"></p><p class="n">Sample names are shown. Paste your own list from Excel. Names stay on this computer: nothing is uploaded.</p></div>
-<div><h2>Prizes</h2><label for="prizes">One per line, drawn from the top. Add x3 for three winners.</label><textarea id="prizes" rows="6"></textarea>
+<div><h2>Guests</h2><label for="names">One name or ticket number per line</label><textarea id="names" rows="11"></textarea><p class="n" id="cnt"></p><p class="n" id="sample">Sample names are shown. Paste your own list from Excel.</p><p class="n">Names stay on this computer: nothing is uploaded.</p></div>
+<div><h2>Prizes</h2><label for="prizes">One per line, drawn from the top. Add x3 for three winners.</label><textarea id="prizes" rows="6"></textarea><p class="n">You can edit this during the event. If you rename a prize that was already won, it goes back in the draw.</p>
 <label for="title">Event title</label><input type="text" id="title" maxlength="80"><label for="file">Event logo</label><input type="file" id="file" accept="image/png,image/jpeg,image/webp">
 <div class="row"><button id="nologo">Remove logo</button></div></div>
 <div><h2>Winners</h2><ol id="wins"></ol><p class="n" id="none">Winners appear here after each draw.</p><div class="row"><button id="copy">Copy results</button><button id="undo">Undo last draw</button><button id="reset">Clear all winners</button></div><p class="n" id="msg" role="status"></p></div>
+<div id="off"><h2>No Wi-Fi at the venue?</h2><p class="n">Save this page as one file and open it on the event laptop. Your list is not inside the file, so paste your names and prizes there and check them before the event.</p><div class="row"><button id="dl">Save page for offline use</button></div></div>
 </div></section>
 <script>
 {
@@ -70,48 +71,57 @@ const base={names:'A012 Aisyah Rahman\nA027 Lim Wei Jian\nA031 Kavitha Nair\nB00
 let s={...base},busy=false,armed=0;
 const lines=t=>t.split(/\r?\n/).map(x=>x.replace(/\t+/g,' ').trim()).filter(Boolean);
 const guests=()=>[...new Set(lines(s.names))];
-const slots=()=>lines(s.prizes).flatMap(p=>{const m=p.match(/^(.*\S)\s+x\s*(\d{1,3})$/i);return m?Array(Math.max(1,+m[2])).fill(m[1]):[p]});
+const slots=()=>lines(s.prizes).flatMap(p=>{const m=p.match(/^(.*\S)\s+[x\u00d7]\s*(\d{1,3})$/i);return m?Array(Math.max(1,+m[2])).fill(m[1]):[p]});
 const pool=()=>{const out=new Set(s.log.map(w=>w.name));return guests().filter(g=>!out.has(g))};
 const won=()=>s.log.filter(w=>!w.absent);
-const nextPrize=()=>slots()[won().length];
+// Prizes still to draw: matched by name, so removing a drawn prize from the list never skips another one.
+const togo=()=>{const used=won().map(w=>w.prize);return slots().filter(p=>{const i=used.indexOf(p);if(i<0)return true;used.splice(i,1);return false})};
+const nextPrize=()=>togo()[0];
 // Every remaining guest has exactly the same chance (no modulo bias).
 function pick(n){const lim=Math.floor(2**32/n)*n,a=new Uint32Array(1);do crypto.getRandomValues(a);while(a[0]>=lim);return a[0]%n}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(s));return}catch(e){}
+ try{localStorage.setItem(KEY,JSON.stringify({...s,logo:''}));say('The logo is too big to save. Names and winners are saved. Add the logo again after a reload.')}
+ catch(e){say('This browser is not saving. Keep this page open and use Copy results before you close it.')}}
 function show(t,w){$('name').textContent=t;$('name').className=t.length>16?'long':'';$('ticket').className=w?'won':''}
 function say(t){$('msg').textContent=t}
 function paint(){
  const p=pool(),np=nextPrize(),last=s.log[s.log.length-1],dup=lines(s.names).length-guests().length;
  $('ttl').textContent=s.title||'Lucky Draw';$('logo').hidden=!s.logo;if(s.logo)$('logo').src=s.logo;else $('logo').removeAttribute('src');
- $('left').textContent=p.length+' guests left in the draw, '+Math.max(0,slots().length-won().length)+' prizes to go';
- $('cnt').textContent=guests().length+' guests'+(dup?', '+dup+' repeated line'+(dup>1?'s':'')+' ignored':'');
- $('draw').disabled=busy||!p.length||!np;$('absent').disabled=busy||!last||last.absent||!p.length;
+ $('left').textContent=p.length+' guests left in the draw, '+togo().length+' prizes to go';
+ $('cnt').textContent=guests().length+' guests'+(dup?', '+dup+' repeated line'+(dup>1?'s':'')+' ignored. Two people with the same name? Add a table or ticket number.':'');$('sample').hidden=s.names!==base.names;
+ $('draw').disabled=busy||!p.length||!np;$('absent').disabled=busy||!last||last.absent;
  for(const i of['undo','reset'])$(i).disabled=busy||!s.log.length;$('copy').disabled=!s.log.length;
  for(const i of['names','prizes'])$(i).disabled=busy;
  $('none').hidden=!!s.log.length;$('wins').replaceChildren(...s.log.map(w=>{const l=document.createElement('li'),a=document.createElement('span'),b=document.createElement('span');a.textContent=w.name;b.textContent=w.absent?'Not here':w.prize;l.append(a,b);return l}).reverse());
  if(!busy)$('prize').textContent=last&&!last.absent&&shown?last.prize:np?'Next prize: '+np:'All prizes drawn';
 }
 let shown=false;
-function draw(){
- const p=pool(),prize=nextPrize();if(busy||!p.length||!prize)return;
+function draw(again){
+ const p=pool(),prize=again||nextPrize();if(busy||!p.length||!prize)return;
  busy=true;shown=false;const win=p[pick(p.length)];paint();$('prize').textContent=prize;
  const end=performance.now()+(matchMedia('(prefers-reduced-motion:reduce)').matches?0:3600);
  (function spin(){const left=end-performance.now();
   if(left<=0){s.log.push({name:win,prize});busy=false;shown=true;show(win,true);save();paint();return}
   show(p[Math.floor(Math.random()*p.length)]);setTimeout(spin,left>1500?60:60+(1500-left)/5)})();
 }
-$('draw').onclick=draw;
-$('absent').onclick=()=>{const l=s.log[s.log.length-1];if(busy||!l||l.absent)return;l.absent=true;save();draw()};
+$('draw').onclick=()=>draw();
+$('absent').onclick=()=>{const l=s.log[s.log.length-1];if(busy||!l||l.absent)return;l.absent=true;shown=false;save();if(pool().length)draw(l.prize);else{show('No guests left');paint();say('No guests left to draw. '+l.name+' is marked as not here.')}};
 $('undo').onclick=()=>{const l=s.log.pop();shown=false;show('Ready');save();paint();say(l?l.name+' is back in the draw.':'')};
 $('reset').onclick=()=>{if(Date.now()-armed>4000){armed=Date.now();say('Press Clear all winners again to confirm.');return}armed=0;s.log=[];shown=false;show('Ready');save();paint();say('Winners cleared. Everyone is back in the draw.')};
 $('copy').onclick=async()=>{const t='Prize\tWinner\n'+won().map(w=>w.prize+'\t'+w.name).join('\n');try{await navigator.clipboard.writeText(t);say('Copied. Paste into Excel or WhatsApp.')}catch(e){say('Copy was blocked. Select the winners list and copy it by hand.')}};
 $('full').onclick=()=>{const p=document.fullscreenElement?document.exitFullscreen():$('stage').requestFullscreen?.();p?.catch?.(()=>say('Full screen was blocked here. Press F11 instead.'))};
 document.addEventListener('fullscreenchange',()=>{$('full').textContent=document.fullscreenElement?'Exit full screen':'Full screen'});
 for(const i of['names','prizes','title'])$(i).oninput=e=>{s[i]=e.target.value;save();paint()};
-$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const k=Math.min(1,600/im.width),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);s.logo=c.toDataURL('image/png');URL.revokeObjectURL(u);save();paint()};im.onerror=()=>say('That picture could not be opened.');im.src=u};
+$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const k=Math.min(1,600/im.width,300/im.height),c=document.createElement('canvas');c.width=Math.max(1,im.width*k);c.height=Math.max(1,im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);s.logo=c.toDataURL('image/png');URL.revokeObjectURL(u);save();paint()};im.onerror=()=>say('That picture could not be opened.');im.src=u};
 $('nologo').onclick=()=>{s.logo='';$('file').value='';save();paint()};
-addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!/^(INPUT|TEXTAREA|BUTTON)$/.test(e.target.tagName)){e.preventDefault();if(!e.repeat)draw()}});
+addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!/^(INPUT|TEXTAREA|BUTTON|A)$/.test(e.target.tagName)){e.preventDefault();if(!e.repeat)draw()}});
 function start(d){let o=d&&d.names!=null?d:null;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}
  s={...base,...(o||{})};if(!Array.isArray(s.log))s.log=[];for(const i of['names','prizes','title'])$(i).value=s[i];paint()}
+if(location.protocol==='file:')$('off').hidden=true;
+$('dl').onclick=async()=>{try{const r=await fetch(location.href.split('#')[0]);if(!r.ok)throw 0;const u=URL.createObjectURL(new Blob([await r.text()],{type:'text/html'})),a=document.createElement('a');a.href=u;a.download='wansan-lucky-draw.html';a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)}catch(e){$('dl').textContent='Could not save. Press Ctrl+S instead.'}};
+// Keep the projector awake while this page is showing.
+const awake=()=>{if(navigator.wakeLock&&document.visibilityState==='visible')navigator.wakeLock.request('screen').catch(()=>{})};
+document.addEventListener('visibilitychange',awake);awake();
 start();
 }
 </script></body></html>
