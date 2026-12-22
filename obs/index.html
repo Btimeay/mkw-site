@@ -3,21 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Free LED ticker for OBS - LED Scroller for OBS by MKW</title>
+<title>Free LED ticker for OBS - LED Scroller for OBS by Wansan</title>
 <meta name="description" content="Free LED-dot ticker with your logo for OBS. Type your message, download one file, add it as a Browser source. No account, no watermark.">
 <link rel="icon" type="image/png" href="../img/favicon.png">
 <meta name="theme-color" content="#000000">
 <style>
 @font-face {
-  font-family: "MKW Inter";
+  font-family: "Wansan Inter";
   src: url("../fonts/inter-latin-700-normal.woff2") format("woff2");
   font-weight: 700;
   font-style: normal;
   font-display: swap;
 }
-@font-face { font-family: "MKW Bungee"; src: url("fonts/bungee/bungee-latin-400-normal.woff2") format("woff2"); font-display: swap; }
-@font-face { font-family: "MKW Pacifico"; src: url("fonts/pacifico/pacifico-latin-400-normal.woff2") format("woff2"); font-display: swap; }
-@font-face { font-family: "MKW Press Start 2P"; src: url("fonts/press-start-2p/press-start-2p-latin-400-normal.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Wansan Bungee"; src: url("fonts/bungee/bungee-latin-400-normal.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Wansan Pacifico"; src: url("fonts/pacifico/pacifico-latin-400-normal.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Wansan Press Start 2P"; src: url("fonts/press-start-2p/press-start-2p-latin-400-normal.woff2") format("woff2"); font-display: swap; }
 :root {
   --red: #ff3b30;
   --black: #000;
@@ -27,7 +27,7 @@
   --soft: #f4f4f5;
   --line: #ddd;
   --body: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --head: "MKW Inter", Inter, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --head: "Wansan Inter", Inter, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
 * { box-sizing: border-box; }
 body { margin: 0; font-family: var(--body); font-size: 18px; line-height: 1.55; color: var(--ink); background: var(--paper); }
@@ -181,10 +181,10 @@ footer p { margin: 4px 0; }
       <div class="field">
         <span class="lbl" id="font-l">Font</span>
         <div class="seg fonts" role="group" aria-labelledby="font-l" data-k="font">
-          <button type="button" data-v="inter" style="font-family:'MKW Inter';font-weight:700">Inter Bold</button>
-          <button type="button" data-v="bungee" style="font-family:'MKW Bungee';font-weight:400">Bungee</button>
-          <button type="button" data-v="pacifico" style="font-family:'MKW Pacifico';font-weight:400">Pacifico</button>
-          <button type="button" data-v="ps2p" style="font-family:'MKW Press Start 2P';font-weight:400;font-size:13px">Press Start 2P</button>
+          <button type="button" data-v="inter" style="font-family:'Wansan Inter';font-weight:700">Inter Bold</button>
+          <button type="button" data-v="bungee" style="font-family:'Wansan Bungee';font-weight:400">Bungee</button>
+          <button type="button" data-v="pacifico" style="font-family:'Wansan Pacifico';font-weight:400">Pacifico</button>
+          <button type="button" data-v="ps2p" style="font-family:'Wansan Press Start 2P';font-weight:400;font-size:13px">Press Start 2P</button>
           <button type="button" data-v="arialblack" style="font-family:'Arial Black';font-weight:400">Arial Black</button>
           <button type="button" data-v="impact" style="font-family:Impact;font-weight:400">Impact</button>
           <button type="button" data-v="comic" style="font-family:'Comic Sans MS';font-weight:700">Comic Sans MS</button>
@@ -279,7 +279,7 @@ footer p { margin: 4px 0; }
 
     <div class="dl">
       <button class="btn btn-red" id="dl" type="button">Download overlay</button>
-      <p class="help" style="font-size:15px;color:var(--muted);margin-top:8px">Saves one file, <b>mkw-ticker.html</b>, with your messages and logo inside. It works offline.</p>
+      <p class="help" style="font-size:15px;color:var(--muted);margin-top:8px">Saves one file, <b>wansan-ticker.html</b>, with your messages and logo inside. It works offline.</p>
     </div>
   </div>
 </section>
@@ -288,9 +288,9 @@ footer p { margin: 4px 0; }
   <div class="wrap">
     <h2 id="obs-h">Add it to OBS</h2>
     <ol class="steps">
-      <li>Click <b>Download overlay</b>. Keep <b>mkw-ticker.html</b> in a folder you won't clear, such as Documents.</li>
+      <li>Click <b>Download overlay</b>. Keep <b>wansan-ticker.html</b> in a folder you won't clear, such as Documents.</li>
       <li>In OBS, under <b>Sources</b>, click <b>+</b> and choose <b>Browser</b>. Name it "LED ticker" and click OK.</li>
-      <li>Tick <b>Local file</b>, click <b>Browse</b> and pick <b>mkw-ticker.html</b>.</li>
+      <li>Tick <b>Local file</b>, click <b>Browse</b> and pick <b>wansan-ticker.html</b>.</li>
       <li>Set <b>Width</b> to <span class="num">1920</span> and <b>Height</b> to <span class="num" id="obsH">120</span>. Click OK.</li>
       <li>Drag the strip to the bottom (or top) of your scene.</li>
     </ol>
@@ -314,8 +314,8 @@ footer p { margin: 4px 0; }
 
 <footer class="dark">
   <div class="wrap">
-    <p><strong>Made by MKW</strong></p>
-    <p><a href="../index.html">Back to the MKW shop</a></p>
+    <p><strong>Made by Wansan <span lang="zh">完善</span></strong></p>
+    <p><a href="../index.html">Back to the Wansan shop</a></p>
     <p>Fonts: Inter, Bungee, Pacifico, Press Start 2P – SIL Open Font License</p>
   </div>
 </footer>
@@ -455,11 +455,11 @@ function mkwTicker(C){
 
 /* BUILD START - makes the complete standalone overlay file as a string */
 function buildOverlay(cfg,fontB64){
-  const face=fontB64?'@font-face{font-family:"MKW Font";src:url(data:font/woff2;base64,'+fontB64+') format("woff2");font-weight:'+(+cfg.fw||400)+';font-style:normal;font-display:block}':'';
+  const face=fontB64?'@font-face{font-family:"Wansan Font";src:url(data:font/woff2;base64,'+fontB64+') format("woff2");font-weight:'+(+cfg.fw||400)+';font-style:normal;font-display:block}':'';
   const json=JSON.stringify(cfg).replace(/</g,'\\u003c');
   return '<!doctype html>\n'+
-    '<!-- Made with LED Scroller for OBS by MKW: https://btimeay.github.io/mkw-site/obs/ -->\n'+
-    '<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>MKW ticker</title>\n'+
+    '<!-- Made with LED Scroller for OBS by Wansan: https://btimeay.github.io/mkw-site/obs/ -->\n'+
+    '<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>Wansan ticker</title>\n'+
     '<style>'+face+'html,body{background:transparent;margin:0;overflow:hidden;width:100%;height:100%}canvas{display:block;width:100vw;height:100vh}</style>\n'+
     '</head>\n<body>\n<canvas id="cv"></canvas>\n<script>\n'+
     '('+mkwTicker.toString()+')('+json+');\n'+
@@ -505,7 +505,7 @@ function buildOverlay(cfg,fontB64){
     const id=FONTS[S.font]?S.font:'segoe',F=FONTS[id];
     getFont(id,b64=>{
       const c=cfg();
-      if(F.file&&b64){c.ff='"MKW Font"';c.fw=F.fw}
+      if(F.file&&b64){c.ff='"Wansan Font"';c.fw=F.fw}
       else if(F.file){c.ff='"Segoe UI"';c.fw=700}
       else{c.ff=F.ff;c.fw=F.fw}
       $('fontNote').textContent=F.file&&!b64?'This font can only be added when the page is opened from the website. Using Segoe UI for now.':'';
@@ -574,7 +574,7 @@ function buildOverlay(cfg,fontB64){
   $('dl').addEventListener('click',()=>{
     make(h=>{
       const blob=new Blob([h],{type:'text/html'});
-      const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='mkw-ticker.html';
+      const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='wansan-ticker.html';
       document.body.appendChild(a);a.click();a.remove();
       setTimeout(()=>URL.revokeObjectURL(a.href),2000);
     });
