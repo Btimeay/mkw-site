@@ -1,4 +1,4 @@
-# MKW shop site
+# Wansan shop site (formerly MKW)
 
 Static files only: `index.html`, `img/`, `fonts/`. No build step, no server code, no tracking, no cookies.
 

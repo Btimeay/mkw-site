@@ -225,6 +225,9 @@ kbd { font: 700 15px/1 var(--sans); display: inline-block; padding: 4px 7px 3px;
 .closerow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px 24px; align-items: center; padding: 18px 0; border-bottom: 2px solid rgba(20, 21, 23, .18); }
 .closerow b { font-size: clamp(22px, 2.4vw, 28px); font-weight: 800; }
 .closerow .btns { display: flex; flex-wrap: wrap; gap: 10px; }
+.freelede { margin: 6px 0 18px; }
+.freerow { margin-top: 12px; }
+.freerow h3 { margin: 0 0 4px; font-size: 24px; font-weight: 800; }
 footer { padding: 28px 0 36px; color: var(--text-2); font-size: 15px; }
 footer .wrap { display: flex; flex-wrap: wrap; gap: 6px 28px; }
 footer strong { color: var(--text); }
@@ -281,7 +284,7 @@ footer strong { color: var(--text); }
       <nav aria-label="Main">
         <a href="#countdown">Countdown</a>
         <a href="#led-scroller">LED Scroller</a>
-        <a href="obs/index.html">OBS ticker</a>
+        <a href="#free-tools">Free tools</a>
         <a href="#faq">FAQ</a>
       </nav>
     </div>
@@ -455,13 +458,29 @@ footer strong { color: var(--text); }
   </div>
 </section>
 
-<!-- ============ FREE OBS TICKER ============ -->
-<section class="band" id="obs" aria-labelledby="obs-h">
-  <div class="wrap">
-    <div class="obsrow">
+<!-- ============ FREE BROWSER TOOLS ============ -->
+<section class="band" id="free-tools" aria-labelledby="free-h">
+  <div class="wrap" id="obs">
+    <h2 id="free-h">Free tools, right in your browser</h2>
+    <p class="freelede">Nothing to install and no account.</p>
+    <div class="obsrow freerow">
       <div>
-        <h2 id="obs-h">Free: LED Scroller for OBS</h2>
-        <p>Add an LED ticker with your logo to your livestream. Free, in your browser.</p>
+        <h3>Class Board</h3>
+        <p>For teachers: instructions, timer, noise meter and name picker on one screen. A daily schedule changes the screen for you. You can save it as one file and use it offline.</p>
+      </div>
+      <a class="btn btn-pro" href="class-board/index.html">Open Class Board</a>
+    </div>
+    <div class="obsrow freerow">
+      <div>
+        <h3>Lucky Draw</h3>
+        <p>For annual dinners and events: paste your guest list, add the prizes, and draw winners on the big screen.</p>
+      </div>
+      <a class="btn btn-pro" href="lucky-draw/index.html">Open Lucky Draw</a>
+    </div>
+    <div class="obsrow freerow">
+      <div>
+        <h3>LED Scroller for OBS</h3>
+        <p>Add an LED ticker with your logo to your livestream.</p>
       </div>
       <a class="btn btn-pro" href="obs/index.html">Make your OBS ticker</a>
     </div>
