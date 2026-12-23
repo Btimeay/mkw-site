@@ -88,7 +88,7 @@ function el(t,x,c){var e=document.createElement(t);if(x!=null)e.textContent=x;if
 function when(t){var d=new Date(t),p=function(n){return String(n).padStart(2,'0')};return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())}
 /* Two thumbs at once: browsers only click for one finger, so each finger is counted as it lifts. Sliding to scroll does not count. */
 var last=-1e9,slid=-1e9;window.addEventListener('scroll',function(){slid=performance.now()},{passive:true});
-function tap(b,f){var down={};b.onpointerdown=function(e){if(e.pointerType==='touch'&&performance.now()-slid>80)down[e.pointerId]=1};b.onpointercancel=function(e){delete down[e.pointerId]};
+function tap(b,f){var down={};b.onpointerdown=function(e){if(e.pointerType==='touch'&&performance.now()-slid>80)down[e.pointerId]=1;else last=-1e9};b.onpointercancel=function(e){delete down[e.pointerId]};
  b.onpointerup=function(e){if(!down[e.pointerId])return;delete down[e.pointerId];var r=b.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)return;last=performance.now();f()};
  b.onclick=function(e){if(e.detail&&performance.now()-last<700)return;f()}}
 /* A held key presses a button once. */
@@ -118,7 +118,9 @@ function groups(tidy){var v=$('groups').value,a=[];sync();if(sum(s.g)){$('groups
  if(a.join('\n')!==names()){var top=$('groups').getBoundingClientRect().top;s.g=a.map(function(n){return {n:n,c:0}});save();tiles();scrollBy(0,$('groups').getBoundingClientRect().top-top)}
  if(tidy)$('groups').value=names();$('gmsg').textContent=cut?'Only the first 8 groups are kept.':''}
 $('groups').oninput=function(){groups(false)};$('groups').onchange=function(){groups(true)};
-$('copy').onclick=async function(){sync();$('out').hidden=true;var c=cols(),f=function(x){x=String(x).replace(/[\t\r\n]+/g,' ');return /^[\s\"]*[=+\-@＝＋－＠]/.test(x)?"'"+x:x[0]==='"'?'"'+x.replace(/"/g,'""')+'"':x},t=[['Date and time','What'].concat(c,['Total','Note'])].concat(s.log.slice().sort(function(a,b){return a.at-b.at}).map(function(l){return [when(l.at),l.what].concat(c.map(function(n){return cell(l,n)}),[sum(l.g),l.note])})).map(function(r){return r.map(f).join('\t')}).join('\n');
+$('copy').onclick=async function(){sync();$('out').hidden=true;var c=cols(),f=function(x){x=String(x).replace(/[\t\r\n]+/g,' ');return /^[\s\"]*[=+\-@＝＋－＠]/.test(x)?"'"+x:x[0]==='"'?'"'+x.replace(/"/g,'""')+'"':x},
+ /* Names such as 4-6, 9/11 or 7 Dec would turn into dates in Excel, so they are marked as text. */
+ w=function(x){return /^(?=.*\d)[\d\s.,:\/\-%()$€£]*((jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*|e[+\-]?(?=\d)|\s[ap]m?)?[\d\s.,:\/\-%()]*$/i.test(x)?"'"+x:x},t=[['Date and time','What'].concat(c.map(w),['Total','Note'])].concat(s.log.slice().sort(function(a,b){return a.at-b.at}).map(function(l){return [when(l.at),w(l.what)].concat(c.map(function(n){return cell(l,n)}),[sum(l.g),w(l.note)])})).map(function(r){return r.map(f).join('\t')}).join('\n');
  try{await navigator.clipboard.writeText(t);$('cmsg').textContent='Copied. Paste into Excel.'}catch(e){$('out').value=t;$('out').hidden=false;$('out').focus();$('out').select();$('cmsg').textContent='The browser blocked copying. Copy the text below by hand, then paste into Excel.'}};
 if(location.protocol==='file:')$('dl').hidden=true;
 $('dl').onclick=async function(e){e.preventDefault();try{var r=await fetch(location.href.split('#')[0]);if(!r.ok)throw 0;var u=URL.createObjectURL(new Blob([await r.text()],{type:'text/html'})),a=document.createElement('a');a.href=u;a.download='wansan-people-count.html';a.click();setTimeout(function(){URL.revokeObjectURL(u)},5000)}catch(x){this.textContent='Could not save. Press Ctrl+S instead.'}};
