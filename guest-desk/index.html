@@ -41,10 +41,13 @@ label{font-weight:700;display:block;margin:0 0 6px}
 #seat .row{justify-content:center}
 #seat p{margin:0;max-width:100%;overflow-wrap:anywhere;font-size:clamp(17px,1.8vw,22px)}
 #where{display:flex;flex-wrap:wrap;gap:clamp(10px,3vw,40px);align-items:center;justify-content:center;width:100%}
-#where #table{flex:0 1 auto}
+#spot{flex:0 1 auto;display:grid;gap:8px;justify-items:center;max-width:100%}
 #where #table:not(.long){font-size:clamp(60px,9.5vw,122px)}
-#where #table.long{flex:0 1 380px;font-size:clamp(34px,5.4vw,64px)}
+#where #table.long{max-width:380px;font-size:clamp(34px,5.4vw,64px)}
 #chairNo{font:800 clamp(28px,4.6vw,54px)/1.05 var(--big)!important}
+/* laptops and iPads on their side: table and chair stay beside the picture, so the buttons are always in sight */
+@media(min-width:700px){#where{flex-wrap:nowrap}#where #table:not(.long){font-size:84px;overflow-wrap:normal}}
+@media(min-width:700px) and (max-height:820px){#guest{padding-top:12px;padding-bottom:12px}#seat{padding:24px 40px;gap:12px}#seat h2{font-size:clamp(22px,2.7vw,34px)}#pic{width:220px}#where #table.long{font-size:44px}#seat #chairNo{font-size:40px!important}.foot{padding-top:8px}}
 #pic{position:relative;flex:none;width:clamp(170px,32vh,270px);aspect-ratio:1}
 #pic>*{position:absolute;transform:translate(-50%,-50%);border-radius:50%;display:grid;place-items:center}
 #pic .top{left:50%;top:50%;width:54%;height:54%;background:var(--bg);color:var(--card);font:800 clamp(26px,5vh,44px)/1 var(--big)}
@@ -106,7 +109,7 @@ dialog form{display:grid;gap:14px}
 <p id="warn" role="alert" hidden></p>
 <main id="guest">
 <div id="ask"><h1 id="gTitle"></h1><div><label for="q">Type your name to find your table</label><input id="q" type="text" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" maxlength="80"></div><p id="hint" role="status"></p><div id="hits"></div></div>
-<div id="seat" tabindex="-1" hidden><h2 id="hello"></h2><div id="where"><div id="pic" aria-hidden="true"></div><div id="table"></div></div><p id="chairNo" hidden></p><p id="extra"></p><p>You are checked in. Enjoy the event!</p><div class="row"><button class="go" id="ok">Done</button><button id="notme">That is not me</button></div></div>
+<div id="seat" tabindex="-1" hidden><h2 id="hello"></h2><div id="where"><div id="pic" aria-hidden="true"></div><div id="spot"><div id="table"></div><p id="chairNo" hidden></p></div></div><p id="extra"></p><p>You are checked in. Enjoy the event!</p><div class="row"><button class="go" id="ok">Done</button><button id="notme">That is not me</button></div></div>
 <div class="foot"><span>Free from Wansan <span lang="zh">完善</span></span><button id="toStaff">Staff</button></div>
 </main>
 <main id="staff" hidden><div>
@@ -116,7 +119,7 @@ dialog form{display:grid;gap:14px}
 <div><label for="names">Guest list: name, table, chair number, note</label><textarea id="names" rows="12" spellcheck="false" placeholder="Aisyah Rahman, 7, 1&#10;Lim Wei Jian, 7, 2, Finance team"></textarea></div>
 <p class="n">Copy the columns from Excel in that order and paste them here, without the heading row. Leave out the chair number if guests can sit anywhere at their table. The note helps when two guests have the same name.</p>
 <p class="n">New event? Press "Clear all arrivals" as well.</p>
-<p class="n" id="cnt" role="status"></p><p class="n bad" id="miss"></p><p class="n bad" id="clash"></p>
+<p class="n" id="cnt" role="status"></p><p class="n bad" id="miss"></p><p class="n bad" id="clash" role="status"></p>
 <div><label for="chairs">Chairs at each table</label><input type="text" id="chairs" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="10"></div>
 <p class="n">Used to draw empty chairs when your list has chair numbers.</p>
 <div><label for="code">Staff code (optional)</label><input type="text" id="code" inputmode="numeric" maxlength="12" autocomplete="off"></div>
@@ -140,7 +143,7 @@ dialog form{display:grid;gap:14px}
 <p class="n">On a laptop you can also save the page as one file. Your guest list is not inside that file.</p>
 <div class="row" id="off"><button id="dl">Save page for offline use</button></div></section>
 <section id="room"><h2 id="roomT" tabindex="-1">Tables</h2>
-<p class="n">Each icon is a guest. Filled with a tick means arrived. With chair numbers in your list, each guest is on their own chair: chair 1 is at the bottom, then clockwise. Big tables, and small screens, show the chairs in rows instead. Without them, icons only show who is at the table.</p>
+<p class="n">Each icon is a guest. Filled with a tick means arrived. With chair numbers in your list, each guest is on their own chair: chair 1 is at the bottom, then clockwise. Tables with more than 10 chairs are shown in rows, and so are tables of 9 or 10 on very small phones. If your list has no chair numbers, icons only show who is at the table.</p>
 <div style="max-width:420px"><label for="mfind">Find a guest or table</label><input type="text" id="mfind" autocomplete="off"></div>
 <p class="n" id="mmore" role="status"></p><ul id="map"></ul></section>
 <div class="foot"><span>Your guest list stays on this device. Nothing is uploaded.</span><span>Free from <a href="https://btimeay.github.io/mkw-site/">Wansan <span lang="zh">完善</span></a></span></div>
@@ -198,7 +201,8 @@ function follow(){var now=guests(),to={},used={},here={},kept=[],lost=[],many={}
   for(var k in A)if(B[k]&&(sure||(A[k].length===1&&B[k].length===1)))A[k].forEach(function(g,i){var y=B[k][i];
    /* for a name used more than once, only a change on the same line is sure */
    if(y&&(sure||!many['$'+g.key]||g.line===y.line)){to[g.id]=y;used[y.id]=1;if(g.t&&g.table!==y.table&&g.note!==y.note)kept.push([g,y])}})}
- pair(function(g){return g.row},true);
+ /* the saved row can't tell chair 2 from a note "2", so the chair is compared too */
+ pair(function(g){return g.row+chairOf(g)},true);
  pair(function(g){return g.key+'\n'+norm(g.note)});
  pair(function(g){return g.key});
  var a=old.filter(function(g){return !to[g.id]}),b=now.filter(function(g){return !used[g.id]});
