@@ -32,11 +32,12 @@ header h1{font-size:clamp(24px,4vw,52px);overflow-wrap:anywhere}
 @keyframes pop{from{transform:scale(.7)}}
 #acts{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
 #draw{background:var(--gold);color:var(--ink);font-size:22px;font-weight:800;min-height:60px;padding:10px 44px}
-#note{min-height:48px;margin:0;font-weight:600}
+#note{min-height:72px;margin:0;font-weight:600}
 #warn{flex-basis:100%;margin:0;padding:8px 16px;background:var(--gold);color:var(--ink);font-weight:700}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #left{font-size:16px}
-@media(min-width:760px){#note{min-height:26px}}
+@media(min-width:560px){#note{min-height:48px}}
+@media(min-width:1000px){#note{min-height:26px}}
 @media(min-width:760px) and (max-height:860px){#stage:fullscreen #ticket{height:26vh}#stage:fullscreen #pbox{height:76px}#stage:fullscreen{gap:8px}}
 footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;font-size:15px}
 </style>
@@ -59,6 +60,8 @@ ol{margin:0;padding:0;list-style:none}
 li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #7d2430;overflow-wrap:anywhere}
 li span{flex:3}
 li span:last-child{flex:2;color:var(--gold);text-align:right}
+/* Room for the longest message, so the buttons above and below never move between two presses. */
+#msg{min-height:114px}
 .strong{color:var(--gold);font-weight:600}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .row button{background:var(--red)}
@@ -144,7 +147,7 @@ function draw(want){
 // Buttons. Presses closer than 0.7 seconds count as one, and a held key presses once.
 const STAGE=['draw','absent'];let pressed=-1e9,armed=null;
 function disarm(){if(!armed)return;const {b,t,timer}=armed;clearTimeout(timer);b.textContent=t;b.style.width=b.style.height='';armed=null;say('')}
-const inView=b=>{const r=b.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight};
+const inView=b=>{const r=b.getBoundingClientRect();return r.top>-2&&r.bottom<innerHeight+2};
 function press(i,f,ask){const b=$(i);b.onclick=e=>{
  // A key press on Draw or Not here only counts while that button can be seen (e.detail is 0 for keys).
  if(!e.detail&&STAGE.includes(i)&&!inView(b))return;
