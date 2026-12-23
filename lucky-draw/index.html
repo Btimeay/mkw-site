@@ -55,7 +55,7 @@ label{display:block;font-weight:600;margin:12px 0 4px}
 input[type=text],textarea{width:100%;padding:10px 12px;border:0;border-radius:8px;background:var(--paper);color:var(--ink);font-size:16px}
 textarea{resize:vertical}
 input[type=file]{width:100%;min-height:44px}
-.n{font-size:15px;margin:6px 0;color:#ffdfe0}
+.n{font-size:15px;margin:6px 0;color:#ffdfe0;overflow-wrap:anywhere}
 ol{margin:0;padding:0;list-style:none}
 li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #7d2430;overflow-wrap:anywhere}
 li span{flex:3}
@@ -68,7 +68,7 @@ li span:last-child{flex:2;color:var(--gold);text-align:right}
 </style>
 <section id="panel"><div>
 <div><h2>Guests</h2><label for="names">One name or ticket number per line</label><textarea id="names" rows="11"></textarea><p class="n" id="cnt"></p><p class="n strong" id="gone" hidden></p><p class="n strong" id="sample"></p><p class="n">Names stay on this computer: nothing is uploaded. iPhones and iPads can clear the list if you do not open this page for about a week, so check it on the day.</p></div>
-<div><h2>Prizes</h2><label for="prizes">One per line, drawn from the top. Add x3 for three winners.</label><textarea id="prizes" rows="6"></textarea><p class="n" id="pcnt"></p><p class="n strong" id="psample"></p><p class="n">You can edit this during the event. If you rename a prize that was already won, it goes back in the draw.</p>
+<div><h2>Prizes</h2><label for="prizes">One per line, drawn from the top. Add a small x3 for three winners.</label><textarea id="prizes" rows="6"></textarea><p class="n" id="pcnt"></p><p class="n strong" id="capx" hidden></p><p class="n strong" id="psample"></p><p class="n">You can edit this during the event. If you rename a prize that was already won, it goes back in the draw.</p>
 <label for="title">Event title</label><input type="text" id="title" maxlength="80"><label for="file">Event logo</label><input type="file" id="file" accept="image/png,image/jpeg,image/webp">
 <div class="row"><button id="nologo">Remove logo</button></div></div>
 <div><h2>Winners</h2><ol id="wins"></ol><p class="n" id="none">Winners appear here after each draw.</p><div class="row"><button id="copy">Copy results</button><button id="undo">Undo last draw</button><button id="reset">Clear all winners</button></div><p class="n" id="msg" role="status"></p><textarea id="out" rows="5" readonly hidden aria-label="Results, ready to copy"></textarea></div>
@@ -77,7 +77,7 @@ li span:last-child{flex:2;color:var(--gold);text-align:right}
 <script>
 {
 const $=i=>document.getElementById(i),KEY='wansan-lucky-draw-1';
-const base={names:'A012 Aisyah Rahman\nA027 Lim Wei Jian\nA031 Kavitha Nair\nB004 Daniel Wong\nB018 Nurul Huda\nB022 Tan Mei Ling\nB039 Arjun Pillai\nC003 Farid Ismail\nC015 Chong Kah Yee\nC028 Grace Fernandez',prizes:'Rice cooker x3\nAir fryer x2\nSmartwatch\nGrand prize: 55-inch TV',title:'Annual Dinner Lucky Draw',logo:'',log:[]};
+const base={names:'A012 Aisyah Rahman\nA027 Lim Wei Jian\nA031 Kavitha Nair\nB004 Daniel Wong\nB018 Nurul Huda\nB022 Tan Mei Ling\nB039 Arjun Pillai\nC003 Farid Ismail\nC015 Chong Kah Yee\nC028 Grace Fernandez',prizes:'Rice cooker x3\nAir fryer x2\nSmartwatch\nGrand prize: 55-inch TV',title:'Annual Dinner Lucky Draw',logo:'',log:[],v:2};
 let s={...base,log:[]},busy=false,seen=null,unsaved=false,keepLogo=false;
 const FIELDS=['names','prizes','title'];
 const many=(n,w)=>n+' '+w+(n===1?'':'s'),short=t=>t.length>30?t.slice(0,29)+'\u2026':t;
@@ -85,11 +85,14 @@ const lines=t=>t.split(/\r\n?|\n/).map(x=>x.replace(/[\u200b\ufeff]/g,'').replac
 // Two names are the same guest when they differ only in capitals or spaces.
 const id=t=>t.normalize('NFC').replace(/[\u200b\u200e\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g,'').replace(/\s+/g,' ').trim().toLowerCase();
 const guests=()=>[...new Map(lines(s.names).reverse().map(g=>[id(g),g])).values()].reverse();
-const slots=()=>lines(s.prizes).flatMap(p=>{const m=p.match(/^(.*\S)\s+[x\u00d7]\s*(\d{1,3})$/i);return m?Array(+m[2]).fill(m[1]):[p]});
+// "Rice cooker x3" is three prizes. A capital X belongs to the name, as in "Proton X70", and the page says so.
+const QTY=/^(.*\S)\s+[x\u00d7]\s*(\d{1,3})$/,CAPX=/^(.*\S)\s+X(\s*\d{1,3})$/;
+const slots=()=>lines(s.prizes).flatMap(p=>{const m=p.match(QTY);return m?Array(+m[2]).fill(m[1]):[p]});
 const pool=()=>{const out=new Set(s.log.map(w=>id(w.name)));return guests().filter(g=>!out.has(id(g)))};
 const won=()=>s.log.filter(w=>!w.absent),last=()=>s.log[s.log.length-1];
 // Prizes still to draw: matched by name, so removing a drawn prize from the list never skips another one.
-const togo=()=>{const used=new Map();for(const w of won())used.set(id(w.prize),(used.get(id(w.prize))||0)+1);return slots().filter(p=>{const n=used.get(id(p))||0;if(n)used.set(id(p),n-1);return !n})};
+// A prize won as "Rice cooker X3" still counts after the host corrects that line to "Rice cooker x3".
+const togo=()=>{const all=slots(),on=new Set(all.map(id)),used=new Map();for(const w of won()){const c=w.prize.match(CAPX),k=c&&!on.has(id(w.prize))&&on.has(id(c[1]))?id(c[1]):id(w.prize);used.set(k,(used.get(k)||0)+1)}return all.filter(p=>{const n=used.get(id(p))||0;if(n)used.set(id(p),n-1);return !n})};
 // Every remaining guest has exactly the same chance (no modulo bias).
 function pick(n){const lim=Math.floor(2**32/n)*n,a=new Uint32Array(1);do crypto.getRandomValues(a);while(a[0]>=lim);return a[0]%n}
 // The page may be open twice. Every change starts from the newest saved draw, so one tab can't undo the other's.
@@ -98,6 +101,8 @@ function load(){if(unsaved)return false;try{
  seen=raw;const n={...s};for(const k of FIELDS)if(typeof o[k]==='string')n[k]=o[k];
  if(typeof o.logo==='string'&&(o.logo||!keepLogo))n.logo=/^data:image\//.test(o.logo)?o.logo:'';
  n.log=(Array.isArray(o.log)?o.log:[]).filter(w=>w&&typeof w.name==='string'&&typeof w.prize==='string').map(w=>w.absent?{name:w.name,prize:w.prize,absent:true}:{name:w.name,prize:w.prize});
+ // Older versions also read a capital X as a count. If such a prize was already drawn, keep that reading.
+ if(o.v!==2)n.prizes=n.prizes.split('\n').map(p=>{const m=p.trim().match(CAPX);return m&&n.log.some(w=>id(w.prize)===id(m[1]))?m[1]+' x'+m[2].trim():p}).join('\n');
  s=n;return true}catch(e){return false}}
 function sync(){if(!load())return;disarm();for(const k of FIELDS)if($(k).value!==s[k]&&!(document.activeElement===$(k)&&document.hasFocus()))$(k).value=s[k];paint()}
 function warn(t){$('warn').textContent=t;$('warn').hidden=!t}
@@ -122,7 +127,9 @@ function paint(){
  $('left').textContent=many(p.length,'guest')+' left in the draw, '+many(t.length,'prize')+' to go';
  $('cnt').textContent=many(g.length,'guest')+(dup?', '+many(dup,'repeated line')+' ignored. Two people with the same name? Add a table or ticket number.':'');
  $('gone').hidden=!gone.length;$('gone').textContent=gone.length?'Already drawn, but not on this list now: '+gone.slice(0,5).map(short).join(', ')+(gone.length>5?' and '+(gone.length-5)+' more':'')+'. If you only corrected the spelling, that guest could win again. Left over from a test? Press Clear all winners.':'';
- $('pcnt').textContent='This list has '+many(all.length,'prize')+' in total.';
+ const more=lines(s.prizes).map(x=>x.match(QTY)).filter(m=>m&&+m[2]>1).sort((a,b)=>b[2]-a[2]),caps=lines(s.prizes).filter(x=>CAPX.test(x));
+ $('pcnt').textContent='This list has '+many(all.length,'prize')+' in total'+(more.length?', with '+more.slice(0,5).map(m=>+m[2]+' of '+short(m[1])).join(', ')+(more.length>5?' and '+(more.length-5)+' more like this':''):'')+'.';
+ $('capx').hidden=!caps.length;$('capx').textContent=caps.length?'Counted as one prize each: '+caps.slice(0,3).map(short).join(', ')+(caps.length>3?' and '+(caps.length-3)+' more':'')+'. If the number is how many you are giving, type a small x.':'';
  samples('names','sample','Sample names are shown. Paste your own list from Excel.');samples('prizes','psample','Sample prizes are shown. Type your own.');$('out').hidden=true;
  off($('draw'),busy||!p.length||!t.length);off($('absent'),busy||!l||l.absent);off($('undo'),busy||!l);off($('reset'),busy||!l);off($('copy'),!won().length);off($('nologo'),!s.logo);
  $('none').hidden=!!l;$('wins').replaceChildren(...s.log.map(w=>{const i=document.createElement('li'),a=document.createElement('span'),b=document.createElement('span');a.textContent=w.name;b.textContent=w.absent?'Not here':w.prize;i.append(a,b);return i}).reverse());
