@@ -12,7 +12,7 @@
 :root{--bg:#23286b;--deep:#171b4d;--lime:#b9f27c;--ink:#14173d;--pale:#eef0ff;--bad:#b3261e;--sans:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;--big:"WB","Segoe UI",system-ui,Arial,sans-serif}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-html,body{margin:0}
+html,body{margin:0;overflow-anchor:none}
 body{min-height:100vh;background:var(--bg);color:#fff;font:17px/1.45 var(--sans);font-variant-numeric:tabular-nums}
 h1,h2{margin:0;font-family:var(--big);font-weight:800;line-height:1.1}
 h1{font-size:22px}h2{font-size:24px}
@@ -32,9 +32,9 @@ main{max-width:1100px;margin:auto;padding:clamp(14px,3vw,32px);display:grid;gap:
 #total{font:800 clamp(56px,12vw,110px)/.95 var(--big)}
 #total small{font:500 18px/1 var(--sans);margin-left:10px}
 #tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:14px}
-.tile{background:var(--deep);border-radius:12px;padding:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tile{container-type:inline-size;background:var(--deep);border-radius:12px;padding:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .tile .add{grid-column:1/-1;background:var(--lime);color:var(--ink);min-height:clamp(96px,17vh,190px);display:grid;align-content:center;justify-items:center;font-size:20px;overflow-wrap:anywhere}
-.tile .add b{font:800 clamp(44px,8vw,80px)/1 var(--big)}
+.tile .add b{font:800 clamp(44px,8vw,80px)/1 var(--big);font-size:min(clamp(44px,8vw,80px),26cqi);white-space:nowrap}
 .tile .add:active{background:#fff}
 .tile .less,.tile .ten{background:#3a4094}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -72,41 +72,48 @@ function grp(a){return Array.isArray(a)?a.filter(function(x){return x&&typeof x.
 function load(){if(unsaved)return false;try{var raw=localStorage.getItem(KEY);if(!raw||raw===seen)return false;var o=JSON.parse(raw);if(!o||typeof o!=='object')return false;seen=raw;var g0=grp(o.g).slice(0,8);if(g0.length)s.g=g0;['what','note'].forEach(function(k){if(typeof o[k]==='string')s[k]=o[k]});if(Array.isArray(o.log))s.log=o.log.filter(function(l){return l&&Math.abs(l.at)<864e13&&typeof l.at==='number'}).map(function(l){return {at:l.at,what:String(l.what||''),note:String(l.note||''),g:grp(l.g)}});return true}catch(e){return false}}
 load();
 function failed(){$('warn').textContent='Not saved on this device. Write the numbers down or copy them before you close this page.';$('warn').hidden=false}
-function save(){try{var raw=JSON.stringify(s);localStorage.setItem(KEY,raw);seen=raw;unsaved=false;$('warn').hidden=true;return true}catch(e){unsaved=true;failed();return false}}
+/* After a failed save, first pick up lines another tab has added since. */
+function merge(){try{var had=function(a){return a.map(function(x){return JSON.stringify(x)})},old=had((JSON.parse(seen)||{}).log||[]).concat(had(s.log));(JSON.parse(localStorage.getItem(KEY))||{}).log.forEach(function(l){if(old.indexOf(JSON.stringify(l))<0)s.log.push(l)})}catch(e){}}
+function save(){try{var n=s.log.length;if(unsaved&&localStorage.getItem(KEY)!==seen)merge();if(s.log.length!==n)table();var raw=JSON.stringify(s);localStorage.setItem(KEY,raw);seen=raw;unsaved=false;$('warn').hidden=true;return true}catch(e){unsaved=true;failed();return false}}
 /* The page may be open twice. Every change starts from the newest saved counts, so one tab can't wipe the other's. */
-function sync(){var was=names();if(!load())return;['what','note'].forEach(function(k){if($(k).value!==s[k]&&document.activeElement!==$(k))$(k).value=s[k]});if(names()!==was){if(document.activeElement!==$('groups'))$('groups').value=names();tiles()}else nums();table()}
+function sync(){var was=names(),had=JSON.stringify(s.g);if(!load())return;if(z>0&&JSON.stringify(s.g)!==had)calm();['what','note'].forEach(function(k){if($(k).value!==s[k]&&document.activeElement!==$(k))$(k).value=s[k]});if(names()!==was){if(document.activeElement!==$('groups'))$('groups').value=names();tiles()}else nums();table()}
 function names(){return s.g.map(function(x){return x.n}).join('\n')}
 function sum(g){return g.reduce(function(a,x){return a+x.c},0)}
 function el(t,x,c){var e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e}
 function when(t){var d=new Date(t),p=function(n){return String(n).padStart(2,'0')};return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())}
 /* Two thumbs at once: browsers only click for one finger, so each finger is counted as it lifts. Sliding to scroll does not count. */
-function tap(b,f){var down={},last=-1e9;b.onpointerdown=function(e){if(e.pointerType==='touch')down[e.pointerId]=1};b.onpointercancel=function(e){delete down[e.pointerId]};
+var last=-1e9;
+function tap(b,f){var down={};b.onpointerdown=function(e){if(e.pointerType==='touch')down[e.pointerId]=1};b.onpointercancel=function(e){delete down[e.pointerId]};
  b.onpointerup=function(e){if(!down[e.pointerId])return;delete down[e.pointerId];var r=b.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)return;last=performance.now();f()};
  b.onclick=function(e){if(e.detail&&performance.now()-last<700)return;f()}}
 /* A held key presses a button once. */
-document.addEventListener('keydown',function(e){if(e.repeat&&(e.key==='Enter'||e.key===' ')&&e.target.closest('button'))e.preventDefault()},true);
+document.addEventListener('keydown',function(e){if(e.repeat&&(e.key==='Enter'||e.key===' ')&&e.target.closest('button,a'))e.preventDefault()},true);
 /* tiles are built once and only the numbers change, so fast tapping never loses a tap */
 var draw=[];
 function tiles(){draw=[];$('tiles').replaceChildren.apply($('tiles'),s.g.map(function(x){var t=el('div',null,'tile'),a=el('button',null,'add'),b=el('b'),l=el('button','Take 1 off','less'),q=el('button','Add 10','ten');a.append(b,el('span',x.n));
  a.setAttribute('aria-label','Add 1 to '+x.n);l.setAttribute('aria-label','Take 1 off '+x.n);q.setAttribute('aria-label','Add 10 to '+x.n);
  function mine(){return s.g.filter(function(y){return y.n===x.n})[0]}
- function add(n){if(document.activeElement===$('groups'))$('groups').blur();sync();var y=mine();if(!y)return;y.c=Math.min(99999,Math.max(0,y.c+n));if(navigator.vibrate)navigator.vibrate(15);calm();save();nums()}
+ function add(n){sync();var y=mine();if(!y)return;y.c=Math.min(99999,Math.max(0,y.c+n));if(navigator.vibrate)navigator.vibrate(15);calm();save();nums()}
  tap(a,function(){add(1)});tap(l,function(){add(-1)});tap(q,function(){add(10)});draw.push(function(){var y=mine();if(y){b.textContent=y.c;l.disabled=!y.c}});t.append(a,l,q);return t}));nums()}
 function nums(){draw.forEach(function(f){f()});var n=sum(s.g);$('total').replaceChildren(String(n),el('small','people'));$('save').disabled=$('zero').disabled=$('groups').disabled=false;if(!n)$('save').disabled=$('zero').disabled=true;else $('groups').disabled=true;$('gmsg').textContent=n?'Save this count or set it to zero before you change the groups.':''}
 function cols(){var c=[];s.log.forEach(function(l){l.g.forEach(function(x){if(c.indexOf(x.n)<0)c.push(x.n)})});return c}
 function cell(l,n){var f=l.g.filter(function(x){return x.n===n});return f.length?sum(f):''}
 function table(){var c=cols();$('none').hidden=!!s.log.length;$('wrap').hidden=!s.log.length;$('copy').disabled=!s.log.length;
  var h=el('tr');h.append(el('th','When'),el('th','What'));c.forEach(function(n){h.append(el('th',n,'num'))});h.append(el('th','Total','num'),el('th'));$('th').replaceChildren(h);
- $('tb').replaceChildren.apply($('tb'),s.log.slice().sort(function(a,b){return b.at-a.at}).map(function(l){var r=el('tr'),w=el('td',l.what||'No name','what'),k=el('td'),b=el('button','Remove'),armed=-1e9;if(l.note)w.append(el('div',l.note,'n'));r.append(el('td',when(l.at)),w);c.forEach(function(n){r.append(el('td',cell(l,n),'num'))});r.append(el('td',sum(l.g),'num'));
-  b.setAttribute('aria-label','Remove '+(l.what||'count')+' '+when(l.at));b.onclick=function(){var gap=performance.now()-armed;if(gap<700)return;if(gap>5000){armed=performance.now();b.textContent='Press again';setTimeout(function(){b.textContent='Remove'},5000);return}sync();var j=JSON.stringify(l),i=s.log.map(function(x){return JSON.stringify(x)}).indexOf(j);if(i>=0)s.log.splice(i,1);save();table()};k.append(b);r.append(k);return r}))}
-$('save').onclick=function(){sync();if(!sum(s.g))return;calm();$('cmsg').textContent='';$('out').hidden=true;var l={at:Date.now(),what:s.what.trim(),note:s.note.trim(),g:s.g.map(function(x){return {n:x.n,c:x.c}})};s.log.push(l);s.g.forEach(function(x){x.c=0});s.note='';$('note').value='';
+ $('tb').replaceChildren.apply($('tb'),s.log.slice().sort(function(a,b){return b.at-a.at}).map(function(l,at){var r=el('tr'),w=el('td',l.what||'No name','what'),k=el('td'),b=el('button','Remove'),armed=-1e9;if(l.note)w.append(el('div',l.note,'n'));r.append(el('td',when(l.at)),w);c.forEach(function(n){r.append(el('td',cell(l,n),'num'))});r.append(el('td',sum(l.g),'num'));
+  b.setAttribute('aria-label','Remove '+(l.what||'count')+' '+when(l.at));b.onclick=function(){var gap=performance.now()-armed;if(gap<700)return;if(gap>5000){armed=performance.now();b.textContent='Press again';setTimeout(function(){b.textContent='Remove'},5000);return}sync();var j=JSON.stringify(l),i=s.log.map(function(x){return JSON.stringify(x)}).indexOf(j);if(i>=0)s.log.splice(i,1);save();$('out').hidden=true;table();var bs=$('tb').querySelectorAll('button');(bs[Math.min(at,bs.length-1)]||$('what')).focus({preventScroll:true})};k.append(b);r.append(k);return r}))}
+$('save').onclick=function(){sync();s.what=$('what').value;s.note=$('note').value;if(!sum(s.g))return;calm();$('cmsg').textContent='';$('out').hidden=true;var l={at:Date.now(),what:s.what.trim(),note:s.note.trim(),g:s.g.map(function(x){return {n:x.n,c:x.c}})};s.log.push(l);s.g.forEach(function(x){x.c=0});s.note='';$('note').value='';
  var ok=save();nums();table();$('msg').textContent=ok?'Saved: '+sum(l.g)+' people.':'Kept on this page only.'};
 var z=-1e9,zt;function calm(){z=-1e9;clearTimeout(zt);$('msg').textContent=''}
-$('zero').onclick=function(){var gap=performance.now()-z;if(gap<700)return;if(gap>5000){calm();z=performance.now();$('msg').textContent='Press Set to zero again to confirm.';zt=setTimeout(calm,5000);return}calm();sync();s.g.forEach(function(x){x.c=0});save();nums();$('msg').textContent='Back to zero. Saved counts are still below.'};
+$('zero').onclick=function(){sync();var gap=performance.now()-z;if(gap<700)return;if(gap>5000){calm();z=performance.now();$('msg').textContent='Press Set to zero again to confirm.';zt=setTimeout(calm,5000);return}calm();s.g.forEach(function(x){x.c=0});save();nums();$('msg').textContent='Back to zero. Saved counts are still below.'};
 $('what').value=s.what;$('note').value=s.note;$('groups').value=names();
 ['what','note'].forEach(function(k){$(k).oninput=function(){var v=this.value;sync();s[k]=v;save()}});
-$('groups').onchange=function(){var v=this.value,a=[];sync();if(sum(s.g)){this.value=names();return}v.split(/\r?\n/).forEach(function(x){x=Array.from(x.trim()).slice(0,40).join('');if(x&&a.indexOf(x)<0)a.push(x)});var cut=a.length>8;a=a.slice(0,8);if(!a.length)a=['People'];s.g=a.map(function(n){return {n:n,c:0}});this.value=a.join('\n');save();tiles();if(cut)$('gmsg').textContent='Only the first 8 groups are kept.'};
-$('copy').onclick=async function(){sync();$('out').hidden=true;var c=cols(),f=function(x){x=String(x).replace(/[\t\r\n]+/g,' ');return /^[\s\"]*[=+\-@]/.test(x)?"'"+x:x[0]==='"'?'"'+x.replace(/"/g,'""')+'"':x},t=[['Date and time','What'].concat(c,['Total','Note'])].concat(s.log.slice().sort(function(a,b){return a.at-b.at}).map(function(l){return [when(l.at),l.what].concat(c.map(function(n){return cell(l,n)}),[sum(l.g),l.note])})).map(function(r){return r.map(f).join('\t')}).join('\n');
+/* The buttons follow the typing. If they waited until the box is left, they would change under the finger that leaves it. */
+function groups(tidy){var v=$('groups').value,a=[];sync();if(sum(s.g)){$('groups').value=names();return}v.split(/\r?\n/).forEach(function(x){x=Array.from(x.trim()).slice(0,40).join('');if(x&&a.indexOf(x)<0)a.push(x)});var cut=a.length>8;a=a.slice(0,8);if(!a.length)a=['People'];
+ if(a.join('\n')!==names()){var top=$('groups').getBoundingClientRect().top;s.g=a.map(function(n){return {n:n,c:0}});save();tiles();scrollBy(0,$('groups').getBoundingClientRect().top-top)}
+ if(tidy)$('groups').value=names();$('gmsg').textContent=cut?'Only the first 8 groups are kept.':''}
+$('groups').oninput=function(){groups(false)};$('groups').onchange=function(){groups(true)};
+$('copy').onclick=async function(){sync();$('out').hidden=true;var c=cols(),f=function(x){x=String(x).replace(/[\t\r\n]+/g,' ');return /^[\s\"]*[=+\-@＝＋－＠]/.test(x)?"'"+x:x[0]==='"'?'"'+x.replace(/"/g,'""')+'"':x},t=[['Date and time','What'].concat(c,['Total','Note'])].concat(s.log.slice().sort(function(a,b){return a.at-b.at}).map(function(l){return [when(l.at),l.what].concat(c.map(function(n){return cell(l,n)}),[sum(l.g),l.note])})).map(function(r){return r.map(f).join('\t')}).join('\n');
  try{await navigator.clipboard.writeText(t);$('cmsg').textContent='Copied. Paste into Excel.'}catch(e){$('out').value=t;$('out').hidden=false;$('out').focus();$('out').select();$('cmsg').textContent='The browser blocked copying. Copy the text below by hand, then paste into Excel.'}};
 if(location.protocol==='file:')$('dl').hidden=true;
 $('dl').onclick=async function(e){e.preventDefault();try{var r=await fetch(location.href.split('#')[0]);if(!r.ok)throw 0;var u=URL.createObjectURL(new Blob([await r.text()],{type:'text/html'})),a=document.createElement('a');a.href=u;a.download='wansan-people-count.html';a.click();setTimeout(function(){URL.revokeObjectURL(u)},5000)}catch(x){this.textContent='Could not save. Press Ctrl+S instead.'}};
