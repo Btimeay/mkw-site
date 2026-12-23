@@ -21,8 +21,11 @@ button{min-height:44px;padding:8px 16px;border:0;border-radius:6px;background:#e
 button:hover{background:#dfdac8}
 button.go{background:var(--ink);color:#fff}
 button.go:hover{background:#34363b}
+/* both labels share one cell, so the button never moves between the two presses */
+.two{display:inline-grid;place-items:center}.two span{grid-area:1/1}.two span:last-child,.two.armed span:first-child{visibility:hidden}.two.armed span:last-child{visibility:visible}
 button:disabled{opacity:.45;cursor:default}
 :focus-visible{outline:3px solid #0b57d0;outline-offset:2px}
+.top :focus-visible,.card.done :focus-visible{outline-color:#fff}
 .top{background:var(--ink);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:10px clamp(14px,2vw,28px)}
 .top a{color:var(--sign);font-weight:700;text-decoration:none}
 #clock{font:800 clamp(24px,3vw,40px)/1 var(--big);margin-left:auto}
@@ -77,9 +80,9 @@ input[type=range]{width:100%;min-height:32px;accent-color:var(--ink)}
 .days button{min-width:52px;padding:8px 6px;background:#fff;box-shadow:inset 0 0 0 2px #b9b39f}
 .days button[aria-pressed=true]{background:var(--ink);color:#fff;box-shadow:none}
 .days .small{flex-basis:100%;color:var(--stop);font-weight:700}
-#warn{margin:0;padding:10px clamp(14px,2vw,28px);background:var(--stop);color:#fff;font-weight:700}
+.warn{position:sticky;top:0;z-index:2;margin:0;padding:10px clamp(14px,2vw,28px);background:var(--stop);color:#fff;font-weight:700}
 #left.long{font-size:clamp(48px,8vw,120px)}
-#mins{width:78px;min-height:44px;padding:8px}
+#mins{width:84px;min-height:44px;padding:8px 6px}
 #timer .row{gap:6px}#timer .row button{padding:8px 11px}
 #mic{margin-left:auto}
 @media(min-width:861px){main{min-height:calc(100vh - 64px);grid-template-rows:minmax(0,1fr) auto auto;padding:clamp(10px,1.8vh,24px);gap:clamp(8px,1.5vh,18px)}main.nomsg{grid-template-rows:none}.card{padding:clamp(10px,2vh,26px) clamp(14px,1.6vw,26px);gap:clamp(6px,1.2vh,14px)}#timer{justify-content:center}#left{font-size:min(12vw,20vh)}#meter{height:clamp(28px,5vh,60px)}#levels button{min-height:clamp(52px,9vh,96px)}#who{font-size:min(3.8vw,6.5vh)}}
@@ -95,12 +98,13 @@ select{font:inherit;color:inherit;min-height:44px;padding:8px 10px;border:2px so
 #gOut section{background:var(--card);border-radius:10px;padding:12px 16px}
 #gOut h3{margin:0 0 4px;font-size:16px;color:var(--soft)}
 #gOut ul{margin:0;padding:0;list-style:none;font-weight:700;font-size:clamp(19px,1.8vw,32px);line-height:1.3;overflow-wrap:anywhere}
+#gOut li{padding:.12em 0 .12em .8em;text-indent:-.8em}
 #gMsg{margin:0;font-weight:700}
 </style>
 </head>
 <body>
 <div class="top"><h1 style="font-size:20px">Class Board</h1><span id="clock"></span><button id="openSetup">Set up</button><button id="full">Full screen</button></div>
-<p id="warn" role="alert" hidden></p>
+<p class="warn" role="alert" hidden></p>
 <main id="main">
 <section class="card" id="now" aria-label="Instructions"><h2 id="nowTitle"></h2><ul id="nowText"></ul><p id="nextUp"></p></section>
 <section class="card" id="timer"><h2 id="timerT">Timer</h2><div id="left" role="timer">5:00</div>
@@ -111,7 +115,7 @@ select{font:inherit;color:inherit;min-height:44px;padding:8px 10px;border:2px so
 <section class="card" id="picker"><div class="row"><h2>Pick a name</h2><select id="cls" aria-label="Class" hidden></select></div><div id="who" aria-live="polite"></div><div class="row"><button class="go" id="pick">Pick</button><button id="again">Start over</button><button id="groups">Make groups</button><p class="small" id="count"></p></div></section>
 </main>
 <footer><span>Free from <a href="https://btimeay.github.io/mkw-site/">Wansan <span lang="zh">完善</span></a></span><a href="#" id="dl">Save this page as one file, to use offline</a><span>Your names and messages stay on this computer.</span></footer>
-<dialog id="dlg" aria-labelledby="dlgT"><form method="dialog" id="setup">
+<dialog id="dlg" aria-labelledby="dlgT"><p class="warn" role="alert" hidden></p><form method="dialog" id="setup">
 <h2 id="dlgT" style="font-size:30px">Set up your board</h2>
 <section><h2>Instructions</h2><label for="fTitle">Heading</label><input type="text" id="fTitle" maxlength="80"><label for="fText">What to do, one per line</label><textarea id="fText" rows="4" maxlength="50000"></textarea><p class="small" id="schMsg" hidden></p></section>
 <section><h2>Daily schedule</h2><p class="small">At each time, on the days you choose, the board changes to that heading and instructions by itself. Keep this page open.</p><div id="slots" style="display:grid;gap:10px"></div><div><button type="button" id="addSlot">Add a time</button></div></section>
@@ -124,7 +128,7 @@ select{font:inherit;color:inherit;min-height:44px;padding:8px 10px;border:2px so
 <section><h2>Move this board to another computer</h2><p class="small">Saves your setup as a file on this computer. The file holds your class names and keep-apart rules, so keep it private.</p><div class="row"><button type="button" id="saveFile">Save setup to a file</button><button type="button" id="loadFile">Load a setup file</button><input type="file" id="pickFile" accept=".json,application/json" aria-label="Setup file" hidden></div><div><button type="button" class="go" id="useFile" hidden>Replace this board</button></div><p class="small" id="fileMsg" aria-live="polite"></p></section>
 <div class="row"><button class="go" id="done">Done</button></div>
 </form></dialog>
-<dialog id="gdlg" aria-labelledby="gT"><div id="gwrap"><div class="row"><h2 id="gT">Groups</h2><button id="gClose">Back to the board</button></div>
+<dialog id="gdlg" aria-labelledby="gT"><p class="warn" role="alert" hidden></p><div id="gwrap"><div class="row"><h2 id="gT">Groups</h2><button id="gClose">Back to the board</button></div>
 <div class="row"><select id="gBy" aria-label="How to make groups"><option value="size">People per group</option><option value="count">Number of groups</option></select><input type="number" id="gNum" min="1" max="100" inputmode="numeric" aria-label="How many"><button class="go" id="gGo">Make groups</button></div>
 <p id="gMsg" role="status"></p><div id="gOut"></div></div></dialog>
 <script>
@@ -138,7 +142,7 @@ function newList(n){return {name:n,names:'',apart:'',picked:[],groups:[]}}
 /* only accept what this page understands, from storage or from a file */
 function clean(o){var c=Object.assign({},base,{slots:[],lists:[newList('')],hide:[]});if(!o||typeof o!=='object')return c;
  ['title','text'].forEach(function(k){if(typeof o[k]==='string')c[k]=o[k].slice(0,k==='title'?80:50000)});
- if(Array.isArray(o.slots))c.slots=o.slots.filter(function(x){return x&&typeof x==='object'}).slice(0,200).map(function(x){var y={t:/^([01]\d|2[0-3]):[0-5]\d$/.test(x.t)?x.t:'',title:str(x.title,80),text:str(x.text,50000)};if(Array.isArray(x.d))y.d=[0,1,2,3,4,5,6].filter(function(n){return x.d.indexOf(n)>=0});return y});
+ if(Array.isArray(o.slots))c.slots=o.slots.filter(function(x){return x&&typeof x==='object'}).slice(0,200).map(function(x){var y={t:typeof x.t==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(x.t)?x.t:'',title:str(x.title,80),text:str(x.text,50000)};if(Array.isArray(x.d))y.d=[0,1,2,3,4,5,6].filter(function(n){return x.d.indexOf(n)>=0});return y});
  /* boards saved before there were classes have one list in names and picked */
  var ls=Array.isArray(o.lists)?o.lists.filter(function(x){return x&&typeof x==='object'}).slice(0,50):[];if(!ls.length)ls=[{names:o.names,picked:o.picked}];
  c.lists=ls.map(function(x){var y=newList(str(x.name,40));y.names=str(x.names,50000);y.apart=str(x.apart,20000);y.picked=strs(x.picked);if(Array.isArray(x.groups))y.groups=x.groups.filter(Array.isArray).map(strs);return y});
@@ -154,7 +158,8 @@ function cl(){return s.lists[s.cur]}
 function clName(i){return s.lists[i].name.trim()||'Class '+(i+1)}
 /* names and picked are repeated at the top so an older offline copy can still read the file */
 function out(){return Object.assign({},s,{names:cl().names,picked:cl().picked})}
-function save(){try{var j=JSON.stringify(out());localStorage.setItem(KEY,j);raw=j;dirty=false;$('warn').hidden=true}catch(e){dirty=true;$('warn').textContent='Not saved. This browser is blocking storage or it is full, so your changes will be lost when this page closes. Use Set up, then Save setup to a file.';$('warn').hidden=false}}
+function warn(on){document.querySelectorAll('.warn').forEach(function(w){if(w.hidden!==on)return;w.textContent=on?'Not saved. This browser is blocking storage or it is full, so your changes will be lost when this page closes. Use Set up, then Save setup to a file.':'';w.hidden=!on})}
+function save(){try{var j=JSON.stringify(out());localStorage.setItem(KEY,j);raw=j;dirty=false;warn(false)}catch(e){dirty=true;warn(true)}}
 function lines(t){return String(t||'').split(/\r?\n/).map(function(x){return x.trim()}).filter(Boolean)}
 function hm(d){return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
 function nice(t){var p=t.split(':'),d=new Date();d.setHours(+p[0],+p[1],0,0);return d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}
@@ -163,9 +168,13 @@ function nice(t){var p=t.split(':'),d=new Date();d.setHours(+p[0],+p[1],0,0);ret
 function calm(f,ms){var t=-1e9;return function(e){var n=performance.now();if(n-t<(ms||600))return;t=n;return f.call(this,e)}}
 /* a held key must not press a button again and again */
 document.addEventListener('keydown',function(e){if(e.repeat&&(e.key==='Enter'||e.key===' ')&&e.target.tagName==='BUTTON')e.preventDefault()});
+/* the second tap of a double tap that closed a window must not press what was under it */
+var shut=-1e9;['dlg','gdlg'].forEach(function(i){$(i).addEventListener('close',function(){shut=performance.now()})});
+document.addEventListener('click',function(e){if(e.isTrusted&&performance.now()-shut<500){e.preventDefault();e.stopImmediatePropagation()}},true);
 /* anything that can't be undone needs a second press, 0.7 to 5 seconds after the first */
-function twice(b,ask,f){var t=0,old='',w=0;function off(){if(!t)return;t=0;clearTimeout(w);b.textContent=old}
- b.addEventListener('click',function(){var n=performance.now();if(!t){t=n;old=b.textContent;b.textContent=ask;w=setTimeout(off,5000);return}if(n-t<700)return;off();f()});
+function twice(b,ask,f){var t=0,w=0;function off(){t=0;clearTimeout(w);b.classList.remove('armed')}
+ b.classList.add('two');b.replaceChildren.apply(b,[b.textContent,ask].map(function(x){var q=document.createElement('span');q.textContent=x;return q}));
+ b.addEventListener('click',function(){var n=performance.now();if(!t){t=n;b.classList.add('armed');w=setTimeout(off,5000);return}if(n-t<700)return;off();f()});
  b.addEventListener('blur',off);return off}
 
 /* instructions + schedule */
@@ -183,22 +192,24 @@ function clock(){$('clock').textContent=new Date().toLocaleTimeString([],{hour:'
 
 /* timer */
 /* T holds the time left at the moment "at". It is written only when something changes, so other tabs and a reload can work out the rest */
-var T={left:s.mins*60000,run:false,held:false,at:Date.now()},TKEY=KEY+'-timer',MAXT=10800000,ac=null,loud=false,iHold=false;
+var T={left:s.mins*60000,run:false,held:false,at:Date.now()},TKEY=KEY+'-timer',MAXT=10800000,ac=null,loud=false,iHold=false,muteAt=0;
 function remain(){return T.run&&!T.held?Math.max(0,T.left-Math.max(0,Date.now()-T.at)):T.left}
-function put(l,run,held){T={left:l,run:run,held:!!held,at:Date.now()};try{localStorage.setItem(TKEY,JSON.stringify(T))}catch(e){}}
+function put(l,run,held){T={left:l,run:run,held:!!held,at:Date.now()};try{localStorage.setItem(TKEY,JSON.stringify(T));if(!dirty)warn(false)}catch(e){warn(true)}}
 function readT(r){try{var k=JSON.parse(r),gone=Date.now()-k.at;if(typeof k.left==='number'&&k.left>=0&&k.left<=MAXT&&gone>-2000&&gone<MAXT)return {left:k.left,run:k.run===true,held:k.run===true&&k.held===true,at:k.at}}catch(e){}return null}
 try{var k0=readT(localStorage.getItem(TKEY));if(k0&&(k0.run||k0.left>0)){T=k0;if(T.held)put(T.left,true);else if(T.run&&!remain())put(0,false)}}catch(e){}
 function audio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume().catch(function(){})}catch(e){}return ac}
 /* browsers allow sound only after a press, so get it ready on the first one */
-['click','keydown'].forEach(function(n){document.addEventListener(n,function(){if(!ac||ac.state!=='running')audio()},true)});
-function bell(){if(!ac)return;var c=ac,t=Date.now();function ring(){if(Date.now()-t>1500)return;[0,.45,.9].forEach(function(d){var o=c.createOscillator(),g=c.createGain();o.frequency.value=880;g.gain.setValueAtTime(.0001,c.currentTime+d);g.gain.exponentialRampToValueAtTime(.35,c.currentTime+d+.02);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+d+.4);o.connect(g).connect(c.destination);o.start(c.currentTime+d);o.stop(c.currentTime+d+.42)})}
+['click','keydown','touchend'].forEach(function(n){document.addEventListener(n,function(){if(!ac||ac.state!=='running')audio()},true)});
+/* end is when the timer reached zero. After a sleep or a frozen page that is long ago, and a late bell would only confuse */
+function bell(end){if(!ac)return;var c=ac;function ring(){if(Date.now()-end>4000)return;[0,.45,.9].forEach(function(d){var o=c.createOscillator(),g=c.createGain();o.frequency.value=880;g.gain.setValueAtTime(.0001,c.currentTime+d);g.gain.exponentialRampToValueAtTime(.35,c.currentTime+d+.02);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+d+.4);o.connect(g).connect(c.destination);o.start(c.currentTime+d);o.stop(c.currentTime+d+.42)})}
  if(c.state==='running')ring();else c.resume().then(ring,function(){})}
-function paintTimer(){var l=remain(),x=Math.max(0,Math.ceil(l/1000));$('left').textContent=Math.floor(x/60)+':'+String(x%60).padStart(2,'0');$('start').textContent=T.run?'Pause':'Start';$('start').disabled=!T.run&&l<=0;$('timer').classList.toggle('done',l<=0);$('left').classList.toggle('long',x>=6000);$('timerT').textContent=T.held?'Timer paused: too loud':'Timer';$('bellMsg').hidden=!T.run||!!ac}
+function paintTimer(){var l=remain(),x=Math.max(0,Math.ceil(l/1000));$('left').textContent=Math.floor(x/60)+':'+String(x%60).padStart(2,'0');$('start').textContent=T.run?'Pause':'Start';$('start').disabled=!T.run&&l<=0;$('timer').classList.toggle('done',l<=0);$('left').classList.toggle('long',x>=6000);$('timerT').textContent=T.held?'Timer paused: too loud':'Timer';
+ var mute=T.run&&(!ac||ac.state!=='running');if(!mute)muteAt=0;else if(!muteAt)muteAt=Date.now();$('bellMsg').hidden=!mute||Date.now()-muteAt<500}
 function setMins(m){m=Math.min(180,Math.max(1,Math.round(+m)));if(!isFinite(m))return;s.mins=m;save();put(m*60000,false);paintTimer()}
 function tick(){var want=T.run&&s.hold&&loud;
  if(!T.held)iHold=false;
  if(want&&!T.held&&remain()>0){put(remain(),true,true);iHold=true}else if(!want&&T.held&&iHold){put(T.left,true);iHold=false}
- if(T.run&&!T.held&&remain()<=0){put(0,false);bell()}
+ if(T.run&&!T.held&&remain()<=0){var end=T.at+T.left;put(0,false);bell(end)}
  paintTimer()}
 $('start').onclick=calm(function(){put(remain(),!T.run);paintTimer()});
 $('reset').onclick=function(){setMins(s.mins)};
@@ -294,7 +305,7 @@ function checkApart(){var have=lines(cl().names).map(low),no=[],one=false;apartS
  $('apartMsg').textContent=(no.length?'Not in this class, check the spelling: '+no.join(', ')+'. ':'')+(one?'Each line needs at least two names with & between them.':'')}
 $('fCls').onchange=function(){useCls(+this.value);fillCls()};
 $('addCls').onclick=calm(function(){if(s.lists.length>=50)return;s.lists.push(newList(''));useCls(s.lists.length-1);fillCls();$('fCName').focus()});
-var calmDel=twice($('delCls'),'Press again to remove it and its names',function(){if(s.lists.length<2)return;s.lists.splice(s.cur,1);useCls(Math.max(0,s.cur-1));fillCls();$('fCls').focus()});
+var calmDel=twice($('delCls'),'Press again to remove',function(){if(s.lists.length<2)return;s.lists.splice(s.cur,1);useCls(Math.max(0,s.cur-1));fillCls();$('fCls').focus()});
 $('fCName').oninput=function(){cl().name=this.value;save();paintCls()};
 $('fApart').oninput=function(){cl().apart=this.value;save();checkApart()};
 function fill(){$('fTitle').value=s.title;$('fText').value=s.text;fillCls();$('fLimit').value=s.limit;$('fHold').checked=s.hold;$('slots').replaceChildren.apply($('slots'),s.slots.map(slotRow));$('addSlot').disabled=s.slots.length>=200;[].forEach.call($('shows').querySelectorAll('input'),function(c){c.checked=s.hide.indexOf(c.dataset.k)<0})}
@@ -310,7 +321,7 @@ $('saveFile').onclick=function(){var u=URL.createObjectURL(new Blob([JSON.string
 var ready=null;
 function dropFile(m){ready=null;$('useFile').hidden=true;$('fileMsg').textContent=m}
 $('loadFile').onclick=function(){$('pickFile').click()};
-$('pickFile').onchange=async function(){var f=this.files[0];this.value='';if(!f)return;dropFile('');var o=null;try{if(f.size<5e6)o=JSON.parse(await f.text())}catch(e){}
+$('pickFile').onchange=async function(){var f=this.files[0];this.value='';if(!f)return;dropFile('');var o=null;if(f.size>=5e6){dropFile('That file is too big to be a Class Board setup file. Nothing was changed.');return}try{o=JSON.parse(await f.text())}catch(e){}
  if(!$('dlg').open)return;
  if(!o||o.app!=='wansan-class-board'||!o.setup||typeof o.setup!=='object'||Array.isArray(o.setup)){dropFile('That is not a Class Board setup file. Nothing was changed.');return}
  dropFile('This replaces everything on this board: classes, names, schedule and instructions.');ready=o.setup;$('useFile').hidden=false;$('useFile').focus()};
@@ -319,11 +330,11 @@ $('useFile').onclick=function(){if(!ready)return;s=clean(ready);dropFile('');if(
 /* the same page in another tab: show its changes here, so an old tab never writes over them */
 function repaint(){paintShow();paintLv();paintCls();paintNames();paintNow()}
 function sync(){if(dirty)return;var r=null,o;try{r=localStorage.getItem(KEY);if(!r||r===raw)return;o=JSON.parse(r)}catch(e){return}
- var c0=s.cur,p0=cl().picked.length,f=document.activeElement,p;raw=r;s=clean(o);p=cl().picked;
+ calmAgain();calmDel();var c0=s.cur,p0=cl().picked.length,f=document.activeElement,p;raw=r;s=clean(o);p=cl().picked;
  if(s.cur!==c0||!p.length)$('who').textContent='';else if(p.length>p0)$('who').textContent=p[p.length-1];
  if(s.hide.indexOf('noise')>=0&&(stream||$('mic').disabled))micOff();
  repaint();if($('dlg').open){fill();if(f&&f.id)f.focus()}if($('gdlg').open)openGroups()}
-function syncT(){var k=null;try{k=readT(localStorage.getItem(TKEY))}catch(e){}if(!k||k.at<T.at)return;var was=T.run;T=k;if(was&&!T.run&&T.left<=0)bell();paintTimer()}
+function syncT(){var k=null;try{k=readT(localStorage.getItem(TKEY))}catch(e){}if(!k||k.at<T.at)return;var end=T.run&&!T.held?T.at+T.left:0;T=k;if(end&&!T.run&&T.left<=0&&end<=k.at+50)bell(end);paintTimer()}
 window.addEventListener('storage',function(e){if(e.key===KEY)sync();else if(e.key===TKEY)syncT()});
 ['focus','pageshow'].forEach(function(n){window.addEventListener(n,function(){sync();syncT()})});
 document.addEventListener('visibilitychange',function(){sync();syncT()});
@@ -338,6 +349,8 @@ function awake(){if(navigator.wakeLock&&document.visibilityState==='visible')nav
 document.addEventListener('visibilitychange',awake);awake();
 paintShow();paintLv();paintCls();paintNames();paintTimer();clock();
 setInterval(clock,1000);setInterval(tick,100);setInterval(listen,60);
+/* browsers slow a page down when its tab is hidden, but not a worker, so the bell stays on time */
+try{var wu=URL.createObjectURL(new Blob(['setInterval(function(){postMessage(0)},200)'],{type:'text/javascript'})),wk=new Worker(wu);wk.onmessage=function(){if(document.hidden){tick();listen()}};wk.onerror=function(e){e.preventDefault()}}catch(e){}
 })();
 </script>
 </body>
