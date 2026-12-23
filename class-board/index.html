@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Free class screen: timer, noise meter, name picker - Wansan Class Board</title>
-<meta name="description" content="A free class screen for the projector: instructions, timer, noise meter, name picker and a daily schedule that changes the screen for you. No account. Works offline as one file.">
+<meta name="description" content="A free class screen for the projector: instructions, timer, noise meter, name picker, random groups and a daily schedule that changes the screen for you. No account. Works offline as one file.">
 <meta name="theme-color" content="#141517">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23141517'/%3E%3Crect x='6' y='7' width='20' height='14' rx='2' fill='%23ffc91a'/%3E%3C/svg%3E">
 <style>
@@ -83,6 +83,18 @@ input[type=range]{width:100%;min-height:32px;accent-color:var(--ink)}
 #mic{margin-left:auto}
 @media(min-width:861px){main{min-height:calc(100vh - 64px);grid-template-rows:minmax(0,1fr) auto auto;padding:clamp(10px,1.8vh,24px);gap:clamp(8px,1.5vh,18px)}main.nomsg{grid-template-rows:none}.card{padding:clamp(10px,2vh,26px) clamp(14px,1.6vw,26px);gap:clamp(6px,1.2vh,14px)}#timer{justify-content:center}#left{font-size:min(12vw,20vh)}#meter{height:clamp(28px,5vh,60px)}#levels button{min-height:clamp(52px,9vh,96px)}#who{font-size:min(3.8vw,6.5vh)}}
 @media(max-width:860px){main>*,main.nomsg #timer,main.nomsg #noise{grid-column:1/-1!important;grid-row:auto!important}#levels{grid-template-columns:repeat(2,minmax(0,1fr))}#left{font-size:clamp(64px,24vw,130px)}.slot{grid-template-columns:minmax(0,1fr) auto}.slot input[type=text]{grid-column:1/-1;grid-row:2}}
+select{font:inherit;color:inherit;min-height:44px;padding:8px 10px;border:2px solid #b9b39f;border-radius:6px;background:#fff;max-width:100%}
+#cls{margin-left:auto;max-width:60%}
+#gdlg{width:calc(100vw - 24px);height:calc(100vh - 24px);background:var(--sign)}
+#gwrap{min-height:100%;display:flex;flex-direction:column;gap:14px;padding:clamp(14px,2vw,28px)}
+#gwrap h2{font-size:clamp(26px,3vw,48px);overflow-wrap:anywhere}
+#gNum{width:84px}
+#gClose{margin-left:auto}
+#gOut{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,clamp(170px,19vw,340px)),1fr));gap:12px;align-items:start}
+#gOut section{background:var(--card);border-radius:10px;padding:12px 16px}
+#gOut h3{margin:0 0 4px;font-size:16px;color:var(--soft)}
+#gOut ul{margin:0;padding:0;list-style:none;font-weight:700;font-size:clamp(19px,1.8vw,32px);line-height:1.3;overflow-wrap:anywhere}
+#gMsg{margin:0;font-weight:700}
 </style>
 </head>
 <body>
@@ -95,37 +107,52 @@ input[type=range]{width:100%;min-height:32px;accent-color:var(--ink)}
 <section class="card" id="noise"><div class="row"><h2>Noise</h2><div id="state" aria-live="polite">Off</div><button class="go" id="mic">Start listening</button></div><div id="meter" aria-hidden="true"><div id="fill"></div><div id="limit"></div></div>
 <p class="small" id="micMsg">Uses this computer's microphone. Sound is never recorded or sent anywhere.</p></section>
 <section class="card" id="voice"><h2>Voices</h2><div id="levels"><button>Silent</button><button>Whisper</button><button>Partner</button><button>Group</button></div></section>
-<section class="card" id="picker"><h2>Pick a name</h2><div id="who" aria-live="polite"></div><div class="row"><button class="go" id="pick">Pick</button><button id="again">Start over</button><p class="small" id="count"></p></div></section>
+<section class="card" id="picker"><div class="row"><h2>Pick a name</h2><select id="cls" aria-label="Class" hidden></select></div><div id="who" aria-live="polite"></div><div class="row"><button class="go" id="pick">Pick</button><button id="again">Start over</button><button id="groups">Make groups</button><p class="small" id="count"></p></div></section>
 </main>
 <footer><span>Free from <a href="https://btimeay.github.io/mkw-site/">Wansan <span lang="zh">完善</span></a></span><a href="#" id="dl">Save this page as one file, to use offline</a><span>Your names and messages stay on this computer.</span></footer>
 <dialog id="dlg" aria-labelledby="dlgT"><form method="dialog" id="setup">
 <h2 id="dlgT" style="font-size:30px">Set up your board</h2>
 <section><h2>Instructions</h2><label for="fTitle">Heading</label><input type="text" id="fTitle" maxlength="80"><label for="fText">What to do, one per line</label><textarea id="fText" rows="4"></textarea></section>
 <section><h2>Daily schedule</h2><p class="small">At each time, on the days you choose, the board changes to that heading and instructions by itself. Keep this page open.</p><div id="slots" style="display:grid;gap:10px"></div><div><button type="button" id="addSlot">Add a time</button></div></section>
-<section><h2>Names</h2><label for="fNames">One per line</label><textarea id="fNames" rows="6"></textarea></section>
+<section><h2>Classes and names</h2><div class="row"><select id="fCls" aria-label="Class to edit"></select><button type="button" id="addCls">Add a class</button><button type="button" id="delCls">Remove this class</button></div>
+<label for="fCName">Class name</label><input type="text" id="fCName" maxlength="40">
+<label for="fNames">Names, one per line</label><textarea id="fNames" rows="6"></textarea>
+<label for="fApart">Keep apart when making groups</label><p class="small" id="apartHelp">One set per line, with &amp; between the names, such as Ana &amp; Ben. This never shows on the board, but turn the projector off while you type it.</p><textarea id="fApart" rows="3" aria-describedby="apartHelp"></textarea><p class="small" id="apartMsg" aria-live="polite"></p></section>
 <section><h2>Noise</h2><label for="fLimit">Too loud when the bar passes this point</label><input type="range" id="fLimit" min="15" max="95"><label class="chk"><input type="checkbox" id="fHold"> Pause the timer while the class is too loud</label></section>
 <section><h2>Show on the board</h2><div class="row" id="shows"></div></section>
 <section><h2>Move this board to another computer</h2><p class="small">Saves your setup as a file on this computer. The file holds your class names, so keep it private.</p><div class="row"><button type="button" id="saveFile">Save setup to a file</button><button type="button" id="loadFile">Load a setup file</button><input type="file" id="pickFile" accept=".json,application/json" aria-label="Setup file" hidden></div><p class="small" id="fileMsg" aria-live="polite"></p></section>
 <div class="row"><button class="go" id="done">Done</button></div>
 </form></dialog>
+<dialog id="gdlg" aria-labelledby="gT"><div id="gwrap"><div class="row"><h2 id="gT">Groups</h2><button id="gClose">Back to the board</button></div>
+<div class="row"><select id="gBy" aria-label="How to make groups"><option value="size">People per group</option><option value="count">Number of groups</option></select><input type="number" id="gNum" min="1" max="100" inputmode="numeric" aria-label="How many"><button class="go" id="gGo">Make groups</button></div>
+<p id="gMsg" role="status"></p><div id="gOut"></div></div></dialog>
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)},KEY='wansan-class-board-1';
 var PARTS={now:'Instructions',timer:'Timer',noise:'Noise',voice:'Voices',picker:'Pick a name'};
-var base={title:'Good morning!',text:'Hang up your bag\nTake out your book\nStart reading quietly',slots:[],names:'',picked:[],limit:60,hold:false,hide:[],level:1,mins:5};
+var base={title:'Good morning!',text:'Hang up your bag\nTake out your book\nStart reading quietly',slots:[],lists:null,cur:0,gby:'size',gnum:4,limit:60,hold:false,hide:[],level:1,mins:5};
 function str(x,n){return typeof x==='string'?x.slice(0,n):''}
+function strs(a){return Array.isArray(a)?a.filter(function(x){return typeof x==='string'}):[]}
+function newList(n){return {name:n,names:'',apart:'',picked:[],groups:[]}}
 /* only accept what this page understands, from storage or from a file */
-function clean(o){var c=Object.assign({},base,{slots:[],picked:[],hide:[]});if(!o||typeof o!=='object')return c;
- ['title','text','names'].forEach(function(k){if(typeof o[k]==='string')c[k]=o[k].slice(0,k==='title'?80:50000)});
+function clean(o){var c=Object.assign({},base,{slots:[],lists:[newList('')],hide:[]});if(!o||typeof o!=='object')return c;
+ ['title','text'].forEach(function(k){if(typeof o[k]==='string')c[k]=o[k].slice(0,k==='title'?80:50000)});
  if(Array.isArray(o.slots))c.slots=o.slots.filter(function(x){return x&&typeof x==='object'}).slice(0,200).map(function(x){var y={t:/^([01]\d|2[0-3]):[0-5]\d$/.test(x.t)?x.t:'',title:str(x.title,80),text:str(x.text,50000)};if(Array.isArray(x.d))y.d=[0,1,2,3,4,5,6].filter(function(n){return x.d.indexOf(n)>=0});return y});
- if(Array.isArray(o.picked))c.picked=o.picked.filter(function(x){return typeof x==='string'});
+ /* boards saved before there were classes have one list in names and picked */
+ var ls=Array.isArray(o.lists)?o.lists.filter(function(x){return x&&typeof x==='object'}).slice(0,50):[];if(!ls.length)ls=[{names:o.names,picked:o.picked}];
+ c.lists=ls.map(function(x){var y=newList(str(x.name,40));y.names=str(x.names,50000);y.apart=str(x.apart,20000);y.picked=strs(x.picked);if(Array.isArray(x.groups))y.groups=x.groups.filter(Array.isArray).map(strs);return y});
+ if(o.gby==='count')c.gby='count';
  if(Array.isArray(o.hide))c.hide=Object.keys(PARTS).filter(function(k){return o.hide.indexOf(k)>=0});
  if(typeof o.hold==='boolean')c.hold=o.hold;
- [['limit',15,95],['level',0,3],['mins',1,180]].forEach(function(q){var v=o[q[0]];if(typeof v==='number'&&isFinite(v))c[q[0]]=Math.min(q[2],Math.max(q[1],Math.round(v)))});
+ [['limit',15,95],['level',0,3],['mins',1,180],['gnum',1,100],['cur',0,c.lists.length-1]].forEach(function(q){var v=o[q[0]];if(typeof v==='number'&&isFinite(v))c[q[0]]=Math.min(q[2],Math.max(q[1],Math.round(v)))});
  return c}
 var s=clean(null);
 try{s=clean(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(s));$('warn').hidden=true}catch(e){$('warn').textContent='Not saved. This browser is blocking storage or it is full, so your changes will be lost when this page closes. Use Set up, then Save setup to a file.';$('warn').hidden=false}}
+function cl(){return s.lists[s.cur]}
+function clName(i){return s.lists[i].name.trim()||'Class '+(i+1)}
+/* names and picked are repeated at the top so an older offline copy can still read the file */
+function out(){return Object.assign({},s,{names:cl().names,picked:cl().picked})}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(out()));$('warn').hidden=true}catch(e){$('warn').textContent='Not saved. This browser is blocking storage or it is full, so your changes will be lost when this page closes. Use Set up, then Save setup to a file.';$('warn').hidden=false}}
 function lines(t){return String(t||'').split(/\r?\n/).map(function(x){return x.trim()}).filter(Boolean)}
 function hm(d){return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
 function nice(t){var p=t.split(':'),d=new Date();d.setHours(+p[0],+p[1],0,0);return d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}
@@ -182,10 +209,41 @@ lv.forEach(function(b,i){b.onclick=function(){s.level=i;save();paintLv()}});
 
 /* names */
 function roll(n){var lim=Math.floor(4294967296/n)*n,a=new Uint32Array(1);do crypto.getRandomValues(a);while(a[0]>=lim);return a[0]%n}
-function pool(){var used=s.picked.slice();return lines(s.names).filter(function(n){var i=used.indexOf(n);if(i<0)return true;used.splice(i,1);return false})}
-function paintNames(){var all=lines(s.names).length,p=pool().length;$('pick').disabled=!p;$('again').disabled=!s.picked.length;$('count').textContent=all?p+' of '+all+' not picked yet':'Add names in Set up.';if(!all)$('who').textContent=''}
-$('pick').onclick=function(){var p=pool();if(!p.length)return;var n=p[roll(p.length)];s.picked.push(n);save();$('who').textContent=n;paintNames()};
-$('again').onclick=function(){s.picked=[];save();$('who').textContent='';paintNames()};
+function pool(){var used=cl().picked.slice();return lines(cl().names).filter(function(n){var i=used.indexOf(n);if(i<0)return true;used.splice(i,1);return false})}
+function paintNames(){var all=lines(cl().names).length,p=pool().length;$('pick').disabled=!p;$('again').disabled=!cl().picked.length;$('groups').disabled=all<2;$('count').textContent=all?p+' of '+all+' not picked yet':'Add names in Set up.';if(!all)$('who').textContent=''}
+function options(el){el.replaceChildren.apply(el,s.lists.map(function(x,i){var o=document.createElement('option');o.value=i;o.textContent=clName(i);return o}));el.value=s.cur}
+function paintCls(){options($('cls'));options($('fCls'));$('cls').hidden=s.lists.length<2;$('delCls').disabled=s.lists.length<2;$('addCls').disabled=s.lists.length>=50}
+function useCls(i){s.cur=i;$('who').textContent='';save();paintCls();paintNames()}
+$('cls').onchange=function(){useCls(+this.value)};
+$('pick').onclick=function(){var p=pool();if(!p.length)return;var n=p[roll(p.length)];cl().picked.push(n);save();$('who').textContent=n;paintNames()};
+$('again').onclick=function(){cl().picked=[];save();$('who').textContent='';paintNames()};
+
+/* groups */
+function low(x){return x.trim().replace(/\s+/g,' ').toLowerCase()}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=roll(i+1),x=a[i];a[i]=a[j];a[j]=x}return a}
+function apartSets(t){return lines(t).map(function(l){return l.split('&').map(low).filter(Boolean)})}
+function makeGroups(names,sets,g){
+ var n=names.length,at=new Map(),foe=names.map(function(){return new Set()});
+ names.forEach(function(x,i){var k=low(x);if(!at.has(k))at.set(k,[]);at.get(k).push(i)});
+ sets.forEach(function(q){var m=[];q.forEach(function(k){(at.get(k)||[]).forEach(function(i){if(m.indexOf(i)<0)m.push(i)})});m.forEach(function(a){m.forEach(function(b){if(a!==b)foe[a].add(b)})})});
+ var best=null,bad=Infinity,until=Date.now()+300;
+ do{var order=shuffle(names.map(function(x,i){return i})).sort(function(a,b){return foe[b].size-foe[a].size}),size=[],gs=[],miss=0;
+  for(var i=0;i<g;i++){size.push(Math.floor(n/g)+(i<n%g?1:0));gs.push([])}
+  order.forEach(function(p){var room=[],low1=Infinity;gs.forEach(function(q,i){if(q.length>=size[i])return;var c=0;if(foe[p].size)q.forEach(function(o){if(foe[p].has(o))c++});if(c<low1){low1=c;room=[]}if(c===low1)room.push(i)});miss+=low1;gs[room[roll(room.length)]].push(p)});
+  if(miss<bad){bad=miss;best=gs}}while(bad&&Date.now()<until);
+ return {groups:best.map(function(q){return shuffle(q).map(function(i){return names[i]})}),bad:bad}}
+function paintGroups(){var c=cl();$('gT').textContent=s.lists.length>1||c.name.trim()?'Groups: '+clName(s.cur):'Groups';$('gGo').textContent=c.groups.length?'Shuffle again':'Make groups';
+ $('gOut').replaceChildren.apply($('gOut'),c.groups.map(function(q,i){var d=document.createElement('section'),h=document.createElement('h3'),u=document.createElement('ul');h.textContent='Group '+(i+1);q.forEach(function(n){var l=document.createElement('li');l.textContent=n;u.append(l)});d.append(h,u);return d}))}
+$('groups').onclick=function(){$('gBy').value=s.gby;$('gNum').value=s.gnum;$('gMsg').textContent='';paintGroups();$('gdlg').showModal()};
+$('gBy').onchange=function(){s.gby=this.value;save()};
+$('gNum').onkeydown=function(e){if(e.key==='Enter')$('gGo').click()};
+$('gGo').onclick=function(){var v=Math.round(+$('gNum').value),c=cl(),names=lines(c.names),n=names.length,g;
+ if(!(v>=1&&v<=100)){$('gMsg').textContent='Type a number from 1 to 100.';return}
+ s.gnum=v;
+ if(s.gby==='count')g=Math.min(v,n);else{g=Math.min(n,Math.max(1,Math.round(n/v)));if(v>1&&g>1&&Math.floor(n/g)<2)g=Math.max(1,Math.floor(n/2))}
+ var r=makeGroups(names,apartSets(c.apart),g);c.groups=r.groups;save();paintGroups();
+ $('gMsg').textContent=r.bad?'These groups don\'t follow every rule in Set up. Try more groups, or shuffle again.':s.gby==='count'&&v>n?'There are only '+n+' names, so each has their own group.':''};
+$('gClose').onclick=function(){$('gdlg').close()};
 
 /* set up */
 function paintShow(){for(var k in PARTS)$(k).hidden=s.hide.indexOf(k)>=0;$('main').classList.toggle('nomsg',s.hide.indexOf('now')>=0);$('limit').style.left='calc('+s.limit+'% - 2px)'}
@@ -205,16 +263,25 @@ function slotRow(x){var d=document.createElement('div');d.className='slot';
  d.append(t,h,r,w,m);return d}
 $('addSlot').onclick=function(){var x={t:'',title:'',text:''};s.slots.push(x);var r=slotRow(x);$('slots').append(r);r.querySelector('input').focus();save()};
 for(var k in PARTS)(function(k){var l=document.createElement('label'),c=document.createElement('input');l.className='chk';c.type='checkbox';c.dataset.k=k;c.checked=s.hide.indexOf(k)<0;c.onchange=function(){s.hide=s.hide.filter(function(x){return x!==k});if(!c.checked){s.hide.push(k);if(k==='noise')micOff()}save();paintShow()};l.append(c,' '+PARTS[k]);$('shows').append(l)})(k);
-function fill(){$('fTitle').value=s.title;$('fText').value=s.text;$('fNames').value=s.names;$('fLimit').value=s.limit;$('fHold').checked=s.hold;$('slots').replaceChildren.apply($('slots'),s.slots.map(slotRow));[].forEach.call($('shows').querySelectorAll('input'),function(c){c.checked=s.hide.indexOf(c.dataset.k)<0})}
+function fillCls(){var c=cl();paintCls();$('fCName').value=c.name;$('fCName').placeholder='Class '+(s.cur+1);$('fNames').value=c.names;$('fApart').value=c.apart;checkApart()}
+/* say so when a keep-apart name matches nobody, or the rule would silently do nothing */
+function checkApart(){var have=lines(cl().names).map(low),no=[],one=false;apartSets(cl().apart).forEach(function(q){if(q.length<2)one=true;q.forEach(function(n){if(have.indexOf(n)<0&&no.indexOf(n)<0)no.push(n)})});
+ $('apartMsg').textContent=(no.length?'Not in this class, check the spelling: '+no.join(', ')+'. ':'')+(one?'Each line needs at least two names with & between them.':'')}
+$('fCls').onchange=function(){useCls(+this.value);fillCls()};
+$('addCls').onclick=function(){s.lists.push(newList(''));useCls(s.lists.length-1);fillCls();$('fCName').focus()};
+$('delCls').onclick=function(){if(s.lists.length<2||!confirm('Remove '+clName(s.cur)+' and its names from this board?'))return;s.lists.splice(s.cur,1);useCls(Math.max(0,s.cur-1));fillCls();$('fCls').focus()};
+$('fCName').oninput=function(){cl().name=this.value;save();paintCls()};
+$('fApart').oninput=function(){cl().apart=this.value;save();checkApart()};
+function fill(){$('fTitle').value=s.title;$('fText').value=s.text;fillCls();$('fLimit').value=s.limit;$('fHold').checked=s.hold;$('slots').replaceChildren.apply($('slots'),s.slots.map(slotRow));[].forEach.call($('shows').querySelectorAll('input'),function(c){c.checked=s.hide.indexOf(c.dataset.k)<0})}
 $('openSetup').onclick=function(){fill();$('fileMsg').textContent='';$('dlg').showModal()};
 $('setup').onkeydown=function(e){if(e.key==='Enter'&&e.target.tagName==='INPUT')e.preventDefault()};
 $('fTitle').oninput=function(){s.title=this.value;save();paintNow()};
 $('fText').oninput=function(){s.text=this.value;save();paintNow()};
-$('fNames').oninput=function(){s.names=this.value;save();paintNames()};
-$('dlg').addEventListener('close',function(){var l=lines(s.names);s.picked=s.picked.filter(function(n){return l.indexOf(n)>=0});save();paintNames()});
+$('fNames').oninput=function(){cl().names=this.value;cl().groups=[];save();paintNames();checkApart()};
+$('dlg').addEventListener('close',function(){s.lists.forEach(function(c){var l=lines(c.names);c.picked=c.picked.filter(function(n){return l.indexOf(n)>=0})});save();paintNames()});
 $('fLimit').oninput=function(){s.limit=+this.value;save();paintShow()};
 $('fHold').onchange=function(){s.hold=this.checked;save()};
-$('saveFile').onclick=function(){var u=URL.createObjectURL(new Blob([JSON.stringify({app:'wansan-class-board',setup:s},null,1)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='class-board-setup.json';a.click();setTimeout(function(){URL.revokeObjectURL(u)},5000);$('fileMsg').textContent='Saved to your downloads as class-board-setup.json.'};
+$('saveFile').onclick=function(){var u=URL.createObjectURL(new Blob([JSON.stringify({app:'wansan-class-board',setup:out()},null,1)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='class-board-setup.json';a.click();setTimeout(function(){URL.revokeObjectURL(u)},5000);$('fileMsg').textContent='Saved to your downloads as class-board-setup.json.'};
 $('loadFile').onclick=function(){$('pickFile').click()};
 $('pickFile').onchange=async function(){var f=this.files[0];this.value='';if(!f)return;var o=null;try{if(f.size<5e6)o=JSON.parse(await f.text())}catch(e){}
  if(!o||o.app!=='wansan-class-board'||!o.setup||typeof o.setup!=='object'){$('fileMsg').textContent='That is not a Class Board setup file. Nothing was changed.';return}
@@ -228,7 +295,7 @@ $('dl').onclick=async function(e){e.preventDefault();try{var r=await fetch(locat
 /* keep the projector awake while the page is showing */
 function awake(){if(navigator.wakeLock&&document.visibilityState==='visible')navigator.wakeLock.request('screen').catch(function(){})}
 document.addEventListener('visibilitychange',awake);awake();
-paintShow();paintLv();paintNames();paintTimer();clock();last=performance.now();
+paintShow();paintLv();paintCls();paintNames();paintTimer();clock();last=performance.now();
 setInterval(clock,1000);setInterval(tick,100);setInterval(listen,60);
 })();
 </script>
