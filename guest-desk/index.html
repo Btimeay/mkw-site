@@ -39,7 +39,7 @@ label{font-weight:700;display:block;margin:0 0 6px}
 #table{font:800 clamp(64px,14vw,170px)/1 var(--big);letter-spacing:-.02em;overflow-wrap:anywhere;max-width:100%}
 #table.long{font-size:clamp(36px,7vw,84px)}
 #seat .row{justify-content:center}
-#seat p{margin:0;font-size:clamp(17px,1.8vw,22px)}
+#seat p{margin:0;max-width:100%;overflow-wrap:anywhere;font-size:clamp(17px,1.8vw,22px)}
 .foot{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between;align-items:center;font-size:15px;padding-top:16px}
 .foot a{color:inherit;font-weight:700}
 .foot button{background:transparent;color:inherit;font-weight:500;text-decoration:underline}
@@ -110,13 +110,21 @@ function read(j){var o;try{o=JSON.parse(j)}catch(e){}if(!o||typeof o!=='object')
  if(Array.isArray(o.lost))s.lost=o.lost.filter(function(x){try{var c=JSON.parse(x.row);return typeof x.t==='number'&&c.length===3&&c.every(function(v){return typeof v==='string'})}catch(e){return false}});s.open=o.open===true}
 try{read(localStorage.getItem(KEY))}catch(e){}
 if(typeof s.base!=='string')s.base=s.names;
-function save(){try{localStorage.setItem(KEY,JSON.stringify(s));$('warn').hidden=true}catch(e){$('warn').textContent='Not saved on this device. Keep this page open, and copy the full list before you close it.';$('warn').hidden=false}}
+function save(){var w=$('warn'),h=w.hidden;try{localStorage.setItem(KEY,JSON.stringify(s));w.hidden=true}catch(e){w.textContent='Not saved on this device. Keep this page open, and copy the full list before you close it.';w.hidden=false}if(w.hidden!==h)moved()}
 function norm(t){return t.normalize('NFD').replace(/(\p{Script=Latin})\p{M}+/gu,'$1').toLowerCase().replace(/[đøł]/g,function(c){return {'đ':'d','ø':'o','ł':'l'}[c]}).replace(/['\u2019\u2018`]/g,'').replace(/[^\p{L}\p{N}\p{M}]+/gu,' ').trim()}
 /* tab columns from Excel, or commas when typed by hand; "Tan, Mei Ling" in quotes is one name */
 function cells(l){var out=[],m,re=/\s*(?:"((?:[^"]|"")*)"\s*|([^,，]*))([,，]|$)/y;
  if(l.indexOf('\t')>=0)return l.split('\t').map(function(x){x=x.trim();var q=/^"(.*)"$/.exec(x);return q?q[1].replace(/""/g,'"').trim():x});
  do{m=re.exec(l);out.push((m[1]!==undefined?m[1].replace(/""/g,'"'):m[2]).trim())}while(m[3]);return out}
 function parse(text){var seen={};return text.split(/\r?\n/).map(function(l,i){var c=cells(l).map(function(x){return x.replace(/^'(?=[\s\"]*[=+\-@])/,'')});return {name:c[0],table:c[1]||'',note:c.slice(2).filter(Boolean).join(', '),line:i}}).filter(function(g){return g.name}).map(function(g){var k=g.name+'\n'+g.note;seen['$'+k]=(seen['$'+k]||0)+1;g.id=k+'\n'+seen['$'+k];g.key=norm(g.name);g.row=JSON.stringify([g.name,g.table,g.note]);return g})}
+/* One rule for the whole page: for 0.7 seconds after anything appears, closes or moves, presses are ignored, so the
+   second tap of a double tap cannot land on what is now under the finger. Call moved() at every such change. */
+var shown=-1e9;
+function now(){return performance.now()}
+function moved(){shown=now()}
+document.addEventListener('click',function(e){if(now()-shown<700&&e.target.closest('button,a')){e.preventDefault();e.stopImmediatePropagation()}},true);
+/* a key held down presses a button once */
+document.addEventListener('keydown',function(e){if(e.repeat&&(e.key==='Enter'||e.key===' ')&&e.target.closest('button,a'))e.preventDefault()},true);
 var cache=null,live=null;
 function guests(){return cache||(cache=parse(s.names))}
 
@@ -155,7 +163,7 @@ var CJK=/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]
 function match(g,q){var w=g.key.split(' ');return q.split(' ').every(function(p){return CJK.test(p)?g.key.indexOf(p)>=0:w.some(function(x){return x.indexOf(p)===0})})||g.key.replace(/ /g,'').indexOf(q.replace(/ /g,''))===0}
 
 /* guest screen */
-var timer=0,current=null,was=false,shown=0,hits=[];
+var timer=0,current=null,was=false,hits=[];
 function search(){clearTimeout(timer);var q=norm($('q').value),h=[],hint='';
  if($('q').value)timer=setTimeout(home,60000);
  if(q&&(q.replace(/ /g,'').length>=3||CJK.test(q))){h=guests().filter(function(g){return match(g,q)});
@@ -166,17 +174,17 @@ function search(){clearTimeout(timer);var q=norm($('q').value),h=[],hint='';
  hits=h;$('hint').textContent=hint;$('hits').replaceChildren.apply($('hits'),h.map(function(g){var b=document.createElement('button');b.textContent=g.name;
   var same=h.filter(function(x){return x.key===g.key}).length>1,n=[g.note,same?label(g.table):''].filter(Boolean).join(', ');if(n){var m=document.createElement('small');m.textContent=n;b.append(m)}
   b.onclick=function(){sit(g)};return b}))}
-function sit(g){finish();shown=Date.now();current=g;was=!!s.here[g.id];if(!was){s.here[g.id]=Date.now();save()}
+function sit(g){finish();moved();current=g;was=!!s.here[g.id];if(!was){s.here[g.id]=Date.now();save()}
  $('hello').textContent='Welcome, '+g.name;var t=label(g.table);$('table').textContent=t;$('table').className=t.length>9?'long':'';$('extra').textContent=g.note;$('extra').hidden=!g.note;
  $('ask').hidden=true;$('seat').hidden=false;$('seat').focus();clearTimeout(timer);timer=setTimeout(home,12000)}
-function home(){clearTimeout(timer);current=null;hits=[];$('q').value='';$('hint').textContent='';$('hits').replaceChildren();$('seat').hidden=true;$('ask').hidden=false;if(s.open)$('q').focus()}
+function home(){moved();clearTimeout(timer);current=null;hits=[];$('q').value='';$('hint').textContent='';$('hits').replaceChildren();$('seat').hidden=true;$('ask').hidden=false;if(s.open)$('q').focus()}
 $('q').oninput=search;$('q').onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();if(e.repeat)return;var q=norm(this.value),x=hits.filter(function(g){return g.key===q});if(x.length===1)sit(x[0])}};
-/* the second tap of a double tap must not press a button that has just appeared */
-function early(){return Date.now()-shown<700}
-$('ok').onclick=function(){if(!early())home()};$('notme').onclick=function(){if(early())return;if(current&&!was){delete s.here[current.id];save()}home()};
+$('ok').onclick=home;$('notme').onclick=function(){if(current&&!was){delete s.here[current.id];save()}home()};
 
 /* staff screen */
-function view(open){finish();s.open=open;save();try{sessionStorage.setItem(KEY,open?'guest':'staff')}catch(e){}if(open&&location.hash)try{history.replaceState(null,'',location.href.split('#')[0])}catch(e){}$('guest').hidden=!open;$('staff').hidden=open;$('gTitle').textContent='Welcome to '+(s.title.trim()||'our event');if(open)home();else{shown=Date.now();clearTimeout(timer);paint()}scrollTo(0,0)}
+function view(open){finish();s.open=open;save();try{sessionStorage.setItem(KEY,open?'guest':'staff')}catch(e){}if(open&&location.hash)try{history.replaceState(null,'',location.href.split('#')[0])}catch(e){}$('guest').hidden=!open;$('staff').hidden=open;$('gTitle').textContent='Welcome to '+(s.title.trim()||'our event');if(open)home();else{moved();clearTimeout(timer);paint()}scrollTo(0,0)}
+/* a double tap on one guest is one press; the next guest can be marked straight away */
+var tapped='',tappedAt=0;
 function time(t){return new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}
 function paint(){var g=guests(),on=arrived(),gone=s.names===s.base?s.lost:live.lost,here=g.filter(function(x){return on[x.id]}).length,no=g.filter(function(x){return !x.table});
  if(live&&s.names!==s.base)say(live.kept);
@@ -187,31 +195,34 @@ function paint(){var g=guests(),on=arrived(),gone=s.names===s.base?s.lost:live.l
  var q=norm($('find').value),f=q?g.filter(function(x){return match(x,q)||norm(x.table)===q}):g;
  $('more').textContent=f.length>200?'Showing the first 200. Use Find to see the others.':q&&!f.length?'Nobody found.':'';
  $('list').replaceChildren.apply($('list'),f.slice(0,200).map(function(x){var l=document.createElement('li'),a=document.createElement('span'),m=document.createElement('small'),b=document.createElement('button');a.textContent=x.name;m.textContent=[x.table?label(x.table):'No table',x.note,on[x.id]?'arrived '+time(on[x.id]):''].filter(Boolean).join(', ');a.append(m);
-  var is=!!on[x.id];b.textContent=is?'Here':'Mark here';b.setAttribute('aria-pressed',is);b.setAttribute('aria-label',x.name+(is?', here':', mark here'));b.onclick=function(){if(early())return;finish();if(s.here[x.id])delete s.here[x.id];else s.here[x.id]=Date.now();save();var top=$('list').scrollTop,i=Array.prototype.indexOf.call($('list').children,l);paint();$('list').scrollTop=top;var n=$('list').children[i];if(n)n.querySelector('button').focus({preventScroll:true})};l.append(a,b);return l}))}
+  var is=!!on[x.id];b.textContent=is?'Here':'Mark here';b.setAttribute('aria-pressed',is);b.setAttribute('aria-label',x.name+(is?', here':', mark here'));b.onclick=function(){if(tapped===x.id&&now()-tappedAt<700)return;tapped=x.id;tappedAt=now();finish();if(s.here[x.id])delete s.here[x.id];else s.here[x.id]=Date.now();save();var top=$('list').scrollTop,i=Array.prototype.indexOf.call($('list').children,l);paint();$('list').scrollTop=top;var n=$('list').children[i];if(n)n.querySelector('button').focus({preventScroll:true})};l.append(a,b);return l}))}
 function fill(){[['title',s.title],['names',s.names],['code',s.code]].forEach(function(f){if($(f[0]).value!==f[1])$(f[0]).value=f[1]})}
 fill();
 $('title').oninput=function(){s.title=this.value;save()};
 $('names').oninput=function(){s.names=this.value;cache=live=null;if(s.names===s.base)say([]);save();paint()};
 /* no repaint here: it would swallow the click that ended the edit */
 $('names').onchange=finish;
-$('lostOk').onclick=function(){finish();s.lost=[];save();paint()};
+$('lostOk').onclick=function(){finish();s.lost=[];save();paint();moved()};
 /* the same page open in a second tab: take over its changes instead of overwriting them */
-window.addEventListener('storage',function(e){if(e.key!==KEY||!e.newValue)return;var open=s.open,base=s.base;read(e.newValue);s.open=open;cache=live=null;fill();$('gTitle').textContent='Welcome to '+(s.title.trim()||'our event');if(s.base!==base)current=null;if(!open)paint();else if($('seat').hidden)search()});
+window.addEventListener('storage',function(e){if(e.key!==KEY||!e.newValue)return;var open=s.open,base=s.base;read(e.newValue);s.open=open;cache=live=null;fill();$('gTitle').textContent='Welcome to '+(s.title.trim()||'our event');if(current&&s.base!==base){var c=current,l=parse(s.base),m=l.filter(function(g){return g.row===c.row});if(!m.length)m=l.filter(function(g){return g.key===c.key});current=m.length===1?m[0]:null}if(!open)paint();else if($('seat').hidden)search()});
 $('code').oninput=function(){s.code=this.value.trim();save()};
 $('find').oninput=paint;$('open').onclick=function(){view(true)};
-$('toStaff').onclick=function(){if(early())return;if(!s.code){view(false);return}$('try').value='';$('wrong').textContent='';$('dlg').showModal()};
+$('toStaff').onclick=function(){if(!s.code){view(false);return}$('try').value='';$('wrong').textContent='';$('dlg').showModal();moved()};
 $('codeForm').onsubmit=function(e){e.preventDefault();if($('try').value.trim()===s.code){$('dlg').close();view(false)}else{$('wrong').textContent='That code is not right.';$('try').value='';$('try').focus()}};
-$('back').onclick=function(){$('dlg').close()};
+$('back').onclick=function(){$('dlg').close();moved()};
+$('dlg').onclose=moved;
 async function copy(t,ok){try{await navigator.clipboard.writeText(t);$('msg').textContent=ok}catch(e){$('msg').textContent='The browser blocked copying. Try again, or use Chrome, Edge or Safari.'}}
-/* Lucky Draw ignores repeated lines, so guests who share a name get their note or table added */
-$('copyDraw').onclick=function(){finish();var g=guests().filter(function(x){return s.here[x.id]}),c={},u={};g.forEach(function(x){c['$'+x.name]=(c['$'+x.name]||0)+1});
- copy(g.map(function(x){var n=x.name;var d=[x.table?label(x.table):'',x.note].filter(Boolean).join(', ');if(c['$'+n]>1&&d)n+=' ('+d+')';var k='$'+n;u[k]=(u[k]||0)+1;return u[k]>1?n+' #'+u[k]:n}).join('\n'),'Copied '+g.length+' name'+(g.length>1?'s':'')+'. Paste them into Lucky Draw.')};
-/* an apostrophe in front stops Excel running a name or note as a formula */
-function plain(x){return /^[\s\"]*[=+\-@]/.test(x)?"'"+x:x}
+/* Lucky Draw ignores repeated lines, so guests who share a name get their note or table added. Worked out from the
+   whole list, so a guest's line stays the same when it is copied again later */
+$('copyDraw').onclick=function(){finish();var a=guests(),c={},u={},g=[];a.forEach(function(x){c['$'+x.name]=(c['$'+x.name]||0)+1});
+ a.forEach(function(x){var n=x.name;var d=[x.table?label(x.table):'',x.note].filter(Boolean).join(', ');if(c['$'+n]>1&&d)n+=' ('+d+')';var k='$'+n;u[k]=(u[k]||0)+1;if(s.here[x.id])g.push(u[k]>1?n+' #'+u[k]:n)});
+ copy(g.join('\n'),'Copied '+g.length+' name'+(g.length>1?'s':'')+'. Paste them into Lucky Draw.')};
+/* an apostrophe in front stops Excel running a name or note as a formula; a leading quote mark is written the way Excel expects */
+function plain(x){return /^[\s\"]*[=+\-@]/.test(x)?"'"+x:x[0]==='"'?'"'+x.replace(/"/g,'""')+'"':x}
 $('copyAll').onclick=function(){finish();copy('Name\tTable\tNote\tArrived\n'+guests().map(function(x){return [plain(x.name),plain(x.table),plain(x.note),s.here[x.id]?time(s.here[x.id]):''].join('\t')}).join('\n'),'Copied. Paste into Excel.')};
-var armed=0;$('clear').onkeydown=function(e){if(e.repeat)e.preventDefault()};$('clear').onclick=function(){var gap=Date.now()-armed;if(gap<1000)return;if(gap>8000){armed=Date.now();$('msg').textContent='Press Clear all arrivals again to confirm.';return}armed=0;finish();s.here={};s.lost=[];$('kept').textContent='';save();paint();$('msg').textContent='Arrivals cleared. The guest list is still here.'};
+var armed=-1e9;$('clear').onclick=function(){var gap=now()-armed;if(gap<1000)return;if(gap>8000){armed=now();$('msg').textContent='Press Clear all arrivals again to confirm.';return}armed=-1e9;finish();s.here={};s.lost=[];$('kept').textContent='';save();paint();moved();$('msg').textContent='Arrivals cleared. The guest list is still here.'};
 if(location.protocol==='file:')$('off').hidden=true;
-$('dl').onclick=async function(){try{var r=await fetch(location.href.split('#')[0]);if(!r.ok)throw 0;var u=URL.createObjectURL(new Blob([await r.text()],{type:'text/html'})),a=document.createElement('a');a.href=u;a.download='wansan-guest-desk.html';a.click();setTimeout(function(){URL.revokeObjectURL(u)},5000)}catch(e){this.textContent='Could not save. Press Ctrl+S instead.'}};
+$('dl').onclick=async function(){try{var r=await fetch(location.href.split('#')[0]);if(!r.ok)throw 0;var u=URL.createObjectURL(new Blob([await r.text()],{type:'text/html'})),a=document.createElement('a');a.href=u;a.download='wansan-guest-desk.html';a.click();setTimeout(function(){URL.revokeObjectURL(u)},5000)}catch(e){this.textContent='Could not save. Connect to the internet and try again.'}};
 function awake(){if(navigator.wakeLock&&document.visibilityState==='visible')navigator.wakeLock.request('screen').catch(function(){})}
 document.addEventListener('visibilitychange',awake);awake();
 /* each tab remembers its own screen */
