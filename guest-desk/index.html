@@ -176,7 +176,7 @@ function early(){return Date.now()-shown<700}
 $('ok').onclick=function(){if(!early())home()};$('notme').onclick=function(){if(early())return;if(current&&!was){delete s.here[current.id];save()}home()};
 
 /* staff screen */
-function view(open){finish();s.open=open;save();try{sessionStorage.setItem(KEY,open?'guest':'staff')}catch(e){}if(open&&location.hash)try{history.replaceState(null,'',location.href.split('#')[0])}catch(e){}$('guest').hidden=!open;$('staff').hidden=open;$('gTitle').textContent='Welcome to '+(s.title.trim()||'our event');if(open)home();else{clearTimeout(timer);paint()}scrollTo(0,0)}
+function view(open){finish();s.open=open;save();try{sessionStorage.setItem(KEY,open?'guest':'staff')}catch(e){}if(open&&location.hash)try{history.replaceState(null,'',location.href.split('#')[0])}catch(e){}$('guest').hidden=!open;$('staff').hidden=open;$('gTitle').textContent='Welcome to '+(s.title.trim()||'our event');if(open)home();else{shown=Date.now();clearTimeout(timer);paint()}scrollTo(0,0)}
 function time(t){return new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}
 function paint(){var g=guests(),on=arrived(),gone=s.names===s.base?s.lost:live.lost,here=g.filter(function(x){return on[x.id]}).length,no=g.filter(function(x){return !x.table});
  if(live&&s.names!==s.base)say(live.kept);
@@ -187,7 +187,7 @@ function paint(){var g=guests(),on=arrived(),gone=s.names===s.base?s.lost:live.l
  var q=norm($('find').value),f=q?g.filter(function(x){return match(x,q)||norm(x.table)===q}):g;
  $('more').textContent=f.length>200?'Showing the first 200. Use Find to see the others.':q&&!f.length?'Nobody found.':'';
  $('list').replaceChildren.apply($('list'),f.slice(0,200).map(function(x){var l=document.createElement('li'),a=document.createElement('span'),m=document.createElement('small'),b=document.createElement('button');a.textContent=x.name;m.textContent=[x.table?label(x.table):'No table',x.note,on[x.id]?'arrived '+time(on[x.id]):''].filter(Boolean).join(', ');a.append(m);
-  var is=!!on[x.id];b.textContent=is?'Here':'Mark here';b.setAttribute('aria-pressed',is);b.setAttribute('aria-label',x.name+(is?', here':', mark here'));b.onclick=function(){finish();if(s.here[x.id])delete s.here[x.id];else s.here[x.id]=Date.now();save();var top=$('list').scrollTop,i=Array.prototype.indexOf.call($('list').children,l);paint();$('list').scrollTop=top;var n=$('list').children[i];if(n)n.querySelector('button').focus({preventScroll:true})};l.append(a,b);return l}))}
+  var is=!!on[x.id];b.textContent=is?'Here':'Mark here';b.setAttribute('aria-pressed',is);b.setAttribute('aria-label',x.name+(is?', here':', mark here'));b.onclick=function(){if(early())return;finish();if(s.here[x.id])delete s.here[x.id];else s.here[x.id]=Date.now();save();var top=$('list').scrollTop,i=Array.prototype.indexOf.call($('list').children,l);paint();$('list').scrollTop=top;var n=$('list').children[i];if(n)n.querySelector('button').focus({preventScroll:true})};l.append(a,b);return l}))}
 function fill(){[['title',s.title],['names',s.names],['code',s.code]].forEach(function(f){if($(f[0]).value!==f[1])$(f[0]).value=f[1]})}
 fill();
 $('title').oninput=function(){s.title=this.value;save()};
