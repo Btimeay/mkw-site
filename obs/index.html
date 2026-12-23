@@ -359,6 +359,7 @@ function mkwTicker(C){
       else if(i>0)list.push({k:'gap',w:h*3});
       list.push({k:'txt',t,w:o.measureText(t).width});
     });
+    if(dir>0)list.reverse(); /* moving left to right, the right end comes in first */
     let x=f*0.25;
     list.forEach((it,i)=>{it.x=x;x+=it.w;if(list[i+1])x+=gap});
     return {list,f,y,width:Math.max(1,Math.min(cap,Math.ceil(x+f*0.25)))};
@@ -488,6 +489,7 @@ function buildOverlay(cfg,fontB64){
     if(typeof s.text==='string')o.text=s.text.slice(0,1200);
     for(const k of ['logo','logoSrc'])if(typeof s[k]==='string'&&/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(s[k]))o[k]=s[k];
     if(!o.logo)o.logoSrc=null;
+    for(const k in s)if(typeof s[k]!=='string'&&typeof s[k]!=='number')delete s[k];
     if(s.spd>=1&&s.spd<=15)o.spd=Math.round(+s.spd);
     document.querySelectorAll('.seg[data-k]').forEach(g=>{const k=g.dataset.k;
       if([...g.querySelectorAll('button')].some(b=>b.dataset.v===String(s[k])))o[k]=String(s[k])});
