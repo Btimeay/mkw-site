@@ -56,6 +56,7 @@ label{font-weight:700;display:block;margin:0 0 6px}
 #list small{color:var(--soft);display:block}
 #list button[aria-pressed=true]{background:var(--bg);color:#fff}
 #staff .foot{grid-column:1/-1}
+#staff :focus-visible,dialog :focus-visible{outline-color:var(--bg)}
 dialog{border:0;border-radius:12px;padding:24px;width:min(380px,calc(100vw - 32px));color:var(--ink)}
 dialog::backdrop{background:rgba(5,20,19,.7)}
 dialog form{display:grid;gap:14px}
@@ -66,7 +67,7 @@ dialog form{display:grid;gap:14px}
 <main id="guest">
 <div id="ask"><h1 id="gTitle"></h1><div><label for="q">Type your name to find your table</label><input id="q" type="text" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" maxlength="80"></div><p id="hint" role="status"></p><div id="hits"></div></div>
 <div id="seat" tabindex="-1" hidden><h2 id="hello"></h2><div id="table"></div><p id="extra"></p><p>You are checked in. Enjoy the event!</p><div class="row"><button class="go" id="ok">Done</button><button id="notme">That is not me</button></div></div>
-<div class="foot"><span>Free from <a href="https://btimeay.github.io/mkw-site/">Wansan <span lang="zh">完善</span></a></span><button id="toStaff">Staff</button></div>
+<div class="foot"><span>Free from Wansan <span lang="zh">完善</span></span><button id="toStaff">Staff</button></div>
 </main>
 <main id="staff" hidden><div>
 <h1>Guest Desk</h1>
@@ -74,6 +75,7 @@ dialog form{display:grid;gap:14px}
 <div><label for="title">Event name</label><input type="text" id="title" maxlength="80"></div>
 <div><label for="names">Guest list: name, table, and a note if you want one</label><textarea id="names" rows="12" spellcheck="false" placeholder="Aisyah Rahman, 7&#10;Lim Wei Jian, 12, Finance team"></textarea></div>
 <p class="n">Copy two or three columns from Excel and paste them here, without the heading row. The note helps when two guests have the same name.</p>
+<p class="n">New event? Press "Clear all arrivals" as well.</p>
 <p class="n" id="cnt" role="status"></p><p class="n bad" id="miss"></p>
 <div><label for="code">Staff code (optional)</label><input type="text" id="code" inputmode="numeric" maxlength="12" autocomplete="off"></div>
 <p class="n">Keeps curious guests out of this page. It is not strong security. Forgot it? Add #staff to the end of the web address and reload.</p>
@@ -81,6 +83,7 @@ dialog form{display:grid;gap:14px}
 </section>
 <section><h2>2. Who is here</h2>
 <p id="stat" style="margin:0;font:800 30px/1.1 var(--big)"></p>
+<div id="lostBox" hidden><p class="n bad" id="lost" role="status"></p><div class="row" style="margin-top:8px"><button id="lostOk">OK, hide this</button></div></div>
 <div><label for="find">Find a guest</label><input type="text" id="find" autocomplete="off"></div>
 <ul id="list"></ul><p class="n" id="more"></p>
 <div class="row"><button id="copyDraw">Copy arrived names for Lucky Draw</button><button id="copyAll">Copy full list for Excel</button><button id="clear">Clear all arrivals</button></div>
@@ -98,64 +101,107 @@ dialog form{display:grid;gap:14px}
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)},KEY='wansan-guest-desk-1';
-var s={title:'Annual Dinner',names:'',code:'',here:{},open:false};
-try{var o=JSON.parse(localStorage.getItem(KEY));if(o&&typeof o==='object'){['title','names','code'].forEach(function(k){if(typeof o[k]==='string')s[k]=o[k]});if(o.here&&typeof o.here==='object'&&!Array.isArray(o.here))for(var k in o.here)if(typeof o.here[k]==='number')s.here[k]=o.here[k];s.open=o.open===true}}catch(e){}
+/* here belongs to the rows of base, the list as it was when an edit was last finished; lost = arrived guests whose row has gone */
+var s={title:'Annual Dinner',names:'',code:'',here:{},lost:[],open:false};
+function read(j){var o;try{o=JSON.parse(j)}catch(e){}if(!o||typeof o!=='object')return;
+ ['title','names','code','base'].forEach(function(k){if(typeof o[k]==='string')s[k]=o[k]});s.here={};s.lost=[];
+ if(o.here&&typeof o.here==='object'&&!Array.isArray(o.here))for(var k in o.here)if(typeof o.here[k]==='number')s.here[k]=o.here[k];
+ if(Array.isArray(o.lost))s.lost=o.lost.filter(function(x){return x&&typeof x.row==='string'&&typeof x.t==='number'});s.open=o.open===true}
+try{read(localStorage.getItem(KEY))}catch(e){}
+if(typeof s.base!=='string')s.base=s.names;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(s));$('warn').hidden=true}catch(e){$('warn').textContent='Not saved on this device. Keep this page open, and copy the full list before you close it.';$('warn').hidden=false}}
-function norm(t){return t.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/['\u2019\u2018`.]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim()}
-/* tab columns from Excel, or commas when typed by hand */
-var cache=null;
-function guests(){if(cache)return cache;var seen={};
- cache=s.names.split(/\r?\n/).map(function(l){var c=l.split(l.indexOf('\t')>=0?'\t':',').map(function(x){return x.trim().replace(/^"(.*)"$/,'$1').replace(/""/g,'"')});return {name:c[0],table:c[1]||'',note:c.slice(2).filter(Boolean).join(', ')}}).filter(function(g){return g.name});
- cache.forEach(function(g){var k=g.name+'\n'+g.note;seen['$'+k]=(seen['$'+k]||0)+1;g.id=k+'\n'+seen['$'+k];g.key=norm(g.name)});return cache}
+function norm(t){return t.normalize('NFD').replace(/(\p{Script=Latin})\p{M}+/gu,'$1').toLowerCase().replace(/[đøł]/g,function(c){return {'đ':'d','ø':'o','ł':'l'}[c]}).replace(/['\u2019\u2018`]/g,'').replace(/[^\p{L}\p{N}\p{M}]+/gu,' ').trim()}
+/* tab columns from Excel, or commas when typed by hand; "Tan, Mei Ling" in quotes is one name */
+function cells(l){var out=[],m,re=/\s*(?:"((?:[^"]|"")*)"\s*|([^,，]*))([,，]|$)/y;
+ if(l.indexOf('\t')>=0)return l.split('\t').map(function(x){x=x.trim();var q=/^"(.*)"$/.exec(x);return q?q[1].replace(/""/g,'"').trim():x});
+ do{m=re.exec(l);out.push((m[1]!==undefined?m[1].replace(/""/g,'"'):m[2]).trim())}while(m[3]);return out}
+function parse(text){var seen={};return text.split(/\r?\n/).map(function(l,i){var c=cells(l).map(function(x){return x.replace(/^'(?=[=+\-@])/,'')});return {name:c[0],table:c[1]||'',note:c.slice(2).filter(Boolean).join(', '),line:i}}).filter(function(g){return g.name}).map(function(g){var k=g.name+'\n'+g.note;seen['$'+k]=(seen['$'+k]||0)+1;g.id=k+'\n'+seen['$'+k];g.key=norm(g.name);g.row=JSON.stringify([g.name,g.table,g.note]);return g})}
+var cache=null,live=null;
+function guests(){return cache||(cache=parse(s.names))}
+
+/* Correcting the list must not lose arrivals or give them to someone else. Old rows are paired with new rows,
+   surest match first. An arrival with no sure match is never guessed: staff are told instead. */
+function near(a,b){var x=a.split(' '),y=b.split(' ');if(!a||!b)return false;
+ if(x.length!==y.length){var sh=x.length<y.length?x:y,lo=sh===x?y:x;return sh.every(function(w){return lo.indexOf(w)>=0})}
+ var d=x.map(function(w,i){return [w,y[i]]}).filter(function(p){return p[0]!==p[1]});return !d.length||(d.length===1&&edits(d[0][0],d[0][1])<=Math.floor(Math.max(d[0][0].length,d[0][1].length)/3))}
+function edits(a,b){var p=[],i,j,c;for(j=0;j<=b.length;j++)p[j]=j;for(i=1;i<=a.length;i++){c=[i];for(j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[b.length]}
+function follow(){var old=parse(s.base),now=guests(),to={},used={},here={},kept=[],lost=[];
+ function pair(key,sure){var A={},B={};function put(m,g){var k='$'+key(g);(m[k]=m[k]||[]).push(g)}
+  old.forEach(function(g){if(!to[g.id])put(A,g)});now.forEach(function(g){if(!used[g.id])put(B,g)});
+  for(var k in A)if(B[k]&&(sure||(A[k].length===1&&B[k].length===1)))A[k].forEach(function(g,i){if(B[k][i]){to[g.id]=B[k][i];used[B[k][i].id]=1}})}
+ pair(function(g){return g.row},true);
+ pair(function(g){return g.key+'\n'+norm(g.note)});
+ pair(function(g){return g.key});
+ var a=old.filter(function(g){return !to[g.id]}),b=now.filter(function(g){return !used[g.id]});
+ if(b.length<=50){var ok=function(x,y){return (x.table===y.table||(x.line===y.line&&a.length===1&&b.length===1))&&near(x.key,y.key)};
+  a.forEach(function(x){if(!s.here[x.id])return;var c=b.filter(function(y){return ok(x,y)});if(c.length===1&&a.filter(function(z){return ok(z,c[0])}).length===1){to[x.id]=c[0];used[c[0].id]=1;kept.push([x,c[0]])}})}
+ old.forEach(function(g){var t=s.here[g.id];if(!t)return;if(to[g.id])here[to[g.id].id]=t;else lost.push({row:g.row,t:t})});
+ /* a row that was cut and pasted back gets its arrival back */
+ s.lost.forEach(function(x){var g=now.filter(function(y){return y.row===x.row&&!here[y.id]&&!used[y.id]})[0];if(g){here[g.id]=x.t;used[g.id]=1}else lost.push(x)});
+ return {here:here,lost:lost,kept:kept}}
+function arrived(){return s.names===s.base?s.here:(live||(live=follow())).here}
+function finish(){if(s.names===s.base)return;arrived();var k=live.kept;s.here=live.here;s.lost=live.lost;s.base=s.names;live=null;save();
+ if(k.length)$('msg').textContent='Arrival kept for '+k.map(function(p){return p[1].name+' (was '+p[0].name+')'}).join(', ')+'. If that is a different person, press Here next to the name to undo it.'}
 function label(t){return !t?'Please ask our team':/^[\p{L}\p{N}]{1,3}$/u.test(t)?'Table '+t:t}
 /* every word typed must start a word of the name; Chinese, Japanese and Korean match anywhere */
 var CJK=/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
 function match(g,q){var w=g.key.split(' ');return q.split(' ').every(function(p){return CJK.test(p)?g.key.indexOf(p)>=0:w.some(function(x){return x.indexOf(p)===0})})||g.key.replace(/ /g,'').indexOf(q.replace(/ /g,''))===0}
 
 /* guest screen */
-var timer=0,current=null,was=false;
+var timer=0,current=null,was=false,shown=0,hits=[];
 function search(){clearTimeout(timer);var q=norm($('q').value),h=[],hint='';
  if($('q').value)timer=setTimeout(home,60000);
  if(q&&(q.replace(/ /g,'').length>=3||CJK.test(q))){h=guests().filter(function(g){return match(g,q)});
   /* a complete short name such as "Li Na" must still be reachable in a long list */
-  if(h.length>6){var ex=h.filter(function(g){return g.key===q});h=ex.length&&ex.length<=6?ex:[];hint=h.length?'':'Keep typing your full name.'}
+  if(h.length>6){var ex=h.filter(function(g){return g.key===q});h=ex.length&&ex.length<=6?ex:[];hint=h.length?'':ex.length?'Several guests have this name. Please ask our team at the desk.':'Keep typing your full name.'}
   else hint=h.length?'Tap your name.':'We can\'t find that name. Check the spelling, or ask our team at the desk.'}
  else if(q){h=guests().filter(function(g){return g.key===q}).slice(0,6);hint=h.length?'Tap your name.':'Type at least 3 letters.'}
- $('hint').textContent=hint;$('hits').replaceChildren.apply($('hits'),h.map(function(g){var b=document.createElement('button');b.textContent=g.name;
+ hits=h;$('hint').textContent=hint;$('hits').replaceChildren.apply($('hits'),h.map(function(g){var b=document.createElement('button');b.textContent=g.name;
   var same=h.filter(function(x){return x.key===g.key}).length>1,n=g.note||(same?label(g.table):'');if(n){var m=document.createElement('small');m.textContent=n;b.append(m)}
   b.onclick=function(){sit(g)};return b}))}
-function sit(g){current=g;was=!!s.here[g.id];if(!was){s.here[g.id]=Date.now();save()}
+function sit(g){finish();shown=Date.now();current=g;was=!!s.here[g.id];if(!was){s.here[g.id]=Date.now();save()}
  $('hello').textContent='Welcome, '+g.name;var t=label(g.table);$('table').textContent=t;$('table').className=t.length>9?'long':'';$('extra').textContent=g.note;$('extra').hidden=!g.note;
  $('ask').hidden=true;$('seat').hidden=false;$('seat').focus();clearTimeout(timer);timer=setTimeout(home,12000)}
-function home(){clearTimeout(timer);current=null;$('q').value='';$('hint').textContent='';$('hits').replaceChildren();$('seat').hidden=true;$('ask').hidden=false;if(s.open)$('q').focus()}
-$('q').oninput=search;$('q').onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();if(e.repeat)return;var b=$('hits').querySelectorAll('button');if(b.length===1)b[0].click()}};
-$('ok').onclick=home;$('notme').onclick=function(){if(current&&!was){delete s.here[current.id];save()}home()};
+function home(){clearTimeout(timer);current=null;hits=[];$('q').value='';$('hint').textContent='';$('hits').replaceChildren();$('seat').hidden=true;$('ask').hidden=false;if(s.open)$('q').focus()}
+$('q').oninput=search;$('q').onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();if(e.repeat)return;var q=norm(this.value),x=hits.filter(function(g){return g.key===q});if(x.length===1)sit(x[0])}};
+/* the second tap of a double tap must not press a button that has just appeared */
+function early(){return Date.now()-shown<700}
+$('ok').onclick=function(){if(!early())home()};$('notme').onclick=function(){if(early())return;if(current&&!was){delete s.here[current.id];save()}home()};
 
 /* staff screen */
-function view(open){s.open=open;save();$('guest').hidden=!open;$('staff').hidden=open;$('gTitle').textContent='Welcome to '+(s.title.trim()||'our event');if(open)home();else{clearTimeout(timer);paint()}scrollTo(0,0)}
+function view(open){finish();s.open=open;save();if(open&&location.hash)try{history.replaceState(null,'',location.href.split('#')[0])}catch(e){}$('guest').hidden=!open;$('staff').hidden=open;$('gTitle').textContent='Welcome to '+(s.title.trim()||'our event');if(open)home();else{clearTimeout(timer);paint()}scrollTo(0,0)}
 function time(t){return new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}
-function paint(){var g=guests(),here=g.filter(function(x){return s.here[x.id]}).length,no=g.filter(function(x){return !x.table});
+function paint(){var g=guests(),on=arrived(),gone=s.names===s.base?s.lost:live.lost,here=g.filter(function(x){return on[x.id]}).length,no=g.filter(function(x){return !x.table});
  $('cnt').textContent=g.length?g.length+' guest'+(g.length>1?'s':'')+' on the list':'Your list is empty.';
  $('miss').textContent=no.length?no.length+' without a table: '+no.slice(0,5).map(function(x){return x.name}).join(', ')+(no.length>5?' and more':'')+'. They will be told to ask your team.':'';
- $('stat').textContent=here+' of '+g.length+' arrived';$('open').disabled=!g.length;$('copyDraw').disabled=!here;$('copyAll').disabled=!g.length;$('clear').disabled=!Object.keys(s.here).length;
+ $('stat').textContent=here+' of '+g.length+' arrived';$('open').disabled=!g.length;$('copyDraw').disabled=!here;$('copyAll').disabled=!g.length;$('clear').disabled=!here&&!gone.length;
+ $('lostBox').hidden=!gone.length;$('lost').textContent=gone.length?'Arrived, but no longer on the list: '+gone.slice(0,5).map(function(x){var c=JSON.parse(x.row);return c[0]+(c[1]?' ('+label(c[1])+')':'')}).join(', ')+(gone.length>5?' and '+(gone.length-5)+' more':'')+'. If you changed a name, find the new one below and press Mark here.':'';
  var q=norm($('find').value),f=q?g.filter(function(x){return match(x,q)||norm(x.table)===q}):g;
  $('more').textContent=f.length>200?'Showing the first 200. Use Find to see the others.':q&&!f.length?'Nobody found.':'';
- $('list').replaceChildren.apply($('list'),f.slice(0,200).map(function(x){var l=document.createElement('li'),a=document.createElement('span'),m=document.createElement('small'),b=document.createElement('button');a.textContent=x.name;m.textContent=[x.table?label(x.table):'No table',x.note,s.here[x.id]?'arrived '+time(s.here[x.id]):''].filter(Boolean).join(', ');a.append(m);
-  var on=!!s.here[x.id];b.textContent=on?'Here':'Mark here';b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',x.name+(on?', here':', mark here'));b.onclick=function(){if(s.here[x.id])delete s.here[x.id];else s.here[x.id]=Date.now();save();var top=$('list').scrollTop;paint();$('list').scrollTop=top};l.append(a,b);return l}))}
-$('title').value=s.title;$('names').value=s.names;$('code').value=s.code;
+ $('list').replaceChildren.apply($('list'),f.slice(0,200).map(function(x){var l=document.createElement('li'),a=document.createElement('span'),m=document.createElement('small'),b=document.createElement('button');a.textContent=x.name;m.textContent=[x.table?label(x.table):'No table',x.note,on[x.id]?'arrived '+time(on[x.id]):''].filter(Boolean).join(', ');a.append(m);
+  var is=!!on[x.id];b.textContent=is?'Here':'Mark here';b.setAttribute('aria-pressed',is);b.setAttribute('aria-label',x.name+(is?', here':', mark here'));b.onclick=function(){finish();if(s.here[x.id])delete s.here[x.id];else s.here[x.id]=Date.now();save();var top=$('list').scrollTop,i=Array.prototype.indexOf.call($('list').children,l);paint();$('list').scrollTop=top;var n=$('list').children[i];if(n)n.querySelector('button').focus({preventScroll:true})};l.append(a,b);return l}))}
+function fill(){[['title',s.title],['names',s.names],['code',s.code]].forEach(function(f){if($(f[0]).value!==f[1])$(f[0]).value=f[1]})}
+fill();
 $('title').oninput=function(){s.title=this.value;save()};
-$('names').oninput=function(){s.names=this.value;cache=null;save();paint()};
+$('names').oninput=function(){s.names=this.value;cache=live=null;save();paint()};
+/* no repaint here: it would swallow the click that ended the edit */
+$('names').onchange=finish;
+$('lostOk').onclick=function(){finish();s.lost=[];save();paint()};
+/* the same page open in a second tab: take over its changes instead of overwriting them */
+window.addEventListener('storage',function(e){if(e.key!==KEY||!e.newValue)return;var open=s.open,base=s.base;read(e.newValue);s.open=open;cache=live=null;fill();$('gTitle').textContent='Welcome to '+(s.title.trim()||'our event');if(s.base!==base)current=null;if(!open)paint();else if($('seat').hidden)search()});
 $('code').oninput=function(){s.code=this.value.trim();save()};
 $('find').oninput=paint;$('open').onclick=function(){view(true)};
-$('toStaff').onclick=function(){if(!s.code){view(false);return}$('try').value='';$('wrong').textContent='';$('dlg').showModal()};
+$('toStaff').onclick=function(){if(early())return;if(!s.code){view(false);return}$('try').value='';$('wrong').textContent='';$('dlg').showModal()};
 $('codeForm').onsubmit=function(e){e.preventDefault();if($('try').value.trim()===s.code){$('dlg').close();view(false)}else{$('wrong').textContent='That code is not right.';$('try').value='';$('try').focus()}};
 $('back').onclick=function(){$('dlg').close()};
 async function copy(t,ok){try{await navigator.clipboard.writeText(t);$('msg').textContent=ok}catch(e){$('msg').textContent='The browser blocked copying. Try again, or use Chrome, Edge or Safari.'}}
 /* Lucky Draw ignores repeated lines, so guests who share a name get their note or table added */
-$('copyDraw').onclick=function(){var g=guests().filter(function(x){return s.here[x.id]}),c={},u={};g.forEach(function(x){c['$'+x.name]=(c['$'+x.name]||0)+1});
- copy(g.map(function(x){var n=x.name;if(c['$'+n]>1)n+=' ('+[x.table?label(x.table):'',x.note].filter(Boolean).join(', ')+')';var k='$'+n;u[k]=(u[k]||0)+1;return u[k]>1?n+' #'+u[k]:n}).join('\n'),'Copied '+g.length+' name'+(g.length>1?'s':'')+'. Paste them into Lucky Draw.')};
-$('copyAll').onclick=function(){copy('Name\tTable\tNote\tArrived\n'+guests().map(function(x){return [x.name,x.table,x.note,s.here[x.id]?time(s.here[x.id]):''].join('\t')}).join('\n'),'Copied. Paste into Excel.')};
-var armed=0;$('clear').onclick=function(){if(Date.now()-armed>5000){armed=Date.now();$('msg').textContent='Press Clear all arrivals again to confirm.';return}armed=0;s.here={};save();paint();$('msg').textContent='Arrivals cleared. The guest list is still here.'};
+$('copyDraw').onclick=function(){finish();var g=guests().filter(function(x){return s.here[x.id]}),c={},u={};g.forEach(function(x){c['$'+x.name]=(c['$'+x.name]||0)+1});
+ copy(g.map(function(x){var n=x.name;var d=[x.table?label(x.table):'',x.note].filter(Boolean).join(', ');if(c['$'+n]>1&&d)n+=' ('+d+')';var k='$'+n;u[k]=(u[k]||0)+1;return u[k]>1?n+' #'+u[k]:n}).join('\n'),'Copied '+g.length+' name'+(g.length>1?'s':'')+'. Paste them into Lucky Draw.')};
+/* an apostrophe in front stops Excel running a name or note as a formula */
+function plain(x){return /^[=+\-@]/.test(x)?"'"+x:x}
+$('copyAll').onclick=function(){finish();copy('Name\tTable\tNote\tArrived\n'+guests().map(function(x){return [plain(x.name),plain(x.table),plain(x.note),s.here[x.id]?time(s.here[x.id]):''].join('\t')}).join('\n'),'Copied. Paste into Excel.')};
+var armed=0;$('clear').onkeydown=function(e){if(e.repeat)e.preventDefault()};$('clear').onclick=function(){var gap=Date.now()-armed;if(gap<1000)return;if(gap>8000){armed=Date.now();$('msg').textContent='Press Clear all arrivals again to confirm.';return}armed=0;finish();s.here={};s.lost=[];save();paint();$('msg').textContent='Arrivals cleared. The guest list is still here.'};
 if(location.protocol==='file:')$('off').hidden=true;
 $('dl').onclick=async function(){try{var r=await fetch(location.href.split('#')[0]);if(!r.ok)throw 0;var u=URL.createObjectURL(new Blob([await r.text()],{type:'text/html'})),a=document.createElement('a');a.href=u;a.download='wansan-guest-desk.html';a.click();setTimeout(function(){URL.revokeObjectURL(u)},5000)}catch(e){this.textContent='Could not save. Press Ctrl+S instead.'}};
 function awake(){if(navigator.wakeLock&&document.visibilityState==='visible')navigator.wakeLock.request('screen').catch(function(){})}
