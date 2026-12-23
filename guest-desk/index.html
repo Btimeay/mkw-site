@@ -46,7 +46,7 @@ label{font-weight:700;display:block;margin:0 0 6px}
 #where #table.long{max-width:380px;font-size:clamp(34px,5.4vw,64px)}
 #chairNo{font:800 clamp(28px,4.6vw,54px)/1.05 var(--big)!important}
 /* laptops and iPads on their side: table and chair stay beside the picture, so the buttons are always in sight */
-@media(min-width:700px){#where{flex-wrap:nowrap}#where #table:not(.long){font-size:84px;overflow-wrap:normal}}
+@media(min-width:700px){#where{flex-wrap:nowrap}#where #table:not(.long){font-size:84px}}
 @media(min-width:700px) and (max-height:820px){#guest{padding-top:12px;padding-bottom:12px}#seat{padding:24px 40px;gap:12px}#seat h2{font-size:clamp(22px,2.7vw,34px)}#pic{width:220px}#where #table.long{font-size:44px}#seat #chairNo{font-size:40px!important}.foot{padding-top:8px}}
 #pic{position:relative;flex:none;width:clamp(170px,32vh,270px);aspect-ratio:1}
 #pic>*{position:absolute;transform:translate(-50%,-50%);border-radius:50%;display:grid;place-items:center}
@@ -69,9 +69,9 @@ label{font-weight:700;display:block;margin:0 0 6px}
 #list small{color:var(--soft);display:block}
 #list button[aria-pressed=true]{background:var(--bg);color:#fff}
 #staff .foot,#staff #room{grid-column:1/-1}
-#map{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:20px}
+#map{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:20px}
 #map>li{border:1px solid #cfd8d2;border-radius:12px;padding:10px;background:#fff}
-#map .t{position:relative;margin:auto;width:min(300px,100%);aspect-ratio:1}
+#map .t{position:relative;margin:auto;width:min(340px,100%);aspect-ratio:1}
 #map .c{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:36%;height:36%;border-radius:50%;background:var(--bg);color:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6px;font:800 17px/1.1 var(--big)}
 #map .c b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere;max-width:100%}
 #map .c small{font:600 13px/1.3 var(--sans);margin-top:3px}
@@ -79,8 +79,8 @@ label{font-weight:700;display:block;margin:0 0 6px}
 #map .g{position:absolute;transform:translate(-50%,-50%);width:22%;display:grid;justify-items:center;gap:2px;font-size:12px;line-height:1.15;text-align:center}
 #map .g i{width:34px;height:34px;border-radius:50%;border:2px solid var(--bg);background:#fff;color:var(--bg);display:grid;place-items:center;position:relative;font:700 13px/1 var(--sans)}
 #map .g.in i{background:var(--bg);color:#fff}
-#map .g.in i::after{content:"\2713";position:absolute;right:-7px;top:-7px;width:17px;height:17px;border-radius:50%;background:var(--warm);color:var(--ink);font:800 12px/17px var(--sans);text-align:center}
-#map .g .no{position:absolute;left:-8px;top:-7px;min-width:17px;height:17px;padding:0 3px;border-radius:9px;background:#c3d2cb;color:var(--ink);font:800 11px/17px var(--sans)}
+#map .g.in i::after{content:"\2713";position:absolute;right:-7px;top:-5px;width:17px;height:17px;border-radius:50%;background:var(--warm);color:var(--ink);font:800 12px/17px var(--sans);text-align:center}
+#map .g .no{position:absolute;left:-8px;top:-5px;min-width:17px;height:17px;padding:0 3px;border-radius:9px;background:#c3d2cb;color:var(--ink);font:800 11px/17px var(--sans)}
 #map .g.free i{border:2px dashed #6f8782;background:transparent;color:var(--soft)}
 #map .g.dup i{border:2px solid var(--bad);background:#fff;color:var(--bad)}
 #map .x{margin:12px 0 8px;font-weight:700}
@@ -94,7 +94,7 @@ label{font-weight:700;display:block;margin:0 0 6px}
 #map .big ul{display:flex;flex-wrap:wrap;gap:12px 6px;justify-content:center}
 #map .big .g{position:static;transform:none;width:66px}
 #map .g.wide .w{font-size:10.5px;letter-spacing:-.02em}
-@media(max-width:355px){#map .nine .t{aspect-ratio:auto;width:100%}
+@media(max-width:385px){#map .nine .t{aspect-ratio:auto;width:100%}
 #map .nine .c{position:static;transform:none;width:116px;height:116px;margin:0 auto 14px}
 #map .nine ul{display:flex;flex-wrap:wrap;gap:12px 6px;justify-content:center}
 #map .nine .g{position:static;transform:none;width:66px}}
@@ -143,7 +143,7 @@ dialog form{display:grid;gap:14px}
 <p class="n">On a laptop you can also save the page as one file. Your guest list is not inside that file.</p>
 <div class="row" id="off"><button id="dl">Save page for offline use</button></div></section>
 <section id="room"><h2 id="roomT" tabindex="-1">Tables</h2>
-<p class="n">Each icon is a guest. Filled with a tick means arrived. With chair numbers in your list, each guest is on their own chair: chair 1 is at the bottom, then clockwise. Tables with more than 10 chairs are shown in rows, and so are tables of 9 or 10 on very small phones. If your list has no chair numbers, icons only show who is at the table.</p>
+<p class="n">Each icon is a guest. Filled with a tick means arrived. With chair numbers in your list, each guest is on their own chair: chair 1 is at the bottom, then clockwise. Tables with more than 10 chairs are shown in rows, and so are tables of 8 to 10 on small phones. If your list has no chair numbers, icons only show who is at the table.</p>
 <div style="max-width:420px"><label for="mfind">Find a guest or table</label><input type="text" id="mfind" autocomplete="off"></div>
 <p class="n" id="mmore" role="status"></p><ul id="map"></ul></section>
 <div class="foot"><span>Your guest list stays on this device. Nothing is uploaded.</span><span>Free from <a href="https://btimeay.github.io/mkw-site/">Wansan <span lang="zh">完善</span></a></span></div>
@@ -236,7 +236,7 @@ function search(e){if(e!=='refresh')clearTimeout(timer);var q=norm($('q').value)
   b.onclick=function(){sit(g)};return b}))}
 function sit(g){finish();moved();arrivedAt=0;if(!s.here[g.id]){arrivedAt=s.here[g.id]=Date.now();save()}
  picture(g);$('hello').textContent='Welcome, '+g.name;var t=label(g.table);$('table').textContent=t;$('table').className=t.length>9?'long':'';var x=rest(g);$('extra').textContent=x;$('extra').hidden=!x;$('chairNo').textContent=g.clash?'Please ask our team for your chair':'Chair '+g.chair;$('chairNo').hidden=!g.chair;
- $('ask').hidden=true;$('seat').hidden=false;$('seat').focus();clearTimeout(timer);timer=setTimeout(home,12000)}
+ $('ask').hidden=true;$('seat').hidden=false;fit();$('seat').focus();clearTimeout(timer);timer=setTimeout(home,12000)}
 /* the letters on a guest's icon: first and last word, or the first character of a Chinese, Japanese or Korean name */
 function initials(n){var w=n.split(/\s+/).map(function(x){return x.replace(/^[^\p{L}\p{N}]+/u,'')}).filter(Boolean),a=w.length?Array.from(w[0])[0]:Array.from(n)[0];
  return (w.length>1&&!CJK.test(a)?a+Array.from(w[w.length-1])[0]:a).toUpperCase()}
@@ -249,6 +249,9 @@ function picture(g){var p=$('pic'),k=tableKey(g);p.hidden=!g.table;p.replaceChil
  c.className='top';c.textContent=Array.from(g.table).length<=3?g.table:'';p.append(c);
  for(var i=0;i<n;i++){if(i===me)continue;var d=document.createElement('div');d.className='chair';at(d,i,n,40);p.append(d)}
  var m=document.createElement('div');m.className='me';m.textContent=initials(g.name);at(m,me,n,37);p.append(m)}
+/* one long word as a table name is made smaller until it fits beside the picture */
+function fit(){var t=$('table'),z;t.style.cssText='';if($('seat').hidden)return;t.style.overflowWrap='normal';z=parseFloat(getComputedStyle(t).fontSize);while(z>26&&t.scrollWidth>t.clientWidth)t.style.fontSize=(z-=3)+'px';t.style.overflowWrap=''}
+window.addEventListener('resize',fit);if(document.fonts)document.fonts.ready.then(fit);
 function home(){moved();clearTimeout(timer);arrivedAt=0;hits=[];$('q').value='';$('hint').textContent='';$('hits').replaceChildren();$('seat').hidden=true;$('ask').hidden=false;if(s.open)$('q').focus()}
 $('q').oninput=search;$('q').onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();if(e.repeat)return;var q=norm(this.value),x=hits.filter(function(g){return g.key===q});if(x.length===1)sit(x[0])}};
 $('ok').onclick=home;/* undo only the check-in just made, found by its time, even if staff corrected the list in another tab meanwhile */
@@ -285,15 +288,15 @@ function drawMap(){if(s.open)return;var on=arrived(),by={},ks=[],q=norm($('mfind
  $('mmore').textContent=ks.length>60?'Showing the first 60 of '+ks.length+' tables. Use Find to see the others.':q&&!ks.length?'Nothing found.':'';
  $('map').replaceChildren.apply($('map'),ks.slice(0,60).map(function(t){var li=document.createElement('li'),box=document.createElement('div'),c=document.createElement('div'),b=document.createElement('b'),sm=document.createElement('small'),ul=document.createElement('ul');
   var size=chairs(t.g),n=size||t.g.length,off=[];
-  li.className=n>10?'big':n>8?'nine':'';box.className='t';c.className='c';b.textContent=t.name;sm.textContent=t.g.filter(function(g){return on[g.id]}).length+' of '+t.g.length+' here';c.append(b,sm);
+  li.className=n>10?'big':n>7?'nine':'';box.className='t';c.className='c';b.textContent=t.name;sm.textContent=t.g.filter(function(g){return on[g.id]}).length+' of '+t.g.length+' here';c.append(b,sm);
   function icon(g){var e=document.createElement('li'),ic=document.createElement('i'),w=document.createElement('span'),sr=document.createElement('span');
    e.className='g'+(on[g.id]?' in':'')+(hit(g)?' hit':'')+(/\S{8}/.test(g.name)?' wide':'');e.title=full(g);ic.textContent=initials(g.name);ic.setAttribute('aria-hidden','true');w.className='w';w.textContent=g.name;sr.className='sr';sr.textContent=(g.chair?', chair '+g.chair:'')+(on[g.id]?', arrived':', not here yet');
    if(g.chair){var no=document.createElement('span');no.className='no';no.textContent=g.chair;no.setAttribute('aria-hidden','true');ic.append(no)}
    e.append(ic,w,sr);return e}
   if(size){var sits={},twice={};off=t.g.filter(function(g){if(g.chair&&!g.clash){sits[g.chair]=g;return false}if(g.chair)twice[g.chair]=1;return true});
    for(var k=1;k<=size;k++){var e;if(sits[k])e=icon(sits[k]);else{e=document.createElement('li');var ic=document.createElement('i'),sr=document.createElement('span');e.className='g '+(twice[k]?'dup':'free');ic.textContent=k;ic.setAttribute('aria-hidden','true');sr.className='sr';sr.textContent='Chair '+k+(twice[k]?', given twice':', empty');e.append(ic,sr)}
-    if(n<=10)at(e,k-1,n,38);ul.append(e)}}
-  else t.g.slice(0,60).forEach(function(g,i){var e=icon(g);if(n<=10)at(e,i+(n%2?0:.5),n,38);ul.append(e)});
+    if(n<=10)at(e,k-1,n,n>7?41:38);ul.append(e)}}
+  else t.g.slice(0,60).forEach(function(g,i){var e=icon(g);if(n<=10)at(e,i+(n%2?0:.5),n,n>7?41:38);ul.append(e)});
   box.append(c,ul);li.append(box);
   if(off.length){var h=document.createElement('p'),o=document.createElement('ul');h.className='n x';h.textContent='Needs a chair';o.className='off';off.slice(0,60).forEach(function(g){o.append(icon(g))});li.append(h,o)}
   if((size?off:t.g).length>60){var p=document.createElement('p');p.className='n';p.textContent='and '+((size?off:t.g).length-60)+' more';li.append(p)}
