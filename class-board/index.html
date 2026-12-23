@@ -71,7 +71,13 @@ input[type=checkbox]{width:22px;height:22px;margin:0;accent-color:var(--ink)}
 .chk{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:400}
 input[type=range]{width:100%;min-height:32px;accent-color:var(--ink)}
 .slot{display:grid;grid-template-columns:160px minmax(0,1fr) auto;gap:8px;padding:12px;background:#f4f1e6;border-radius:8px}
-.slot textarea{grid-column:1/-1}
+.slot textarea,.days{grid-column:1/-1}
+.days{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.days button{min-width:52px;padding:8px 6px;background:#fff;box-shadow:inset 0 0 0 2px #b9b39f}
+.days button[aria-pressed=true]{background:var(--ink);color:#fff;box-shadow:none}
+.days .small{flex-basis:100%;color:var(--stop);font-weight:700}
+#warn{margin:0;padding:10px clamp(14px,2vw,28px);background:var(--stop);color:#fff;font-weight:700}
+#left.long{font-size:clamp(48px,8vw,120px)}
 #mins{width:78px;min-height:44px;padding:8px}
 #timer .row{gap:6px}#timer .row button{padding:8px 11px}
 #mic{margin-left:auto}
@@ -81,9 +87,10 @@ input[type=range]{width:100%;min-height:32px;accent-color:var(--ink)}
 </head>
 <body>
 <div class="top"><h1 style="font-size:20px">Class Board</h1><span id="clock"></span><button id="openSetup">Set up</button><button id="full">Full screen</button></div>
+<p id="warn" role="alert" hidden></p>
 <main id="main">
 <section class="card" id="now" aria-label="Instructions"><h2 id="nowTitle"></h2><ul id="nowText"></ul><p id="nextUp"></p></section>
-<section class="card" id="timer"><h2>Timer</h2><div id="left" role="timer">5:00</div>
+<section class="card" id="timer"><h2 id="timerT">Timer</h2><div id="left" role="timer">5:00</div>
 <div class="row center"><button class="go" id="start">Start</button><button id="reset">Reset</button><button data-m="1">1 min</button><button data-m="5">5</button><button data-m="10">10</button><button data-m="15">15</button><label class="row" style="font-weight:400"><input type="number" id="mins" min="1" max="180" inputmode="numeric" aria-label="Your own minutes" placeholder="Other"> min</label></div></section>
 <section class="card" id="noise"><div class="row"><h2>Noise</h2><div id="state" aria-live="polite">Off</div><button class="go" id="mic">Start listening</button></div><div id="meter" aria-hidden="true"><div id="fill"></div><div id="limit"></div></div>
 <p class="small" id="micMsg">Uses this computer's microphone. Sound is never recorded or sent anywhere.</p></section>
@@ -94,10 +101,11 @@ input[type=range]{width:100%;min-height:32px;accent-color:var(--ink)}
 <dialog id="dlg" aria-labelledby="dlgT"><form method="dialog" id="setup">
 <h2 id="dlgT" style="font-size:30px">Set up your board</h2>
 <section><h2>Instructions</h2><label for="fTitle">Heading</label><input type="text" id="fTitle" maxlength="80"><label for="fText">What to do, one per line</label><textarea id="fText" rows="4"></textarea></section>
-<section><h2>Daily schedule</h2><p class="small">At each time, the board changes to that heading and instructions by itself. Keep this page open.</p><div id="slots" style="display:grid;gap:10px"></div><div><button type="button" id="addSlot">Add a time</button></div></section>
+<section><h2>Daily schedule</h2><p class="small">At each time, on the days you choose, the board changes to that heading and instructions by itself. Keep this page open.</p><div id="slots" style="display:grid;gap:10px"></div><div><button type="button" id="addSlot">Add a time</button></div></section>
 <section><h2>Names</h2><label for="fNames">One per line</label><textarea id="fNames" rows="6"></textarea></section>
 <section><h2>Noise</h2><label for="fLimit">Too loud when the bar passes this point</label><input type="range" id="fLimit" min="15" max="95"><label class="chk"><input type="checkbox" id="fHold"> Pause the timer while the class is too loud</label></section>
 <section><h2>Show on the board</h2><div class="row" id="shows"></div></section>
+<section><h2>Move this board to another computer</h2><p class="small">Saves your setup as a file on this computer. The file holds your class names, so keep it private.</p><div class="row"><button type="button" id="saveFile">Save setup to a file</button><button type="button" id="loadFile">Load a setup file</button><input type="file" id="pickFile" accept=".json,application/json" aria-label="Setup file" hidden></div><p class="small" id="fileMsg" aria-live="polite"></p></section>
 <div class="row"><button class="go" id="done">Done</button></div>
 </form></dialog>
 <script>
@@ -105,9 +113,19 @@ input[type=range]{width:100%;min-height:32px;accent-color:var(--ink)}
 var $=function(i){return document.getElementById(i)},KEY='wansan-class-board-1';
 var PARTS={now:'Instructions',timer:'Timer',noise:'Noise',voice:'Voices',picker:'Pick a name'};
 var base={title:'Good morning!',text:'Hang up your bag\nTake out your book\nStart reading quietly',slots:[],names:'',picked:[],limit:60,hold:false,hide:[],level:1,mins:5};
-var s=Object.assign({},base);
-try{var o=JSON.parse(localStorage.getItem(KEY));if(o&&typeof o==='object')for(var k in base)if(typeof o[k]===typeof base[k]&&Array.isArray(o[k])===Array.isArray(base[k]))s[k]=o[k]}catch(e){}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
+function str(x,n){return typeof x==='string'?x.slice(0,n):''}
+/* only accept what this page understands, from storage or from a file */
+function clean(o){var c=Object.assign({},base,{slots:[],picked:[],hide:[]});if(!o||typeof o!=='object')return c;
+ ['title','text','names'].forEach(function(k){if(typeof o[k]==='string')c[k]=o[k].slice(0,k==='title'?80:50000)});
+ if(Array.isArray(o.slots))c.slots=o.slots.filter(function(x){return x&&typeof x==='object'}).slice(0,200).map(function(x){var y={t:/^([01]\d|2[0-3]):[0-5]\d$/.test(x.t)?x.t:'',title:str(x.title,80),text:str(x.text,50000)};if(Array.isArray(x.d))y.d=[0,1,2,3,4,5,6].filter(function(n){return x.d.indexOf(n)>=0});return y});
+ if(Array.isArray(o.picked))c.picked=o.picked.filter(function(x){return typeof x==='string'});
+ if(Array.isArray(o.hide))c.hide=Object.keys(PARTS).filter(function(k){return o.hide.indexOf(k)>=0});
+ if(typeof o.hold==='boolean')c.hold=o.hold;
+ [['limit',15,95],['level',0,3],['mins',1,180]].forEach(function(q){var v=o[q[0]];if(typeof v==='number'&&isFinite(v))c[q[0]]=Math.min(q[2],Math.max(q[1],Math.round(v)))});
+ return c}
+var s=clean(null);
+try{s=clean(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(s));$('warn').hidden=true}catch(e){$('warn').textContent='Not saved. This browser is blocking storage or it is full, so your changes will be lost when this page closes. Use Set up, then Save setup to a file.';$('warn').hidden=false}}
 function lines(t){return String(t||'').split(/\r?\n/).map(function(x){return x.trim()}).filter(Boolean)}
 function hm(d){return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
 function nice(t){var p=t.split(':'),d=new Date();d.setHours(+p[0],+p[1],0,0);return d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}
@@ -115,7 +133,7 @@ function nice(t){var p=t.split(':'),d=new Date();d.setHours(+p[0],+p[1],0,0);ret
 /* instructions + schedule */
 var shownKey='';
 function paintNow(){
- var t=hm(new Date()),a=s.slots.filter(function(x){return x.t}).sort(function(x,y){return x.t<y.t?-1:x.t>y.t?1:0});
+ var d=new Date(),t=hm(d),a=s.slots.filter(function(x){return x.t&&(!x.d||x.d.indexOf(d.getDay())>=0)}).sort(function(x,y){return x.t<y.t?-1:x.t>y.t?1:0});
  var cur=null,next=null;a.forEach(function(x){if(x.t<=t)cur=x;else if(!next)next=x});
  var title=cur?cur.title:s.title,text=cur?cur.text:s.text,nx=next?'Next, '+nice(next.t)+': '+(next.title||'new instructions'):'';
  var key=JSON.stringify([title,text,nx]);if(key===shownKey)return;shownKey=key;
@@ -125,13 +143,16 @@ function paintNow(){
 function clock(){$('clock').textContent=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});paintNow()}
 
 /* timer */
-var left=s.mins*60000,run=false,last=0,ac=null,loud=false;
+var left=s.mins*60000,run=false,last=0,ac=null,loud=false,TKEY=KEY+'-timer',kept=0;
+/* a reload in the middle of a lesson must not lose the timer */
+function keep(){kept=Date.now();try{localStorage.setItem(TKEY,JSON.stringify({left:left,run:run,at:kept}))}catch(e){}}
+try{var k0=JSON.parse(localStorage.getItem(TKEY)),gone=k0?Date.now()-k0.at:-1;if(k0&&typeof k0.left==='number'&&k0.left>0&&k0.left<=10800000&&gone>=0&&gone<10800000){if(!k0.run)left=k0.left;else if(k0.left>gone){left=k0.left-gone;run=true}else left=0}}catch(e){}
 function audio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}return ac}
 function bell(){var c=audio();if(!c)return;[0,.45,.9].forEach(function(d){var o=c.createOscillator(),g=c.createGain();o.frequency.value=880;g.gain.setValueAtTime(.0001,c.currentTime+d);g.gain.exponentialRampToValueAtTime(.35,c.currentTime+d+.02);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+d+.4);o.connect(g).connect(c.destination);o.start(c.currentTime+d);o.stop(c.currentTime+d+.42)})}
-function paintTimer(){var x=Math.max(0,Math.ceil(left/1000));$('left').textContent=Math.floor(x/60)+':'+String(x%60).padStart(2,'0');$('start').textContent=run?'Pause':'Start';$('start').disabled=!run&&left<=0;$('timer').classList.toggle('done',left<=0)}
-function setMins(m){m=Math.min(180,Math.max(1,Math.round(+m)));if(!isFinite(m))return;s.mins=m;left=m*60000;run=false;save();paintTimer()}
-function tick(){var n=performance.now(),d=n-last;last=n;if(run&&!(s.hold&&loud)){left-=d;if(left<=0){left=0;run=false;bell()}}paintTimer()}
-$('start').onclick=function(){audio();run=!run;last=performance.now();paintTimer()};
+function paintTimer(){var x=Math.max(0,Math.ceil(left/1000));$('left').textContent=Math.floor(x/60)+':'+String(x%60).padStart(2,'0');$('start').textContent=run?'Pause':'Start';$('start').disabled=!run&&left<=0;$('timer').classList.toggle('done',left<=0);$('left').classList.toggle('long',x>=6000);$('timerT').textContent=run&&s.hold&&loud?'Timer paused: too loud':'Timer'}
+function setMins(m){m=Math.min(180,Math.max(1,Math.round(+m)));if(!isFinite(m))return;s.mins=m;left=m*60000;run=false;save();keep();paintTimer()}
+function tick(){var n=performance.now(),d=n-last;last=n;if(run&&!(s.hold&&loud)){left-=d;if(left<=0){left=0;run=false;bell();keep()}}if(run&&Date.now()-kept>1000)keep();paintTimer()}
+$('start').onclick=function(){audio();run=!run;last=performance.now();keep();paintTimer()};
 $('reset').onclick=function(){setMins(s.mins)};
 document.querySelectorAll('[data-m]').forEach(function(b){b.onclick=function(){$('mins').value='';setMins(b.dataset.m)}});
 $('mins').onchange=function(){if(this.value)setMins(this.value)};
@@ -175,17 +196,30 @@ function slotRow(x){var d=document.createElement('div');d.className='slot';
  var m=document.createElement('textarea');m.rows=2;m.value=x.text||'';m.placeholder='What to do, one per line';m.setAttribute('aria-label','What to do');
  t.oninput=function(){x.t=t.value;save();paintNow()};h.oninput=function(){x.title=h.value;save();paintNow()};m.oninput=function(){x.text=m.value;save();paintNow()};
  r.onclick=function(){s.slots.splice(s.slots.indexOf(x),1);d.remove();save();paintNow();$('addSlot').focus()};
- d.append(t,h,r,m);return d}
-s.slots=s.slots.filter(function(x){return x&&typeof x==='object'});
+ var w=document.createElement('div'),no=document.createElement('p');w.className='days';w.setAttribute('role','group');w.setAttribute('aria-label','Days');no.className='small';no.textContent='No days chosen, so this will not show.';
+ [['Mon',1],['Tue',2],['Wed',3],['Thu',4],['Fri',5],['Sat',6],['Sun',0]].forEach(function(q){var b=document.createElement('button');b.type='button';b.textContent=q[0];
+  function on(){return !x.d||x.d.indexOf(q[1])>=0}
+  b.setAttribute('aria-pressed',on());
+  b.onclick=function(){var l=x.d||[0,1,2,3,4,5,6];l=on()?l.filter(function(n){return n!==q[1]}):l.concat(q[1]);if(l.length===7)delete x.d;else x.d=l;b.setAttribute('aria-pressed',on());no.hidden=l.length>0;save();paintNow()};w.append(b)});
+ no.hidden=!x.d||x.d.length>0;w.append(no);
+ d.append(t,h,r,w,m);return d}
 $('addSlot').onclick=function(){var x={t:'',title:'',text:''};s.slots.push(x);var r=slotRow(x);$('slots').append(r);r.querySelector('input').focus();save()};
-for(var k in PARTS)(function(k){var l=document.createElement('label'),c=document.createElement('input');l.className='chk';c.type='checkbox';c.checked=s.hide.indexOf(k)<0;c.onchange=function(){s.hide=s.hide.filter(function(x){return x!==k});if(!c.checked){s.hide.push(k);if(k==='noise')micOff()}save();paintShow()};l.append(c,' '+PARTS[k]);$('shows').append(l)})(k);
-$('openSetup').onclick=function(){$('fTitle').value=s.title;$('fText').value=s.text;$('fNames').value=s.names;$('fLimit').value=s.limit;$('fHold').checked=s.hold;$('slots').replaceChildren.apply($('slots'),s.slots.map(slotRow));$('dlg').showModal()};
+for(var k in PARTS)(function(k){var l=document.createElement('label'),c=document.createElement('input');l.className='chk';c.type='checkbox';c.dataset.k=k;c.checked=s.hide.indexOf(k)<0;c.onchange=function(){s.hide=s.hide.filter(function(x){return x!==k});if(!c.checked){s.hide.push(k);if(k==='noise')micOff()}save();paintShow()};l.append(c,' '+PARTS[k]);$('shows').append(l)})(k);
+function fill(){$('fTitle').value=s.title;$('fText').value=s.text;$('fNames').value=s.names;$('fLimit').value=s.limit;$('fHold').checked=s.hold;$('slots').replaceChildren.apply($('slots'),s.slots.map(slotRow));[].forEach.call($('shows').querySelectorAll('input'),function(c){c.checked=s.hide.indexOf(c.dataset.k)<0})}
+$('openSetup').onclick=function(){fill();$('fileMsg').textContent='';$('dlg').showModal()};
 $('setup').onkeydown=function(e){if(e.key==='Enter'&&e.target.tagName==='INPUT')e.preventDefault()};
 $('fTitle').oninput=function(){s.title=this.value;save();paintNow()};
 $('fText').oninput=function(){s.text=this.value;save();paintNow()};
-$('fNames').oninput=function(){s.names=this.value;s.picked=s.picked.filter(function(n){return lines(s.names).indexOf(n)>=0});save();paintNames()};
+$('fNames').oninput=function(){s.names=this.value;save();paintNames()};
+$('dlg').addEventListener('close',function(){var l=lines(s.names);s.picked=s.picked.filter(function(n){return l.indexOf(n)>=0});save();paintNames()});
 $('fLimit').oninput=function(){s.limit=+this.value;save();paintShow()};
 $('fHold').onchange=function(){s.hold=this.checked;save()};
+$('saveFile').onclick=function(){var u=URL.createObjectURL(new Blob([JSON.stringify({app:'wansan-class-board',setup:s},null,1)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='class-board-setup.json';a.click();setTimeout(function(){URL.revokeObjectURL(u)},5000);$('fileMsg').textContent='Saved to your downloads as class-board-setup.json.'};
+$('loadFile').onclick=function(){$('pickFile').click()};
+$('pickFile').onchange=async function(){var f=this.files[0];this.value='';if(!f)return;var o=null;try{if(f.size<5e6)o=JSON.parse(await f.text())}catch(e){}
+ if(!o||o.app!=='wansan-class-board'||!o.setup||typeof o.setup!=='object'){$('fileMsg').textContent='That is not a Class Board setup file. Nothing was changed.';return}
+ if(!confirm('Replace everything on this board with the setup in this file?')){$('fileMsg').textContent='Nothing was changed.';return}
+ s=clean(o.setup);if(s.hide.indexOf('noise')>=0)micOff();$('who').textContent='';$('mins').value='';setMins(s.mins);fill();paintShow();paintLv();paintNames();paintNow();if($('warn').hidden)$('fileMsg').textContent='Setup loaded.'};
 
 $('full').onclick=function(){var p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(function(){})};
 document.addEventListener('fullscreenchange',function(){$('full').textContent=document.fullscreenElement?'Exit full screen':'Full screen'});
