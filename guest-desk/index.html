@@ -83,6 +83,11 @@ label{font-weight:700;display:block;margin:0 0 6px}
 #map .big .c{position:static;transform:none;width:116px;height:116px;margin:0 auto 14px}
 #map .big ul{display:flex;flex-wrap:wrap;gap:12px 6px;justify-content:center}
 #map .big .g{position:static;transform:none;width:66px}
+#map .g.wide .w{font-size:10.5px;letter-spacing:-.02em}
+@media(max-width:355px){#map .nine .t{aspect-ratio:auto;width:100%}
+#map .nine .c{position:static;transform:none;width:116px;height:116px;margin:0 auto 14px}
+#map .nine ul{display:flex;flex-wrap:wrap;gap:12px 6px;justify-content:center}
+#map .nine .g{position:static;transform:none;width:66px}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #staff :focus-visible,#seat :focus-visible,dialog :focus-visible{outline-color:var(--bg)}
 dialog{border:0;border-radius:12px;padding:24px;width:min(380px,calc(100vw - 32px));color:var(--ink)}
@@ -125,7 +130,7 @@ dialog form{display:grid;gap:14px}
 <p class="n">Open this page and paste the list on the day of the event, then keep the page open. After that it needs no internet.</p>
 <p class="n">On a laptop you can also save the page as one file. Your guest list is not inside that file.</p>
 <div class="row" id="off"><button id="dl">Save page for offline use</button></div></section>
-<section id="room"><h2>Tables</h2>
+<section id="room"><h2 id="roomT" tabindex="-1">Tables</h2>
 <p class="n">Each icon is a guest. Filled with a tick means arrived. Icons show who is at the table, not which chair they sit on.</p>
 <div style="max-width:420px"><label for="mfind">Find a guest or table</label><input type="text" id="mfind" autocomplete="off"></div>
 <p class="n" id="mmore" role="status"></p><ul id="map"></ul></section>
@@ -239,7 +244,7 @@ function paint(){var g=guests(),on=arrived(),gone=s.names===s.base?s.lost:live.l
  $('stat').textContent=here+' of '+g.length+' arrived';$('open').disabled=!g.length;$('copyDraw').disabled=!here;$('copyAll').disabled=!g.length;$('clear').disabled=!here&&!gone.length;
  $('lostBox').hidden=!gone.length;$('lost').textContent=gone.length?'Arrived, but no longer on the list: '+gone.map(function(x){var c=JSON.parse(x.row);return full({name:c[0],table:c[1],note:c[2]})}).join(', ')+'. If you changed a name, find the new one below and press Mark here.':'';
  var q=norm($('find').value),f=q?g.filter(function(x){return match(x,q)||norm(x.table)===q}):g;
- map();
+ $('room').hidden=$('seeMap').hidden=!g.length;map();
  $('more').textContent=f.length>200?'Showing the first 200. Use Find to see the others.':q&&!f.length?'Nobody found.':'';
  $('list').replaceChildren.apply($('list'),f.slice(0,200).map(function(x){var l=document.createElement('li'),a=document.createElement('span'),m=document.createElement('small'),b=document.createElement('button');a.textContent=x.name;m.textContent=[x.table?label(x.table):'No table',x.note,on[x.id]?'arrived '+time(on[x.id]):''].filter(Boolean).join(', ');a.append(m);
   var is=!!on[x.id];b.textContent=is?'Here':'Mark here';b.setAttribute('aria-pressed',is);b.setAttribute('aria-label',x.name+(is?', here':', mark here'));b.onclick=function(){if(tapped===x.id&&now()-tappedAt<700)return;tapped=x.id;tappedAt=now();finish();if(s.here[x.id])delete s.here[x.id];else s.here[x.id]=Date.now();save();var top=$('list').scrollTop,i=Array.prototype.indexOf.call($('list').children,l);paint();$('list').scrollTop=top;var n=$('list').children[i];if(n)n.querySelector('button').focus({preventScroll:true})};l.append(a,b);return l}))}
@@ -250,13 +255,15 @@ function drawMap(){if(s.open)return;var on=arrived(),by={},ks=[],q=norm($('mfind
  guests().forEach(function(g){var k='$'+(g.table?tableKey(g):'');if(!by[k]){by[k]={name:g.table?label(g.table):'No table yet',none:!g.table,g:[]};ks.push(by[k])}by[k].g.push(g)});
  ks.sort(function(a,b){return a.none-b.none||a.name.localeCompare(b.name,undefined,{numeric:true})});
  var hit=function(g){return !!q&&match(g,q)};
- if(q){var exact=ks.filter(function(t){return norm(t.name)===q||norm(t.g[0].table)===q});ks=exact.length?exact:ks.filter(function(t){return t.g.some(hit)||norm(t.name).indexOf(q)>=0})}
+ /* a table number shows only that table; a word can be a table and a guest, so both are shown */
+ if(q){var exact=ks.filter(function(t){return norm(t.name)===q||t.g.some(function(g){return norm(g.table)===q})});
+  ks=exact.length&&/\d/.test(q)?exact:ks.filter(function(t){return exact.indexOf(t)>=0||t.g.some(function(g){return hit(g)||norm(g.table).indexOf(q)>=0})});
+  ks.forEach(function(t){t.g=t.g.filter(hit).concat(t.g.filter(function(g){return !hit(g)}))})}
  $('mmore').textContent=ks.length>60?'Showing the first 60 of '+ks.length+' tables. Use Find to see the others.':q&&!ks.length?'Nothing found.':'';
- $('room').hidden=!guests().length;$('seeMap').hidden=!guests().length;
  $('map').replaceChildren.apply($('map'),ks.slice(0,60).map(function(t){var li=document.createElement('li'),box=document.createElement('div'),c=document.createElement('div'),b=document.createElement('b'),sm=document.createElement('small'),ul=document.createElement('ul');
-  li.className=t.g.length>10?'big':'';box.className='t';c.className='c';b.textContent=t.name;sm.textContent=t.g.filter(function(g){return on[g.id]}).length+' of '+t.g.length+' here';c.append(b,sm);
+  li.className=t.g.length>10?'big':t.g.length>8?'nine':'';box.className='t';c.className='c';b.textContent=t.name;sm.textContent=t.g.filter(function(g){return on[g.id]}).length+' of '+t.g.length+' here';c.append(b,sm);
   t.g.slice(0,60).forEach(function(g,i){var e=document.createElement('li'),ic=document.createElement('i'),w=document.createElement('span'),sr=document.createElement('span');
-   e.className='g'+(on[g.id]?' in':'')+(hit(g)?' hit':'');e.title=full(g);ic.textContent=initials(g.name);ic.setAttribute('aria-hidden','true');w.className='w';w.textContent=g.name;sr.className='sr';sr.textContent=on[g.id]?', arrived':', not here yet';e.append(ic,w,sr);
+   e.className='g'+(on[g.id]?' in':'')+(hit(g)?' hit':'')+(/\S{8}/.test(g.name)?' wide':'');e.title=full(g);ic.textContent=initials(g.name);ic.setAttribute('aria-hidden','true');w.className='w';w.textContent=g.name;sr.className='sr';sr.textContent=on[g.id]?', arrived':', not here yet';e.append(ic,w,sr);
    if(t.g.length<=10)at(e,i+(t.g.length%2?0:.5),t.g.length,38);ul.append(e)});
   box.append(c,ul);li.append(box);
   if(t.g.length>60){var p=document.createElement('p');p.className='n';p.textContent='and '+(t.g.length-60)+' more';li.append(p)}
@@ -271,7 +278,7 @@ $('lostOk').onclick=function(){finish();s.lost=[];save();paint();moved()};
 /* the same page open in a second tab: take over its changes instead of overwriting them */
 window.addEventListener('storage',function(e){if(e.key!==KEY||!e.newValue)return;var open=s.open;read(e.newValue);s.open=open;cache=live=null;fill();$('gTitle').textContent='Welcome to '+(s.title.trim()||'our event');if(!open)paint();else if($('seat').hidden)search('refresh')});
 $('code').oninput=function(){s.code=this.value.trim();save()};
-$('find').oninput=paint;$('mfind').oninput=map;$('seeMap').onclick=function(){drawMap();$('room').scrollIntoView();moved()};$('open').onclick=function(){view(true)};
+$('find').oninput=paint;$('mfind').oninput=map;$('seeMap').onclick=function(){$('mfind').value=$('find').value;clearTimeout(mapT);drawMap();$('room').scrollIntoView();$('roomT').focus({preventScroll:true});moved()};$('open').onclick=function(){view(true)};
 $('toStaff').onclick=function(){if(!s.code){view(false);return}$('try').value='';$('wrong').textContent='';$('dlg').showModal();moved()};
 $('codeForm').onsubmit=function(e){e.preventDefault();if($('try').value.trim()===s.code){$('dlg').close();view(false)}else{$('wrong').textContent='That code is not right.';$('try').value='';$('try').focus()}};
 $('back').onclick=function(){$('dlg').close();moved()};
