@@ -22,7 +22,7 @@ button:hover{background:#dfdac8}
 button.go{background:var(--ink);color:#fff}
 button.go:hover{background:#34363b}
 /* both labels share one cell, so the button never moves between the two presses */
-.two{display:inline-grid;place-items:center}.two span{grid-area:1/1}.two span:last-child,.two.armed span:first-child{visibility:hidden}.two.armed span:last-child{visibility:visible}
+.two{display:inline-grid;place-items:center}.two[hidden]{display:none}.two span{grid-area:1/1}.two span:last-child,.two.armed span:first-child{visibility:hidden}.two.armed span:last-child{visibility:visible}
 button:disabled{opacity:.45;cursor:default}
 :focus-visible{outline:3px solid #0b57d0;outline-offset:2px}
 .top :focus-visible,.card.done :focus-visible{outline-color:#fff}
@@ -273,13 +273,13 @@ function paintGroups(){var c=cl();$('gT').textContent=s.lists.length>1||c.name.t
 function openGroups(){$('gBy').value=s.gby;$('gNum').value=s.gnum;$('gMsg').textContent='';paintGroups()}
 $('groups').onclick=function(){openGroups();$('gdlg').showModal()};
 $('gBy').onchange=function(){s.gby=this.value;save()};
-$('gNum').onkeydown=function(e){if(e.key==='Enter')$('gGo').click()};
-$('gGo').onclick=function(){var v=Math.round(+$('gNum').value),c=cl(),names=lines(c.names),n=names.length,g;
+$('gNum').onkeydown=function(e){if(e.key==='Enter'&&!e.repeat)$('gGo').click()};
+$('gGo').onclick=calm(function(){var v=Math.round(+$('gNum').value),c=cl(),names=lines(c.names),n=names.length,g;
  if(!(v>=1&&v<=100)){$('gMsg').textContent='Type a number from 1 to 100.';return}
  s.gnum=v;$('gNum').value=v;
  if(s.gby==='count')g=Math.min(v,n);else{g=Math.min(n,Math.max(1,Math.round(n/v)));if(v>1&&g>1&&Math.floor(n/g)<2)g=Math.max(1,Math.floor(n/2))}
  var r=makeGroups(names,apartSets(c.apart),g);c.groups=r.groups;save();paintGroups();
- $('gMsg').textContent=r.bad?'These groups don\'t follow every rule in Set up. Try more groups, or shuffle again.':s.gby==='count'&&v>n?'There are only '+n+' names, so each has their own group.':''};
+ $('gMsg').textContent=r.bad?'These groups don\'t follow every rule in Set up. Try more groups, or shuffle again.':s.gby==='count'&&v>n?'There are only '+n+' names, so each has their own group.':''});
 $('gClose').onclick=function(){$('gdlg').close()};
 
 /* set up */
@@ -302,16 +302,26 @@ function slotRow(x){var d=document.createElement('div');d.className='slot';
 $('addSlot').onclick=calm(function(){if(s.slots.length>=200)return;var x={t:'',title:'',text:''};s.slots.push(x);var r=slotRow(x);$('slots').append(r);r.querySelector('input').focus();save();$('addSlot').disabled=s.slots.length>=200});
 for(var k in PARTS)(function(k){var l=document.createElement('label'),c=document.createElement('input');l.className='chk';c.type='checkbox';c.dataset.k=k;c.checked=s.hide.indexOf(k)<0;c.onchange=function(){s.hide=s.hide.filter(function(x){return x!==k});if(!c.checked){s.hide.push(k);if(k==='noise')micOff()}save();paintShow()};l.append(c,' '+PARTS[k]);$('shows').append(l)})(k);
 function fillCls(){var c=cl();paintCls();$('fCName').value=c.name;$('fCName').placeholder='Class '+(s.cur+1);$('fNames').value=c.names;$('fApart').value=c.apart;checkApart()}
-/* say so when a keep-apart name matches nobody, or the rule would silently do nothing */
-function checkApart(){var have=lines(cl().names).map(low),no=[],one=false;apartSets(cl().apart).forEach(function(q){if(q.length<2)one=true;q.forEach(function(n){if(have.indexOf(n)<0&&no.indexOf(n)<0)no.push(n)})});
- $('apartMsg').textContent=(no.length?'Not in this class, check the spelling: '+no.join(', ')+'. ':'')+(one?'Each line needs at least two names with & between them.':'')}
+/* say so when a keep-apart name matches nobody or more than one, or the rule would silently do nothing */
+function checkApart(){var have=lines(cl().names).map(low),no=[],many=[],twin=[],one=false;
+ function times(a,n){return a.filter(function(x){return x===n}).length}
+ apartSets(cl().apart).forEach(function(q){if(q.length<2)one=true;q.forEach(function(n){var h=times(have,n),l=!h?no:h>1?many:null;if(l&&l.indexOf(n)<0)l.push(n);if(h&&times(q,n)>h&&twin.indexOf(n)<0)twin.push(n)})});
+ $('apartMsg').textContent=(no.length?'Not in this class, check the spelling: '+no.join(', ')+'. ':'')+(many.length?'More than one in this class, so the rule covers each of them: '+many.join(', ')+'. ':'')+(twin.length?'On one line more times than in this class: '+twin.join(', ')+'. ':'')+(one?'Each line needs at least two names with & between them.':'')}
 $('fCls').onchange=function(){useCls(+this.value);fillCls()};
 $('addCls').onclick=calm(function(){if(s.lists.length>=50)return;s.lists.push(newList(''));useCls(s.lists.length-1);fillCls();$('fCName').focus()});
 var calmDel=twice($('delCls'),'Press again to remove',function(){if(s.lists.length<2)return;s.lists.splice(s.cur,1);useCls(Math.max(0,s.cur-1));fillCls();$('fCls').focus()});
 $('fCName').oninput=function(){cl().name=this.value;save();paintCls()};
 $('fApart').oninput=function(){cl().apart=this.value;cl().groups=[];save();checkApart()};
-function fill(){$('fTitle').value=s.title;$('fText').value=s.text;fillCls();$('fLimit').value=s.limit;$('fHold').checked=s.hold;$('slots').replaceChildren.apply($('slots'),s.slots.map(slotRow));$('addSlot').disabled=s.slots.length>=200;[].forEach.call($('shows').querySelectorAll('input'),function(c){c.checked=s.hide.indexOf(c.dataset.k)<0})}
-$('openSetup').onclick=function(){fill();dropFile('');$('dlg').showModal()};
+/* rows that did not change stay as they are, so a half-typed time is not lost when another tab saves */
+function fillSlots(old){var box=$('slots'),rows=[].slice.call(box.children),at=0,f=document.activeElement,fr=rows.findIndex(function(r){return r.contains(f)}),fi=fr<0?-1:[].indexOf.call(rows[fr].querySelectorAll('input,textarea,button'),f);
+ function key(x){return JSON.stringify([x.t,x.title,x.text,x.d?x.d.slice().sort():7])}
+ var ks=old.map(key);
+ s.slots.forEach(function(x,j){var i=ks.indexOf(key(x),at);if(i<0||!rows[i]){box.insertBefore(slotRow(x),rows[at]||null);return}
+  while(at<i)rows[at++].remove();s.slots[j]=old[i];at++});
+ while(at<rows.length)rows[at++].remove();
+ if(fi>=0&&!rows[fr].isConnected&&old.length===s.slots.length){var n=box.children[fr].querySelectorAll('input,textarea,button')[fi];if(n)n.focus()}}
+function fill(old){$('fTitle').value=s.title;$('fText').value=s.text;fillCls();$('fLimit').value=s.limit;$('fHold').checked=s.hold;fillSlots(old||[]);$('addSlot').disabled=s.slots.length>=200;[].forEach.call($('shows').querySelectorAll('input'),function(c){c.checked=s.hide.indexOf(c.dataset.k)<0})}
+$('openSetup').onclick=function(){$('slots').replaceChildren();fill();dropFile('');$('dlg').showModal()};
 $('setup').onkeydown=function(e){if(e.key==='Enter'&&e.target.tagName==='INPUT')e.preventDefault()};
 $('fTitle').oninput=function(){s.title=this.value;save();paintNow()};
 $('fText').oninput=function(){s.text=this.value;save();paintNow()};
@@ -321,21 +331,21 @@ $('fLimit').oninput=function(){s.limit=+this.value;save();paintShow()};
 $('fHold').onchange=function(){s.hold=this.checked;save()};
 $('saveFile').onclick=function(){var u=URL.createObjectURL(new Blob([JSON.stringify({app:'wansan-class-board',setup:out()},null,1)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='class-board-setup.json';a.click();setTimeout(function(){URL.revokeObjectURL(u)},5000);$('fileMsg').textContent='Saved to your downloads as class-board-setup.json.'};
 var ready=null;
-function dropFile(m){ready=null;$('useFile').hidden=true;$('fileMsg').textContent=m}
+function dropFile(m){calmUse();ready=null;$('useFile').hidden=true;$('fileMsg').textContent=m}
 $('loadFile').onclick=function(){$('pickFile').click()};
 $('pickFile').onchange=async function(){var f=this.files[0];this.value='';if(!f)return;dropFile('');var o=null;if(f.size>=5e6){dropFile('That file is too big to be a Class Board setup file. Nothing was changed.');return}try{o=JSON.parse(await f.text())}catch(e){}
  if(!$('dlg').open)return;
  if(!o||o.app!=='wansan-class-board'||!o.setup||typeof o.setup!=='object'||Array.isArray(o.setup)){dropFile('That is not a Class Board setup file. Nothing was changed.');return}
  dropFile('This replaces everything on this board: classes, names, schedule and instructions.');ready=o.setup;$('useFile').hidden=false;$('useFile').focus()};
-$('useFile').onclick=function(){if(!ready)return;s=clean(ready);dropFile('');if(s.hide.indexOf('noise')>=0)micOff();$('who').textContent='';$('mins').value='';setMins(s.mins);fill();repaint();$('loadFile').focus();if(!dirty)$('fileMsg').textContent='Setup loaded.'};
+var calmUse=twice($('useFile'),'Press again to replace',function(){if(!ready)return;shut=performance.now();s=clean(ready);dropFile('');if(s.hide.indexOf('noise')>=0)micOff();$('who').textContent='';$('mins').value='';setMins(s.mins);fill();repaint();$('loadFile').focus();if(!dirty)$('fileMsg').textContent='Setup loaded.'});
 
 /* the same page in another tab: show its changes here, so an old tab never writes over them */
 function repaint(){paintShow();paintLv();paintCls();paintNames();paintNow()}
 function sync(){if(dirty)return;var r=null,o;try{r=localStorage.getItem(KEY);if(!r||r===raw)return;o=JSON.parse(r)}catch(e){return}
- calmAgain();calmDel();var c0=s.cur,p0=cl().picked.length,f=document.activeElement,p;raw=r;s=clean(o);p=cl().picked;
+ calmAgain();calmDel();var c0=s.cur,p0=cl().picked.length,f=document.activeElement,o0=s.slots,p;raw=r;s=clean(o);p=cl().picked;
  if(s.cur!==c0||!p.length)$('who').textContent='';else if(p.length>p0)$('who').textContent=p[p.length-1];
  if(s.hide.indexOf('noise')>=0&&(stream||$('mic').disabled))micOff();
- repaint();if($('dlg').open){fill();if(f&&f.id)f.focus()}if($('gdlg').open)openGroups()}
+ repaint();if($('dlg').open){fill(o0);if(f&&f.id)f.focus()}if($('gdlg').open)openGroups()}
 function syncT(){var k=null;try{k=readT(localStorage.getItem(TKEY))}catch(e){}if(!k||k.at<T.at)return;var end=T.run&&!T.held?T.at+T.left:0;T=k;if(end&&!T.run&&T.left<=0&&end<=k.at+50)bell(end);paintTimer()}
 window.addEventListener('storage',function(e){if(e.key===KEY)sync();else if(e.key===TKEY)syncT()});
 ['focus','pageshow'].forEach(function(n){window.addEventListener(n,function(){sync();syncT()})});
