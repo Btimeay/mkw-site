@@ -57,7 +57,8 @@ input[type=file]{width:100%;min-height:44px}
 .n{font-size:15px;margin:6px 0;color:#ffdfe0}
 ol{margin:0;padding:0;list-style:none}
 li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #7d2430;overflow-wrap:anywhere}
-li span:last-child{color:var(--gold);text-align:right}
+li span{flex:3}
+li span:last-child{flex:2;color:var(--gold);text-align:right}
 .strong{color:var(--gold);font-weight:600}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .row button{background:var(--red)}
@@ -79,9 +80,9 @@ const FIELDS=['names','prizes','title'];
 const many=(n,w)=>n+' '+w+(n===1?'':'s'),short=t=>t.length>30?t.slice(0,29)+'\u2026':t;
 const lines=t=>t.split(/\r\n?|\n/).map(x=>x.replace(/[\u200b\ufeff]/g,'').replace(/\s+/g,' ').trim()).filter(Boolean);
 // Two names are the same guest when they differ only in capitals or spaces.
-const id=t=>t.normalize('NFC').replace(/[\u200b\ufeff]/g,'').replace(/\s+/g,' ').trim().toLowerCase();
+const id=t=>t.normalize('NFC').replace(/[\u200b\u200e\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g,'').replace(/\s+/g,' ').trim().toLowerCase();
 const guests=()=>[...new Map(lines(s.names).reverse().map(g=>[id(g),g])).values()].reverse();
-const slots=()=>lines(s.prizes).flatMap(p=>{const m=p.match(/^(.*\S)\s+[x\u00d7]\s*(\d{1,4})$/i);return m?Array(+m[2]).fill(m[1]):[p]});
+const slots=()=>lines(s.prizes).flatMap(p=>{const m=p.match(/^(.*\S)\s+[x\u00d7]\s*(\d{1,3})$/i);return m?Array(+m[2]).fill(m[1]):[p]});
 const pool=()=>{const out=new Set(s.log.map(w=>id(w.name)));return guests().filter(g=>!out.has(id(g)))};
 const won=()=>s.log.filter(w=>!w.absent),last=()=>s.log[s.log.length-1];
 // Prizes still to draw: matched by name, so removing a drawn prize from the list never skips another one.
@@ -141,9 +142,13 @@ function draw(want){
   const w={name:q[pick(q.length)],prize:real};s.log.push(w);$('ticket').className='';save();paint();$('live').textContent=w.name+' wins '+w.prize})();
 }
 // Buttons. Presses closer than 0.7 seconds count as one, and a held key presses once.
-let pressed=-1e9,armed=null;
+const STAGE=['draw','absent'];let pressed=-1e9,armed=null;
 function disarm(){if(!armed)return;const {b,t,timer}=armed;clearTimeout(timer);b.textContent=t;b.style.width=b.style.height='';armed=null;say('')}
-function press(i,f,ask){const b=$(i);b.onclick=()=>{const now=performance.now(),quick=now-pressed<700;pressed=now;if(quick){if(armed&&armed.b!==b)disarm();return}
+const inView=b=>{const r=b.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight};
+function press(i,f,ask){const b=$(i);b.onclick=e=>{
+ // A key press on Draw or Not here only counts while that button can be seen (e.detail is 0 for keys).
+ if(!e.detail&&STAGE.includes(i)&&!inView(b))return;
+ const now=performance.now(),quick=now-pressed<700;pressed=now;if(quick){if(armed&&armed.b!==b)disarm();return}
  sync();if(b.getAttribute('aria-disabled')==='true'){disarm();return}
  if(ask&&(!armed||armed.b!==b)){disarm();const r=b.getBoundingClientRect();b.style.width=r.width+'px';b.style.height=r.height+'px';armed={b,t:b.textContent,timer:setTimeout(disarm,5000)};b.textContent='Press again';say(ask());return}
  disarm();f()}}
@@ -163,15 +168,17 @@ press('dl',async()=>{try{const r=await fetch(location.href.split('#')[0]);if(!r.
 document.addEventListener('fullscreenchange',()=>{$('full').textContent=document.fullscreenElement?'Exit full screen':'Full screen'});
 for(const k of FIELDS)$(k).oninput=()=>{const v=$(k).value;disarm();sync();s[k]=v;save();paint()};
 $('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const k=Math.min(1,600/im.width,300/im.height),c=document.createElement('canvas');c.width=Math.max(1,im.width*k);c.height=Math.max(1,im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);sync();s.logo=c.toDataURL('image/png');save();paint()};im.onerror=()=>say('That picture could not be opened.');im.src=u};
-addEventListener('keydown',e=>{if(e.key!==' '&&e.key!=='Enter')return;if(e.target.closest?.('button,a')){if(e.repeat)e.preventDefault();return}
+addEventListener('keydown',e=>{if(e.key!==' '&&e.key!=='Enter')return;const on=e.target.closest?.('button,a');
+ if(on){if(e.repeat)e.preventDefault();if(STAGE.includes(on.id)&&!inView(on)){e.preventDefault();if(e.key===' ')scrollBy(0,innerHeight*.85);else on.scrollIntoView({block:'center'})}return}
  if(e.target.closest?.('input,textarea')||e.ctrlKey||e.altKey||e.metaKey||e.shiftKey)return;
- const r=$('draw').getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)return;e.preventDefault();if(!e.repeat)$('draw').click()});
+ if(!inView($('draw')))return;e.preventDefault();if(!e.repeat)$('draw').click()});
 if(location.protocol==='file:')$('off').hidden=true;
 // Keep the projector awake while this page is showing.
 const awake=()=>{if(navigator.wakeLock&&document.visibilityState==='visible')navigator.wakeLock.request('screen').catch(()=>{})};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync();awake()});awake();
 addEventListener('storage',sync);addEventListener('pageshow',sync);
-addEventListener('resize',()=>{fit($('name'));fit($('prize'))});
+// Refit whenever a box changes size, also when full screen starts without a window resize.
+const boxes=new ResizeObserver(()=>{fit($('name'));fit($('prize'))});boxes.observe($('ticket'));boxes.observe($('pbox'));document.fonts?.ready.then(()=>{fit($('name'));fit($('prize'))});
 load();for(const k of FIELDS)$(k).value=s[k];paint();
 try{localStorage.setItem(KEY+'-test','1');localStorage.removeItem(KEY+'-test')}catch(e){noSave()}
 }
