@@ -38,14 +38,14 @@ main{flex:1;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-aut
 #nowTitle{font-size:clamp(34px,5vw,84px);overflow-wrap:anywhere}
 #nowText{margin:0;padding:0;list-style:none;font-size:clamp(22px,2.6vw,44px);line-height:1.3;overflow-wrap:anywhere}
 #nowText li{padding:.18em 0}
-#nextUp{margin:0;color:var(--soft);font-size:clamp(16px,1.3vw,22px)}
+#nextUp{margin:0;overflow-wrap:anywhere;color:var(--soft);font-size:clamp(16px,1.3vw,22px)}
 #timer,#noise{grid-column:span 5}
 #voice{grid-column:span 7}
 #picker{grid-column:span 5}
 main.nomsg #timer,main.nomsg #noise{grid-column:span 6}
 #left{font:800 clamp(64px,10vw,170px)/.95 var(--big);text-align:center}
 #timer.done{background:var(--stop);color:#fff}
-#timer.done button{color:var(--ink)}
+#timer.done button,#timer.done input{color:var(--ink)}
 #timer.done button.go{color:#fff}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .center{justify-content:center}
@@ -59,7 +59,7 @@ main.nomsg #timer,main.nomsg #noise{grid-column:span 6}
 #levels button{min-height:clamp(60px,6vw,96px);font:800 clamp(17px,1.7vw,30px)/1.1 var(--big);padding:8px}
 #levels button[aria-pressed=true]{background:var(--sign);box-shadow:inset 0 0 0 4px var(--ink)}
 #who{font:800 clamp(30px,3.8vw,64px)/1.05 var(--big);min-height:1.05em;overflow-wrap:anywhere}
-.small{font-size:15px;color:var(--soft);margin:0}
+.small{overflow-wrap:anywhere;font-size:15px;color:var(--soft);margin:0}
 footer{padding:14px clamp(14px,2vw,28px) 22px;font-size:15px;display:flex;flex-wrap:wrap;gap:6px 24px}
 footer a{color:inherit;font-weight:700}
 :fullscreen footer{display:none}
@@ -100,6 +100,7 @@ select{font:inherit;color:inherit;min-height:44px;padding:8px 10px;border:2px so
 #gOut ul{margin:0;padding:0;list-style:none;font-weight:700;font-size:clamp(19px,1.8vw,32px);line-height:1.3;overflow-wrap:anywhere}
 #gOut li{padding:.12em 0 .12em .8em;text-indent:-.8em}
 #gMsg{margin:0;font-weight:700}
+@media(max-width:480px){.slot{grid-template-columns:minmax(0,1fr)}.slot .two{grid-row:3;justify-self:start}}
 </style>
 </head>
 <body>
@@ -259,7 +260,8 @@ function apartSets(t){return lines(t).map(function(l){return l.split('&').map(lo
 function makeGroups(names,sets,g){
  var n=names.length,at=new Map(),foe=names.map(function(){return new Set()});
  names.forEach(function(x,i){var k=low(x);if(!at.has(k))at.set(k,[]);at.get(k).push(i)});
- sets.forEach(function(q){var m=[];q.forEach(function(k){(at.get(k)||[]).forEach(function(i){if(m.indexOf(i)<0)m.push(i)})});m.forEach(function(a){m.forEach(function(b){if(a!==b)foe[a].add(b)})})});
+ /* two pupils with the same name are only kept apart from each other when the rule says that name twice */
+ sets.forEach(function(q){q.forEach(function(k,x){q.forEach(function(l,y){if(x!==y)(at.get(k)||[]).forEach(function(a){(at.get(l)||[]).forEach(function(b){if(a!==b)foe[a].add(b)})})})})});
  var best=null,bad=Infinity,until=Date.now()+300;
  do{var order=shuffle(names.map(function(x,i){return i})).sort(function(a,b){return foe[b].size-foe[a].size}),size=[],gs=[],miss=0;
   for(var i=0;i<g;i++){size.push(Math.floor(n/g)+(i<n%g?1:0));gs.push([])}
@@ -307,7 +309,7 @@ $('fCls').onchange=function(){useCls(+this.value);fillCls()};
 $('addCls').onclick=calm(function(){if(s.lists.length>=50)return;s.lists.push(newList(''));useCls(s.lists.length-1);fillCls();$('fCName').focus()});
 var calmDel=twice($('delCls'),'Press again to remove',function(){if(s.lists.length<2)return;s.lists.splice(s.cur,1);useCls(Math.max(0,s.cur-1));fillCls();$('fCls').focus()});
 $('fCName').oninput=function(){cl().name=this.value;save();paintCls()};
-$('fApart').oninput=function(){cl().apart=this.value;save();checkApart()};
+$('fApart').oninput=function(){cl().apart=this.value;cl().groups=[];save();checkApart()};
 function fill(){$('fTitle').value=s.title;$('fText').value=s.text;fillCls();$('fLimit').value=s.limit;$('fHold').checked=s.hold;$('slots').replaceChildren.apply($('slots'),s.slots.map(slotRow));$('addSlot').disabled=s.slots.length>=200;[].forEach.call($('shows').querySelectorAll('input'),function(c){c.checked=s.hide.indexOf(c.dataset.k)<0})}
 $('openSetup').onclick=function(){fill();dropFile('');$('dlg').showModal()};
 $('setup').onkeydown=function(e){if(e.key==='Enter'&&e.target.tagName==='INPUT')e.preventDefault()};
