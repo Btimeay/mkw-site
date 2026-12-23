@@ -146,7 +146,9 @@ function follow(){var now=guests(),to={},used={},here={},kept=[],lost=[],many={}
 function full(g){return g.name+(g.table?' ('+label(g.table)+')':'')}
 function arrived(){return s.names===s.base?s.here:(live||(live=follow())).here}
 function finish(){if(s.names===s.base)return;arrived();var k=live.kept;s.here=live.here;s.lost=live.lost;s.base=s.names;live=null;save();
- $('kept').textContent=k.length?'Arrival kept for '+k.map(function(p){return full(p[1])+', was '+full(p[0])}).join('; ')+'. If that is a different person, press Here next to the name to undo it.':''}
+ say(k)}
+/* also called while typing, so nothing moves under the click that ends the edit */
+function say(k){$('kept').textContent=k.length?'Arrival kept for '+k.map(function(p){return full(p[1])+', was '+full(p[0])}).join('; ')+'. If that is a different person, press Here next to the name to undo it.':''}
 function label(t){return !t?'Please ask our team':/^[\p{L}\p{N}]{1,3}$/u.test(t)?'Table '+t:t}
 /* every word typed must start a word of the name; Chinese, Japanese and Korean match anywhere */
 var CJK=/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
@@ -177,6 +179,7 @@ $('ok').onclick=function(){if(!early())home()};$('notme').onclick=function(){if(
 function view(open){finish();s.open=open;save();try{sessionStorage.setItem(KEY,open?'guest':'staff')}catch(e){}if(open&&location.hash)try{history.replaceState(null,'',location.href.split('#')[0])}catch(e){}$('guest').hidden=!open;$('staff').hidden=open;$('gTitle').textContent='Welcome to '+(s.title.trim()||'our event');if(open)home();else{clearTimeout(timer);paint()}scrollTo(0,0)}
 function time(t){return new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}
 function paint(){var g=guests(),on=arrived(),gone=s.names===s.base?s.lost:live.lost,here=g.filter(function(x){return on[x.id]}).length,no=g.filter(function(x){return !x.table});
+ if(live&&s.names!==s.base)say(live.kept);
  $('cnt').textContent=g.length?g.length+' guest'+(g.length>1?'s':'')+' on the list':'Your list is empty.';
  $('miss').textContent=no.length?no.length+' without a table: '+no.slice(0,5).map(function(x){return x.name}).join(', ')+(no.length>5?' and more':'')+'. They will be told to ask your team.':'';
  $('stat').textContent=here+' of '+g.length+' arrived';$('open').disabled=!g.length;$('copyDraw').disabled=!here;$('copyAll').disabled=!g.length;$('clear').disabled=!here&&!gone.length;
@@ -188,7 +191,7 @@ function paint(){var g=guests(),on=arrived(),gone=s.names===s.base?s.lost:live.l
 function fill(){[['title',s.title],['names',s.names],['code',s.code]].forEach(function(f){if($(f[0]).value!==f[1])$(f[0]).value=f[1]})}
 fill();
 $('title').oninput=function(){s.title=this.value;save()};
-$('names').oninput=function(){s.names=this.value;cache=live=null;save();paint()};
+$('names').oninput=function(){s.names=this.value;cache=live=null;if(s.names===s.base)say([]);save();paint()};
 /* no repaint here: it would swallow the click that ended the edit */
 $('names').onchange=finish;
 $('lostOk').onclick=function(){finish();s.lost=[];save();paint()};
