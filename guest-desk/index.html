@@ -251,7 +251,8 @@ function picture(g){var p=$('pic'),k=tableKey(g);p.hidden=!g.table;p.replaceChil
  var m=document.createElement('div');m.className='me';m.textContent=initials(g.name);at(m,me,n,37);p.append(m)}
 /* one long word as a table name is made smaller until it fits beside the picture */
 function fit(){var t=$('table'),z;t.style.cssText='';if($('seat').hidden)return;t.style.overflowWrap='normal';z=parseFloat(getComputedStyle(t).fontSize);while(z>26&&t.scrollWidth>t.clientWidth)t.style.fontSize=(z-=3)+'px';t.style.overflowWrap=''}
-window.addEventListener('resize',fit);if(document.fonts)document.fonts.ready.then(fit);
+/* turning the iPad moves everything, so presses wait; a keyboard opening changes only the height */
+var wide=innerWidth;window.addEventListener('resize',function(){if(innerWidth!==wide){wide=innerWidth;moved()}fit()});if(document.fonts)document.fonts.ready.then(fit);
 function home(){moved();clearTimeout(timer);arrivedAt=0;hits=[];$('q').value='';$('hint').textContent='';$('hits').replaceChildren();$('seat').hidden=true;$('ask').hidden=false;if(s.open)$('q').focus()}
 $('q').oninput=search;$('q').onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();if(e.repeat)return;var q=norm(this.value),x=hits.filter(function(g){return g.key===q});if(x.length===1)sit(x[0])}};
 $('ok').onclick=home;/* undo only the check-in just made, found by its time, even if staff corrected the list in another tab meanwhile */
