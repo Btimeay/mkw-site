@@ -11,35 +11,41 @@ html,body{margin:0}
 body{background:var(--red);color:#fff;font:16px/1.5 "Segoe UI",system-ui,Arial,sans-serif;overflow-x:clip}
 h1,h2{line-height:1.05;margin:0;font-family:"Arial Black","Segoe UI Black",Impact,system-ui,sans-serif}
 button,input,textarea,select{font:inherit}
-button{min-height:44px;padding:8px 18px;border:0;border-radius:8px;background:var(--deep);color:#fff;font-weight:600;cursor:pointer}
-button:disabled{opacity:.45;cursor:default}
+button{min-height:44px;padding:8px 18px;border:0;border-radius:8px;background:var(--deep);color:#fff;font-weight:600;cursor:pointer;touch-action:manipulation}
+button[aria-disabled=true]{opacity:.45;cursor:default}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <style>
 #stage{min-height:min(88vh,860px);display:grid;grid-template-rows:auto 1fr auto;gap:16px;padding:clamp(16px,3vw,40px);background:repeating-conic-gradient(from 0deg at 50% 50%,#a50f22 0 9deg,#b51729 9deg 18deg);text-align:center}
-#stage:fullscreen{min-height:100vh}
+#stage:fullscreen{min-height:100vh;overflow:auto;padding-block:clamp(12px,2.4vh,40px)}
 header{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px 20px}
 header h1{font-size:clamp(24px,4vw,52px);overflow-wrap:anywhere}
 #logo{max-height:80px;max-width:220px}
 #mid{display:grid;align-content:center;justify-items:center;gap:clamp(12px,2.4vw,28px)}
-#prize{font-size:clamp(20px,3vw,40px);font-weight:700;color:var(--gold);overflow-wrap:anywhere}
-#ticket{width:min(1080px,100%);min-height:clamp(180px,34vh,380px);display:grid;place-items:center;padding:24px clamp(28px,6vw,80px);background:radial-gradient(circle at 0 50%,transparent 21px,var(--paper) 22px) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,transparent 21px,var(--paper) 22px) right/51% 100% no-repeat;color:var(--ink);filter:drop-shadow(0 14px 0 var(--deep));margin-bottom:14px}
-#name{font:900 clamp(32px,8vw,112px)/1.05 "Arial Black","Segoe UI Black",Impact,system-ui,sans-serif;overflow-wrap:anywhere;max-width:100%}
-#name.long{font-size:clamp(24px,5vw,68px)}
+#pbox{width:100%;height:clamp(76px,7.6vw,100px);display:grid;align-items:end}
+#prize{width:100%;font-size:clamp(20px,3vw,40px);line-height:1.2;font-weight:700;color:var(--gold)}
+#ticket{width:min(1080px,100%);height:clamp(180px,34vh,380px);display:grid;place-items:center;padding:24px clamp(28px,6vw,80px);background:radial-gradient(circle at 0 50%,transparent 21px,var(--paper) 22px) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,transparent 21px,var(--paper) 22px) right/51% 100% no-repeat;color:var(--ink);filter:drop-shadow(0 14px 0 var(--deep));margin-bottom:14px}
+#name{font:900 clamp(32px,8vw,112px)/1.05 "Arial Black","Segoe UI Black",Impact,system-ui,sans-serif;width:100%}
 #ticket.won #name{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
 @keyframes pop{from{transform:scale(.7)}}
 #acts{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
 #draw{background:var(--gold);color:var(--ink);font-size:22px;font-weight:800;min-height:60px;padding:10px 44px}
+#note{min-height:72px;margin:0;font-weight:600}
+#warn{flex-basis:100%;margin:0;padding:8px 16px;background:var(--gold);color:var(--ink);font-weight:700}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #left{font-size:16px}
+@media(min-width:560px){#note{min-height:48px}}
+@media(min-width:1000px){#note{min-height:26px}}
+@media(min-width:760px) and (max-height:860px){#stage:fullscreen #ticket{height:26vh}#stage:fullscreen #pbox{height:76px}#stage:fullscreen{gap:8px}}
 footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;font-size:15px}
 </style>
 <section id="stage">
 <header><img id="logo" alt="Event logo" hidden><h1 id="ttl">Annual Dinner Lucky Draw</h1></header>
-<div id="mid"><div id="prize"></div><div id="ticket" aria-live="polite"><div id="name">Ready</div></div>
-<div id="acts"><button id="draw">Draw winner</button><button id="absent" disabled>Not here, draw again</button><button id="full">Full screen</button></div></div>
-<footer><span id="left"></span><span>Free from <a href="https://btimeay.github.io/mkw-site/" style="color:inherit">Wansan <span lang="zh">完善</span></a></span></footer>
+<div id="mid"><div id="pbox"><div id="prize"></div></div><div id="ticket"><div id="name">Ready</div></div>
+<div id="acts"><button id="draw">Draw winner</button><button id="absent">Not here, draw again</button><button id="full">Full screen</button></div><p id="note"></p><p class="sr" id="live" role="status"></p></div>
+<footer><p id="warn" role="alert" hidden></p><span id="left"></span><span>Free from <a href="https://btimeay.github.io/mkw-site/" style="color:inherit">Wansan <span lang="zh">完善</span></a></span></footer>
 </section>
 <style>
 #panel{background:var(--dark);padding:clamp(24px,4vw,56px) clamp(16px,4vw,48px)}
@@ -49,79 +55,141 @@ label{display:block;font-weight:600;margin:12px 0 4px}
 input[type=text],textarea{width:100%;padding:10px 12px;border:0;border-radius:8px;background:var(--paper);color:var(--ink);font-size:16px}
 textarea{resize:vertical}
 input[type=file]{width:100%;min-height:44px}
-.n{font-size:15px;margin:6px 0;color:#ffdfe0}
+.n{font-size:15px;margin:6px 0;color:#ffdfe0;overflow-wrap:anywhere}
 ol{margin:0;padding:0;list-style:none}
 li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #7d2430;overflow-wrap:anywhere}
-li span:last-child{color:var(--gold);text-align:right}
+li span{flex:3}
+li span:last-child{flex:2;color:var(--gold);text-align:right}
+/* Room for the longest message, so the buttons above and below never move between two presses. */
+#msg{min-height:114px}
+.strong{color:var(--gold);font-weight:600}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .row button{background:var(--red)}
 </style>
 <section id="panel"><div>
-<div><h2>Guests</h2><label for="names">One name or ticket number per line</label><textarea id="names" rows="11"></textarea><p class="n" id="cnt"></p><p class="n" id="sample">Sample names are shown. Paste your own list from Excel.</p><p class="n">Names stay on this computer: nothing is uploaded.</p></div>
-<div><h2>Prizes</h2><label for="prizes">One per line, drawn from the top. Add x3 for three winners.</label><textarea id="prizes" rows="6"></textarea><p class="n">You can edit this during the event. If you rename a prize that was already won, it goes back in the draw.</p>
+<div><h2>Guests</h2><label for="names">One name or ticket number per line</label><textarea id="names" rows="11"></textarea><p class="n" id="cnt"></p><p class="n strong" id="gone" hidden></p><p class="n strong" id="sample"></p><p class="n">Names stay on this computer: nothing is uploaded. iPhones and iPads can clear the list if you do not open this page for about a week, so check it on the day.</p></div>
+<div><h2>Prizes</h2><label for="prizes">One per line, drawn from the top. Add a small x3 for three winners.</label><textarea id="prizes" rows="6"></textarea><p class="n" id="pcnt"></p><p class="n strong" id="capx" hidden></p><p class="n strong" id="psample"></p><p class="n">You can edit this during the event. If you rename a prize that was already won, it goes back in the draw.</p>
 <label for="title">Event title</label><input type="text" id="title" maxlength="80"><label for="file">Event logo</label><input type="file" id="file" accept="image/png,image/jpeg,image/webp">
 <div class="row"><button id="nologo">Remove logo</button></div></div>
-<div><h2>Winners</h2><ol id="wins"></ol><p class="n" id="none">Winners appear here after each draw.</p><div class="row"><button id="copy">Copy results</button><button id="undo">Undo last draw</button><button id="reset">Clear all winners</button></div><p class="n" id="msg" role="status"></p></div>
+<div><h2>Winners</h2><ol id="wins"></ol><p class="n" id="none">Winners appear here after each draw.</p><div class="row"><button id="copy">Copy results</button><button id="undo">Undo last draw</button><button id="reset">Clear all winners</button></div><p class="n" id="msg" role="status"></p><textarea id="out" rows="5" readonly hidden aria-label="Results, ready to copy"></textarea></div>
 <div id="off"><h2>No Wi-Fi at the venue?</h2><p class="n">Save this page as one file and open it on the event laptop. Your list is not inside the file, so paste your names and prizes there and check them before the event.</p><div class="row"><button id="dl">Save page for offline use</button></div></div>
 </div></section>
 <script>
 {
 const $=i=>document.getElementById(i),KEY='wansan-lucky-draw-1';
-const base={names:'A012 Aisyah Rahman\nA027 Lim Wei Jian\nA031 Kavitha Nair\nB004 Daniel Wong\nB018 Nurul Huda\nB022 Tan Mei Ling\nB039 Arjun Pillai\nC003 Farid Ismail\nC015 Chong Kah Yee\nC028 Grace Fernandez',prizes:'Rice cooker x3\nAir fryer x2\nSmartwatch\nGrand prize: 55-inch TV',title:'Annual Dinner Lucky Draw',logo:'',log:[]};
-let s={...base},busy=false,armed=0;
-const lines=t=>t.split(/\r?\n/).map(x=>x.replace(/\t+/g,' ').trim()).filter(Boolean);
-const guests=()=>[...new Set(lines(s.names))];
-const slots=()=>lines(s.prizes).flatMap(p=>{const m=p.match(/^(.*\S)\s+[x\u00d7]\s*(\d{1,3})$/i);return m?Array(Math.max(1,+m[2])).fill(m[1]):[p]});
-const pool=()=>{const out=new Set(s.log.map(w=>w.name));return guests().filter(g=>!out.has(g))};
-const won=()=>s.log.filter(w=>!w.absent);
+const base={names:'A012 Aisyah Rahman\nA027 Lim Wei Jian\nA031 Kavitha Nair\nB004 Daniel Wong\nB018 Nurul Huda\nB022 Tan Mei Ling\nB039 Arjun Pillai\nC003 Farid Ismail\nC015 Chong Kah Yee\nC028 Grace Fernandez',prizes:'Rice cooker x3\nAir fryer x2\nSmartwatch\nGrand prize: 55-inch TV',title:'Annual Dinner Lucky Draw',logo:'',log:[],v:2};
+let s={...base,log:[]},busy=false,seen=null,unsaved=false,keepLogo=false;
+const FIELDS=['names','prizes','title'];
+const many=(n,w)=>n+' '+w+(n===1?'':'s'),short=t=>t.length>30?t.slice(0,29)+'\u2026':t;
+const lines=t=>t.split(/\r\n?|\n/).map(x=>x.replace(/[\u200b\ufeff]/g,'').replace(/\s+/g,' ').trim()).filter(Boolean);
+// Two names are the same guest when they differ only in capitals or spaces.
+const id=t=>t.normalize('NFC').replace(/[\u200b\u200e\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g,'').replace(/\s+/g,' ').trim().toLowerCase();
+const guests=()=>[...new Map(lines(s.names).reverse().map(g=>[id(g),g])).values()].reverse();
+// "Rice cooker x3" is three prizes. A capital X belongs to the name, as in "Proton X70", and the page says so.
+const QTY=/^(.*\S)\s+[x\u00d7]\s*(\d{1,3})$/,CAPX=/^(.*\S)\s+X(\s*\d{1,3})$/;
+const slots=()=>lines(s.prizes).flatMap(p=>{const m=p.match(QTY);return m?Array(+m[2]).fill(m[1]):[p]});
+const pool=()=>{const out=new Set(s.log.map(w=>id(w.name)));return guests().filter(g=>!out.has(id(g)))};
+const won=()=>s.log.filter(w=>!w.absent),last=()=>s.log[s.log.length-1];
 // Prizes still to draw: matched by name, so removing a drawn prize from the list never skips another one.
-const togo=()=>{const used=won().map(w=>w.prize);return slots().filter(p=>{const i=used.indexOf(p);if(i<0)return true;used.splice(i,1);return false})};
-const nextPrize=()=>togo()[0];
+// A prize won as "Rice cooker X3" still counts after the host corrects that line to "Rice cooker x3".
+const togo=()=>{const all=slots(),on=new Set(all.map(id)),used=new Map();for(const w of won()){const c=w.prize.match(CAPX),k=c&&!on.has(id(w.prize))&&on.has(id(c[1]))?id(c[1]):id(w.prize);used.set(k,(used.get(k)||0)+1)}return all.filter(p=>{const n=used.get(id(p))||0;if(n)used.set(id(p),n-1);return !n})};
 // Every remaining guest has exactly the same chance (no modulo bias).
 function pick(n){const lim=Math.floor(2**32/n)*n,a=new Uint32Array(1);do crypto.getRandomValues(a);while(a[0]>=lim);return a[0]%n}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(s));return}catch(e){}
- try{localStorage.setItem(KEY,JSON.stringify({...s,logo:''}));say('The logo is too big to save. Names and winners are saved. Add the logo again after a reload.')}
- catch(e){say('This browser is not saving. Keep this page open and use Copy results before you close it.')}}
-function show(t,w){$('name').textContent=t;$('name').className=t.length>16?'long':'';$('ticket').className=w?'won':''}
-function say(t){$('msg').textContent=t}
+// The page may be open twice. Every change starts from the newest saved draw, so one tab can't undo the other's.
+function load(){if(unsaved)return false;try{
+ const raw=localStorage.getItem(KEY);if(!raw||raw===seen)return false;const o=JSON.parse(raw);if(!o||typeof o!=='object')return false;
+ seen=raw;const n={...s};for(const k of FIELDS)if(typeof o[k]==='string')n[k]=o[k];
+ if(typeof o.logo==='string'&&(o.logo||!keepLogo))n.logo=/^data:image\//.test(o.logo)?o.logo:'';
+ n.log=(Array.isArray(o.log)?o.log:[]).filter(w=>w&&typeof w.name==='string'&&typeof w.prize==='string').map(w=>w.absent?{name:w.name,prize:w.prize,absent:true}:{name:w.name,prize:w.prize});
+ // Older versions also read a capital X as a count. If such a prize was already drawn, keep that reading.
+ if(o.v!==2)n.prizes=n.prizes.split('\n').map(p=>{const m=p.trim().match(CAPX);return m&&n.log.some(w=>id(w.prize)===id(m[1]))?m[1]+' x'+m[2].trim():p}).join('\n');
+ s=n;return true}catch(e){return false}}
+function sync(){if(!load())return;disarm();for(const k of FIELDS)if($(k).value!==s[k]&&!(document.activeElement===$(k)&&document.hasFocus()))$(k).value=s[k];paint()}
+function warn(t){$('warn').textContent=t;$('warn').hidden=!t}
+function save(){const put=o=>{const raw=JSON.stringify(o);localStorage.setItem(KEY,raw);seen=raw;unsaved=false};
+ try{put(s);keepLogo=false;warn('');return}catch(e){}
+ try{put({...s,logo:''});keepLogo=true;warn('The logo is too big to save. Names and winners are saved. Add the logo again after a reload.')}
+ catch(e){unsaved=true;noSave()}}
+function noSave(){warn('This browser is not saving. Keep this page open and use Copy results before you close it.')}
+function say(t){$('msg').textContent=t;$('note').textContent=t}
+// Shrink the text until all of it fits in its box, keeping words whole where possible.
+function fit(e){const b=e.parentElement,c=getComputedStyle(b),h=b.clientHeight-parseFloat(c.paddingTop)-parseFloat(c.paddingBottom);e.style.fontSize='';e.style.overflowWrap='normal';
+ let f=parseFloat(getComputedStyle(e).fontSize);const over=()=>e.offsetHeight>h||e.scrollWidth>e.clientWidth+1;
+ while(over()&&f>12){f=Math.max(12,f*.92);if(f<22)e.style.overflowWrap='anywhere';e.style.fontSize=f+'px'}}
+function show(t,w){$('name').textContent=t;fit($('name'));$('ticket').className=w?'won':''}
+function prize(t){$('prize').textContent=t;fit($('prize'))}
+// Sample lines left between the host's own lines would be drawn like real ones, so name them.
+function samples(k,note,all){const b=new Set(lines(base[k]).map(id)),left=lines(s[k]).filter(x=>b.has(id(x)));$(note).hidden=!left.length;$(note).textContent=s[k]===base[k]?all:'Still here from our samples: '+left.slice(0,3).map(short).join(', ')+(left.length>3?' and '+(left.length-3)+' more':'')+'. Delete what is not yours.'}
+const off=(b,v)=>b.setAttribute('aria-disabled',v?'true':'false');
 function paint(){
- const p=pool(),np=nextPrize(),last=s.log[s.log.length-1],dup=lines(s.names).length-guests().length;
- $('ttl').textContent=s.title||'Lucky Draw';$('logo').hidden=!s.logo;if(s.logo)$('logo').src=s.logo;else $('logo').removeAttribute('src');
- $('left').textContent=p.length+' guests left in the draw, '+togo().length+' prizes to go';
- $('cnt').textContent=guests().length+' guests'+(dup?', '+dup+' repeated line'+(dup>1?'s':'')+' ignored. Two people with the same name? Add a table or ticket number.':'');$('sample').hidden=s.names!==base.names;
- $('draw').disabled=busy||!p.length||!np;$('absent').disabled=busy||!last||last.absent;
- for(const i of['undo','reset'])$(i).disabled=busy||!s.log.length;$('copy').disabled=!s.log.length;
- for(const i of['names','prizes'])$(i).disabled=busy;
- $('none').hidden=!!s.log.length;$('wins').replaceChildren(...s.log.map(w=>{const l=document.createElement('li'),a=document.createElement('span'),b=document.createElement('span');a.textContent=w.name;b.textContent=w.absent?'Not here':w.prize;l.append(a,b);return l}).reverse());
- if(!busy)$('prize').textContent=last&&!last.absent&&shown?last.prize:np?'Next prize: '+np:'All prizes drawn';
+ const p=pool(),all=slots(),t=togo(),g=guests(),l=last(),dup=lines(s.names).length-g.length,on=new Set(g.map(id)),gone=s.log.filter(w=>!on.has(id(w.name))).map(w=>w.name);
+ $('ttl').textContent=s.title||'Lucky Draw';$('logo').hidden=!s.logo;if(s.logo){if($('logo').src!==s.logo)$('logo').src=s.logo}else $('logo').removeAttribute('src');
+ $('left').textContent=many(p.length,'guest')+' left in the draw, '+many(t.length,'prize')+' to go';
+ $('cnt').textContent=many(g.length,'guest')+(dup?', '+many(dup,'repeated line')+' ignored. Two people with the same name? Add a table or ticket number.':'');
+ $('gone').hidden=!gone.length;$('gone').textContent=gone.length?'Already drawn, but not on this list now: '+gone.slice(0,5).map(short).join(', ')+(gone.length>5?' and '+(gone.length-5)+' more':'')+'. If you only corrected the spelling, that guest could win again. Left over from a test? Press Clear all winners.':'';
+ const more=lines(s.prizes).map(x=>x.match(QTY)).filter(m=>m&&+m[2]>1).sort((a,b)=>b[2]-a[2]),caps=lines(s.prizes).filter(x=>CAPX.test(x));
+ $('pcnt').textContent='This list has '+many(all.length,'prize')+' in total'+(more.length?', with '+more.slice(0,5).map(m=>+m[2]+' of '+short(m[1])).join(', ')+(more.length>5?' and '+(more.length-5)+' more like this':''):'')+'.';
+ $('capx').hidden=!caps.length;$('capx').textContent=caps.length?'Counted as one prize each: '+caps.slice(0,3).map(short).join(', ')+(caps.length>3?' and '+(caps.length-3)+' more':'')+'. If the number is how many you are giving, type a small x.':'';
+ samples('names','sample','Sample names are shown. Paste your own list from Excel.');samples('prizes','psample','Sample prizes are shown. Type your own.');$('out').hidden=true;
+ off($('draw'),busy||!p.length||!t.length);off($('absent'),busy||!l||l.absent);off($('undo'),busy||!l);off($('reset'),busy||!l);off($('copy'),!won().length);off($('nologo'),!s.logo);
+ $('none').hidden=!!l;$('wins').replaceChildren(...s.log.map(w=>{const i=document.createElement('li'),a=document.createElement('span'),b=document.createElement('span');a.textContent=w.name;b.textContent=w.absent?'Not here':w.prize;i.append(a,b);return i}).reverse());
+ if(busy)return;
+ // The big screen always shows the last draw, so a reload or a second tab shows the same winner.
+ if(l&&!l.absent){if($('name').textContent!==l.name||$('ticket').className!=='won')show(l.name,true);prize(l.prize)}
+ else{show('Ready');prize(!g.length?'Add guest names to start':!all.length?'Add prizes to start':!t.length?'All prizes drawn':!p.length?'No guests left in the draw':'Next prize: '+t[0])}
 }
-let shown=false;
-function draw(again){
- const p=pool(),prize=again||nextPrize();if(busy||!p.length||!prize)return;
- busy=true;shown=false;const win=p[pick(p.length)];paint();$('prize').textContent=prize;
+function draw(want){
+ const p=pool(),pz=want||togo()[0];if(busy||!p.length||!pz)return;
+ busy=true;say('');$('live').textContent='';$('ticket').className='';paint();prize(pz);
  const end=performance.now()+(matchMedia('(prefers-reduced-motion:reduce)').matches?0:3600);
  (function spin(){const left=end-performance.now();
-  if(left<=0){s.log.push({name:win,prize});busy=false;shown=true;show(win,true);save();paint();return}
-  show(p[Math.floor(Math.random()*p.length)]);setTimeout(spin,left>1500?60:60+(1500-left)/5)})();
+  if(left>0){show(p[Math.floor(Math.random()*p.length)]);setTimeout(spin,left>1500?60:60+(1500-left)/5);return}
+  // The winner is picked here, from the newest list, so another tab can't give the same guest or prize twice.
+  sync();busy=false;pressed=performance.now();const q=pool(),l=last();
+  // After "Not here" the same prize goes to someone else, even if it was renamed or removed from the list since.
+  const real=want&&l&&l.absent&&l.prize===want?want:togo().find(x=>id(x)===id(pz));
+  if(!q.length||!real){paint();say('The list changed during the draw. Nobody was picked. Draw again.');return}
+  const w={name:q[pick(q.length)],prize:real};s.log.push(w);$('ticket').className='';save();paint();$('live').textContent=w.name+' wins '+w.prize})();
 }
-$('draw').onclick=()=>draw();
-$('absent').onclick=()=>{const l=s.log[s.log.length-1];if(busy||!l||l.absent)return;l.absent=true;shown=false;save();if(pool().length)draw(l.prize);else{show('No guests left');paint();say('No guests left to draw. '+l.name+' is marked as not here.')}};
-$('undo').onclick=()=>{const l=s.log.pop();shown=false;show('Ready');save();paint();say(l?l.name+' is back in the draw.':'')};
-$('reset').onclick=()=>{if(Date.now()-armed>4000){armed=Date.now();say('Press Clear all winners again to confirm.');return}armed=0;s.log=[];shown=false;show('Ready');save();paint();say('Winners cleared. Everyone is back in the draw.')};
-$('copy').onclick=async()=>{const t='Prize\tWinner\n'+won().map(w=>w.prize+'\t'+w.name).join('\n');try{await navigator.clipboard.writeText(t);say('Copied. Paste into Excel or WhatsApp.')}catch(e){say('Copy was blocked. Select the winners list and copy it by hand.')}};
-$('full').onclick=()=>{const p=document.fullscreenElement?document.exitFullscreen():$('stage').requestFullscreen?.();p?.catch?.(()=>say('Full screen was blocked here. Press F11 instead.'))};
+// Buttons. Presses closer than 0.7 seconds count as one, and a held key presses once.
+const STAGE=['draw','absent'];let pressed=-1e9,armed=null;
+function disarm(){if(!armed)return;const {b,t,timer}=armed;clearTimeout(timer);b.textContent=t;b.style.width=b.style.height='';armed=null;say('')}
+const inView=b=>{const r=b.getBoundingClientRect();return r.top>-2&&r.bottom<innerHeight+2};
+function press(i,f,ask){const b=$(i);b.onclick=e=>{
+ // A key press on Draw or Not here only counts while that button can be seen (e.detail is 0 for keys).
+ if(!e.detail&&STAGE.includes(i)&&!inView(b))return;
+ const now=performance.now(),quick=now-pressed<700;pressed=now;if(quick){if(armed&&armed.b!==b)disarm();return}
+ sync();if(b.getAttribute('aria-disabled')==='true'){disarm();return}
+ if(ask&&(!armed||armed.b!==b)){disarm();const r=b.getBoundingClientRect();b.style.width=r.width+'px';b.style.height=r.height+'px';armed={b,t:b.textContent,timer:setTimeout(disarm,5000)};b.textContent='Press again';say(ask());return}
+ disarm();f()}}
+press('draw',()=>draw());
+press('absent',()=>{const l=last();l.absent=true;save();if(pool().length)draw(l.prize);else{paint();say('No guests left to draw. '+short(l.name)+' is marked as not here.')}},()=>'Press again if this guest is not here.');
+press('undo',()=>{const l=last();if(l.absent){delete l.absent;save();paint();say(short(l.name)+' is the winner again.')}else{s.log.pop();save();paint();say(short(l.name)+' is back in the draw.')}},()=>last().absent?'Press again to give the prize back to '+short(last().name)+'.':'Press again to undo the draw of '+short(last().name)+'.');
+press('reset',()=>{s.log=[];save();paint();say('Winners cleared. Everyone is back in the draw.')},()=>'Press again to clear all '+many(s.log.length,'draw')+'.');
+press('copy',async()=>{$('out').hidden=true;
+ // Ticket numbers such as 0012, 4-6 or 1E5 would change in Excel, so they are marked as text.
+ const c=x=>/^[\s"]*[=+\-@\uff1d\uff0b\uff0d\uff20]/.test(x)||/^0\d+$|^\d{12,}$/.test(x)||(!/^\d+$/.test(x)&&(/^(?=.*\d)[\d\s.,:\/\-%()$]*(jan(uary)?|feb(ruary)?|mar(ch)?|apr(il)?|may|june?|july?|aug(ust)?|sep(t(ember)?)?|oct(ober)?|nov(ember)?|dec(ember)?)?[\d\s.,:\/\-%()]*$/i.test(x)||/^\d[\d\s.,:]*([ap]m?|e[+\-]?\d+)$/i.test(x)))?"'"+x:x[0]==='"'?'"'+x.replace(/"/g,'""')+'"':x;
+ const t='Prize\tWinner\n'+won().map(w=>c(w.prize)+'\t'+c(w.name)).join('\n');
+ try{await navigator.clipboard.writeText(t);say('Copied. Paste into Excel or WhatsApp.')}
+ catch(e){$('out').value=t;$('out').hidden=false;$('out').focus();$('out').select();say('Copying was blocked. Copy the text under Winners by hand.')}});
+press('full',()=>{if(document.fullscreenElement){document.exitFullscreen();return}if(!$('stage').requestFullscreen){say('This browser has no full screen button.');return}$('stage').requestFullscreen().catch(()=>say('Full screen was blocked here. On a computer, press F11.'))});
+press('nologo',()=>{s.logo='';keepLogo=false;$('file').value='';save();paint()});
+press('dl',async()=>{try{const r=await fetch(location.href.split('#')[0]);if(!r.ok)throw 0;const u=URL.createObjectURL(new Blob([await r.text()],{type:'text/html'})),a=document.createElement('a');a.href=u;a.download='wansan-lucky-draw.html';a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)}catch(e){$('dl').textContent='Could not save. On a computer, press Ctrl+S.'}});
 document.addEventListener('fullscreenchange',()=>{$('full').textContent=document.fullscreenElement?'Exit full screen':'Full screen'});
-for(const i of['names','prizes','title'])$(i).oninput=e=>{s[i]=e.target.value;save();paint()};
-$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const k=Math.min(1,600/im.width,300/im.height),c=document.createElement('canvas');c.width=Math.max(1,im.width*k);c.height=Math.max(1,im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);s.logo=c.toDataURL('image/png');URL.revokeObjectURL(u);save();paint()};im.onerror=()=>say('That picture could not be opened.');im.src=u};
-$('nologo').onclick=()=>{s.logo='';$('file').value='';save();paint()};
-addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!/^(INPUT|TEXTAREA|BUTTON|A)$/.test(e.target.tagName)){e.preventDefault();if(!e.repeat)draw()}});
-function start(d){let o=d&&d.names!=null?d:null;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}
- s={...base,...(o||{})};if(!Array.isArray(s.log))s.log=[];for(const i of['names','prizes','title'])$(i).value=s[i];paint()}
+for(const k of FIELDS)$(k).oninput=()=>{const v=$(k).value;disarm();sync();s[k]=v;save();paint()};
+$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const k=Math.min(1,600/im.width,300/im.height),c=document.createElement('canvas');c.width=Math.max(1,im.width*k);c.height=Math.max(1,im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);sync();s.logo=c.toDataURL('image/png');save();paint()};im.onerror=()=>say('That picture could not be opened.');im.src=u};
+addEventListener('keydown',e=>{if(e.key!==' '&&e.key!=='Enter')return;const on=e.target.closest?.('button,a');
+ if(on){if(e.repeat)e.preventDefault();if(STAGE.includes(on.id)&&!inView(on)){e.preventDefault();if(e.key===' ')scrollBy(0,innerHeight*.85);else on.scrollIntoView({block:'center'})}return}
+ if(e.target.closest?.('input,textarea')||e.ctrlKey||e.altKey||e.metaKey||e.shiftKey)return;
+ if(!inView($('draw')))return;e.preventDefault();if(!e.repeat)$('draw').click()});
 if(location.protocol==='file:')$('off').hidden=true;
-$('dl').onclick=async()=>{try{const r=await fetch(location.href.split('#')[0]);if(!r.ok)throw 0;const u=URL.createObjectURL(new Blob([await r.text()],{type:'text/html'})),a=document.createElement('a');a.href=u;a.download='wansan-lucky-draw.html';a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)}catch(e){$('dl').textContent='Could not save. Press Ctrl+S instead.'}};
 // Keep the projector awake while this page is showing.
 const awake=()=>{if(navigator.wakeLock&&document.visibilityState==='visible')navigator.wakeLock.request('screen').catch(()=>{})};
-document.addEventListener('visibilitychange',awake);awake();
-start();
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync();awake()});awake();
+addEventListener('storage',sync);addEventListener('pageshow',sync);
+// Refit whenever a box changes size, also when full screen starts without a window resize.
+const boxes=new ResizeObserver(()=>{fit($('name'));fit($('prize'))});boxes.observe($('ticket'));boxes.observe($('pbox'));document.fonts?.ready.then(()=>{fit($('name'));fit($('prize'))});
+load();for(const k of FIELDS)$(k).value=s[k];paint();
+try{localStorage.setItem(KEY+'-test','1');localStorage.removeItem(KEY+'-test')}catch(e){noSave()}
 }
 </script></body></html>
