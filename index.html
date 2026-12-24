@@ -1,664 +1,1115 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Wansan - Simple screen tools for churches, schools and events</title>
-<meta name="description" content="Wansan Countdown and LED Scroller: simple Windows screen tools for churches, schools and events. Free download. Pro is USD 10 one time, no subscription, no account.">
-<meta property="og:type" content="website">
-<meta property="og:title" content="Wansan - Simple screen tools for churches, schools and events">
-<meta property="og:description" content="Wansan Countdown and LED Scroller for Windows. Free download. Pro is USD 10 one time, no subscription.">
-<meta property="og:image" content="https://btimeay.github.io/mkw-site/img/countdown-fullscreen.png">
-<meta property="og:url" content="https://btimeay.github.io/mkw-site/">
-<meta property="og:image:alt" content="Wansan Countdown full screen showing Service starts in 09:56">
-<meta name="twitter:card" content="summary_large_image">
-<link rel="icon" type="image/png" href="img/favicon.png">
-<link rel="apple-touch-icon" href="img/icon-512.png">
-<meta name="theme-color" content="#ffc91a">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wansan 完善 — Simple screen tools for churches, schools and events</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Noto+Serif+TC:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    :root {
+      --bg: #faf9f6;
+      --bg-alt: #f1efe9;
+      --bg-card: #ffffff;
+      --pine: #1f332b;
+      --pine-deep: #172721;
+      --ink: #1e211e;
+      --muted: #5a5e56;
+      --rule: #d6d1c6;
+      --terracotta: #c45c3e;
+      --amber: #e9a23b;
+      --sage: #8da89b;
+    }
 
-<script>
-/* =====================================================================
-   ALL SHOP LINKS LIVE HERE. Change a link here AND in the matching button href below (search for data-link).
-   ===================================================================== */
-var LINKS = {
-  ledFree:       "https://github.com/Btimeay/led-scroller/releases/latest",
-  ledPro:        "https://weemeng.gumroad.com/l/zbwbkl",
-  countdownFree: "https://github.com/Btimeay/mkw-countdown/releases/latest",
-  countdownPro:  "https://weemeng.gumroad.com/l/teuff"
-};
-</script>
+    * { box-sizing: border-box; }
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg);
+      color: var(--ink);
+    }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
+      margin: 0;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
 
-<style>
-@font-face { font-family: "Barlow"; font-style: normal; font-weight: 500; font-display: swap; src: url("fonts/barlow-500-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: "Barlow"; font-style: normal; font-weight: 500; font-display: swap; src: url("fonts/barlow-500-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C4, U+2C60-2C7F, U+A720-A7FF; }
-@font-face { font-family: "Barlow"; font-style: normal; font-weight: 700; font-display: swap; src: url("fonts/barlow-700-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: "Barlow"; font-style: normal; font-weight: 700; font-display: swap; src: url("fonts/barlow-700-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C4, U+2C60-2C7F, U+A720-A7FF; }
-@font-face { font-family: "Barlow"; font-style: normal; font-weight: 800; font-display: swap; src: url("fonts/barlow-800-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: "Barlow"; font-style: normal; font-weight: 800; font-display: swap; src: url("fonts/barlow-800-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C4, U+2C60-2C7F, U+A720-A7FF; }
-@font-face { font-family: "Barlow Condensed"; font-style: normal; font-weight: 700; font-display: swap; src: url("fonts/barlow-condensed-700-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: "Barlow Condensed"; font-style: normal; font-weight: 700; font-display: swap; src: url("fonts/barlow-condensed-700-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C4, U+2C60-2C7F, U+A720-A7FF; }
+    .font-serif-display {
+      font-family: 'DM Serif Display', Georgia, serif;
+      letter-spacing: -0.015em;
+    }
+    .font-cjk {
+      font-family: 'Noto Serif TC', serif;
+    }
+    .font-mono-clean {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-variant-numeric: tabular-nums;
+    }
 
-:root {
-  --sign: #ffc91a;        /* station-sign yellow: whole fields, never thin accents */
-  --sign-hi: #ffd84d;
-  --on-sign: #141517;     /* ink on yellow */
-  --on-sign-2: #44391a;   /* secondary ink on yellow */
-  --ground: #141517;      /* concourse */
-  --board: #0b0b0c;       /* the departures board */
-  --flap-t: #26272b;      /* flap top half */
-  --flap-b: #1d1e21;      /* flap bottom half */
-  --rule: #2a2b2f;
-  --text: #f1efe8;
-  --text-2: #bdb9ad;
-  --led: #ff5a3c;         /* LED Scroller dots only */
-  --sans: "Barlow", "Segoe UI", system-ui, sans-serif;
-  --flap: "Barlow Condensed", "Barlow", "Segoe UI", sans-serif;
-  --ease: cubic-bezier(.16, 1, .3, 1);
-}
-* { box-sizing: border-box; }
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--ground); color: var(--text); font: 500 18px/1.55 var(--sans); font-variant-numeric: tabular-nums; }
-h1, h2, h3 { margin: 0; font-weight: 800; line-height: 1.08; text-wrap: balance; }
-p { margin: 0; }
-a { color: inherit; text-underline-offset: 3px; }
-img { display: block; max-width: 100%; height: auto; }
-::selection { background: var(--sign); color: var(--on-sign); }
-:focus-visible { outline: 3px solid var(--sign); outline-offset: 3px; border-radius: 4px; }
-.on-sign :focus-visible { outline-color: var(--on-sign); }
-.wrap { width: min(1200px, 100% - 40px); margin-inline: auto; }
-.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    /* Hairline editorial dividers */
+    .rule-b { border-bottom: 1px solid var(--rule); }
+    .rule-t { border-top: 1px solid var(--rule); }
+    .rule-pine-b { border-bottom: 1px solid var(--pine); }
+    .rule-pine-t { border-top: 1px solid var(--pine); }
 
-/* ---------- Buttons ---------- */
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 0 22px; border-radius: 6px; font: 800 17px/1 var(--sans); text-decoration: none; white-space: nowrap; transition: background-color .2s var(--ease), color .2s var(--ease), box-shadow .2s var(--ease); }
-.btn svg { width: 18px; height: 18px; flex: none; }
-.btn-free { background: var(--sign); color: var(--on-sign); }
-.btn-free:hover { background: var(--sign-hi); }
-.btn-pro { color: var(--sign); box-shadow: inset 0 0 0 2px var(--sign); }
-.btn-pro:hover { background: rgba(255, 201, 26, .12); }
-.on-sign .btn-free { background: var(--on-sign); color: var(--sign); }
-.on-sign .btn-free:hover { background: #2c2d31; }
-.on-sign .btn-pro { color: var(--on-sign); box-shadow: inset 0 0 0 2px var(--on-sign); }
-.on-sign .btn-pro:hover { background: rgba(20, 21, 23, .08); }
+    /* Calm refined buttons */
+    .btn-pine {
+      background-color: var(--pine);
+      color: #faf9f6;
+      border: 1px solid var(--pine);
+      transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.14s ease;
+    }
+    .btn-pine:hover {
+      background-color: var(--terracotta);
+      border-color: var(--terracotta);
+      transform: translateY(-1px);
+    }
+    .btn-terracotta {
+      background-color: var(--terracotta);
+      color: #ffffff;
+      border: 1px solid var(--terracotta);
+      transition: background-color 0.16s ease, transform 0.14s ease;
+    }
+    .btn-terracotta:hover {
+      background-color: #a8492e;
+      transform: translateY(-1px);
+    }
+    .btn-ghost {
+      background-color: transparent;
+      color: var(--pine);
+      border: 1px solid var(--pine);
+      transition: background-color 0.16s ease, transform 0.14s ease;
+    }
+    .btn-ghost:hover {
+      background-color: var(--bg-alt);
+      transform: translateY(-1px);
+    }
 
-/* ---------- Sign: header + hook (the yellow third) ---------- */
-.on-sign { background: var(--sign); color: var(--on-sign); }
-.signbar { display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; min-height: 76px; padding: 12px 0; border-bottom: 2px solid rgba(20, 21, 23, .14); }
-.mark { display: inline-flex; align-items: center; height: 44px; padding: 0 12px; background: var(--on-sign); color: var(--sign); border-radius: 6px; font: 800 26px/1 var(--sans); letter-spacing: .04em; text-decoration: none; }
-.signbar nav { display: flex; flex-wrap: wrap; gap: 4px 6px; margin-right: -12px; }
-.signbar nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 6px; font-weight: 700; font-size: 17px; text-decoration: none; }
-.signbar nav a:hover { background: rgba(20, 21, 23, .09); }
-.hook { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 24px 64px; align-items: end; padding: clamp(28px, 3.6vw, 44px) 0 clamp(32px, 3.6vw, 44px); }
-.hook h1 { font-size: clamp(42px, 5.4vw, 68px); letter-spacing: -.02em; max-width: 17ch; }
-.hook .lede { font-size: clamp(19px, 1.8vw, 22px); line-height: 1.45; color: var(--on-sign-2); max-width: 36ch; }
-.hook .lede strong { color: var(--on-sign); font-weight: 700; }
+    /* Calm live dot */
+    @keyframes calmPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+    .live-dot {
+      animation: calmPulse 2.4s ease-in-out infinite;
+    }
 
-/* ---------- The departures board ---------- */
-.boardzone { padding: clamp(20px, 2.6vw, 32px) 0 0; }
-.board { background: var(--board); border-radius: 12px; padding: 8px clamp(14px, 2vw, 26px); box-shadow: inset 0 0 0 2px var(--rule), 0 18px 40px rgba(0, 0, 0, .45); }
-.bhead, .brow { display: grid; grid-template-columns: 372px minmax(0, 1fr) minmax(0, .9fr) auto; grid-template-areas: "disp info for get"; gap: 16px 28px; align-items: center; }
-.bhead { padding: 14px 0 12px; border-bottom: 2px solid var(--rule); color: var(--sign); font: 700 14px/1 var(--sans); letter-spacing: .1em; text-transform: uppercase; }
-.bhead span:nth-child(1) { grid-area: disp; } .bhead span:nth-child(2) { grid-area: info; } .bhead span:nth-child(3) { grid-area: for; } .bhead span:nth-child(4) { grid-area: get; }
-.brow { padding: 18px 0; border-bottom: 2px solid #19191c; }
-.brow:last-child { border-bottom: 0; }
-.disp { grid-area: disp; }
-.info { grid-area: info; }
-.for { grid-area: for; color: var(--text-2); font-size: 17px; line-height: 1.4; }
-.get { grid-area: get; display: flex; flex-direction: column; gap: 8px; min-width: 212px; }
-.name { font: 800 clamp(24px, 2.3vw, 30px)/1.1 var(--sans); }
-.name a { text-decoration: none; }
-.name a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
-.what { margin-top: 4px; color: var(--text-2); font-size: 17px; line-height: 1.35; }
-.ticket { display: inline-flex; white-space: nowrap; margin-top: 10px; padding: 4px 10px; border-radius: 4px; background: #1c1d20; color: var(--text-2); font-size: 14px; font-weight: 700; line-height: 1.4; }
-.ticket span + span::before { content: ""; display: inline-block; width: 4px; height: 4px; margin: 0 8px 2px 8px; border-radius: 50%; background: #5d5a52; vertical-align: middle; }
+    /* Active states */
+    .tab-btn.active {
+      background-color: var(--pine);
+      color: #faf9f6;
+    }
+    .filter-btn.active {
+      background-color: var(--pine);
+      color: #faf9f6;
+      border-color: var(--pine);
+    }
 
-/* split-flap cells */
-.cd-disp { display: grid; gap: 10px; justify-items: start; }
-.flaps { display: flex; gap: 2px; }
-.flaps.big { gap: 5px; align-items: center; }
-.cell { --w: 20px; --h: 30px; position: relative; flex: none; width: var(--w); height: var(--h); perspective: 400px; font: 700 calc(var(--h) * .74) / var(--h) var(--flap); color: var(--sign); text-transform: uppercase; }
-.big .cell { --w: 62px; --h: 86px; color: var(--sign); }
-.half, .leaf { position: absolute; left: 0; right: 0; height: 50%; overflow: hidden; backface-visibility: hidden; }
-.half > span, .leaf > span { position: absolute; left: 0; right: 0; height: 200%; text-align: center; }
-.top, .ltop { top: 0; background: var(--flap-t); border-radius: 4px 4px 0 0; }
-.bot, .lbot { bottom: 0; background: var(--flap-b); border-radius: 0 0 4px 4px; }
-.top > span, .ltop > span { top: 0; }
-.bot > span, .lbot > span { bottom: 0; }
-.ltop { transform-origin: 50% 100%; z-index: 2; }
-.lbot { transform-origin: 50% 0; z-index: 2; transform: rotateX(90deg); }
-.cell::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; background: var(--board); z-index: 3; }
-.big .cell::after { height: 3px; margin-top: -1.5px; }
-.colon { width: 16px; display: grid; gap: 16px; justify-items: center; }
-.colon i { width: 9px; height: 9px; border-radius: 2px; background: var(--sign); }
+    /* Monitor screen looks */
+    .cd-screen-pine {
+      background-color: #172721;
+      color: #faf9f6;
+    }
+    .cd-screen-charcoal {
+      background-color: #191a18;
+      color: #faf9f6;
+    }
+    .cd-screen-paper {
+      background-color: #faf9f6;
+      color: #1f332b;
+    }
 
-/* LED display (board row + slide demo share it) */
-.led { position: relative; overflow: hidden; background: #070707; border-radius: 6px; display: flex; align-items: center; }
-.led::after { content: ""; position: absolute; inset: 0; pointer-events: none; background-image: radial-gradient(circle, transparent 1.15px, rgba(7, 7, 7, .9) 1.7px); background-size: 4px 4px; }
-.led-text { white-space: nowrap; padding-left: 100%; font: 700 var(--led-size, 52px)/1 var(--flap); text-transform: uppercase; letter-spacing: .03em; color: var(--led); text-shadow: 0 0 8px rgba(255, 90, 60, .65); animation: led var(--led-time, 14s) linear infinite; }
-@keyframes led { from { transform: translateX(0); } to { transform: translateX(-100%); } }
-.board .led { width: 372px; height: 86px; }
-.board .led-text { animation-delay: -5s; }
+    /* Expandable tool rows & FAQ */
+    .tool-detail { display: none; }
+    .tool-row.open .tool-detail { display: block; }
+    .tool-row.open .tool-plus { transform: rotate(45deg); }
 
-.strip { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 0; padding: 18px 0 0; list-style: none; color: var(--text-2); font-size: 17px; }
-.strip strong { color: var(--text); font-weight: 700; }
-.boardnote { margin-top: 8px; color: var(--text-2); font-size: 15px; }
-
-/* ---------- App sections ---------- */
-.app { padding-top: clamp(64px, 9vw, 112px); }
-.plate { background: var(--sign); color: var(--on-sign); }
-.plate .wrap { display: flex; align-items: center; gap: 18px; min-height: 112px; padding: 20px 0; }
-.plate img { width: 64px; height: 64px; border-radius: 14px; flex: none; }
-.plate .noicon { width: 64px; height: 64px; border-radius: 14px; flex: none; background: var(--on-sign); display: grid; place-items: center; }
-.plate .noicon svg { width: 40px; height: 40px; }
-.plate h2 { font-size: clamp(32px, 4.4vw, 52px); letter-spacing: -.015em; }
-.plate p { margin-top: 4px; color: var(--on-sign-2); font-size: clamp(17px, 1.6vw, 20px); line-height: 1.35; }
-.appbody { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 40px 56px; padding: 40px 0 0; align-items: start; }
-.shot { margin: 0; }
-.shot img, .slide { border-radius: 10px; box-shadow: 0 0 0 2px var(--rule), 0 14px 32px rgba(0, 0, 0, .4); }
-.shot figcaption, .demo-cap { margin-top: 12px; color: var(--text-2); font-size: 15px; }
-h3 { font-size: 22px; margin-bottom: 12px; }
-.does { margin: 28px 0 0; }
-.does ul { margin: 0; padding: 0; list-style: none; }
-.does li { position: relative; padding: 9px 0 9px 26px; border-top: 1px solid var(--rule); }
-.does li:first-child { border-top: 0; }
-.does li::before { content: ""; position: absolute; left: 2px; top: 19px; width: 10px; height: 10px; border-radius: 2px; background: var(--sign); }
-.note { margin-top: 18px; padding: 16px 18px; border-radius: 8px; background: var(--board); box-shadow: inset 0 0 0 2px var(--rule); color: var(--text); font-size: 17px; line-height: 1.45; }
-kbd { font: 700 15px/1 var(--sans); display: inline-block; padding: 4px 7px 3px; border-radius: 4px; background: #2a2b2f; border: 1px solid #44454b; color: var(--text); }
-
-/* Free vs Pro board */
-.fvp { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--board); border-radius: 10px; overflow: hidden; box-shadow: inset 0 0 0 2px var(--rule); }
-.fvp caption { text-align: left; font: 800 22px/1.1 var(--sans); padding-bottom: 12px; }
-.fvp th { text-align: left; padding: 14px 18px; font: 800 18px/1 var(--sans); background: #222327; color: var(--text); }
-.fvp th.pro { background: var(--sign); color: var(--on-sign); }
-.fvp td { vertical-align: top; width: 50%; padding: 6px 18px 14px; font-size: 16px; }
-.fvp td + td { box-shadow: inset 2px 0 0 var(--rule); }
-.fvp ul { margin: 0; padding: 0; list-style: none; }
-.fvp li { padding: 8px 0; border-bottom: 1px solid #1c1d20; line-height: 1.35; }
-.fvp li:last-child { border-bottom: 0; }
-
-.getit { margin-top: 28px; padding: 20px 22px 14px; border-radius: 10px; background: var(--board); box-shadow: inset 0 0 0 2px var(--rule); }
-.getit .btns { display: flex; flex-wrap: wrap; gap: 10px; }
-.steps { margin: 18px 0 0; padding: 0; list-style: none; counter-reset: s; font-size: 16px; color: var(--text-2); }
-.steps li { position: relative; padding: 12px 0 12px 36px; border-top: 1px solid #1c1d20; counter-increment: s; line-height: 1.45; }
-.steps li::before { content: counter(s); position: absolute; left: 0; top: 12px; width: 24px; height: 24px; border-radius: 4px; background: #2a2b2f; color: var(--sign); font: 700 15px/24px var(--flap); text-align: center; }
-.steps strong { color: var(--text); }
-.small { margin-top: 6px; font-size: 15px; color: var(--text-2); }
-.small a { color: var(--text); }
-
-/* LED slide demo */
-.slide { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #1f3a5f; color: #fff; }
-.slide-content { position: absolute; inset: 0; padding: 6% 7%; }
-.s-title { font: 800 clamp(20px, 3.4vw, 42px)/1.1 var(--sans); margin-bottom: 4%; }
-.slide-content ul { margin: 0; padding-left: 1.1em; font-size: clamp(13px, 1.9vw, 22px); line-height: 1.6; }
-.slide-label { position: absolute; top: 10px; right: 12px; padding: 3px 8px; border-radius: 4px; background: rgba(0, 0, 0, .45); font-size: 12px; }
-.slide .led { position: absolute; left: 0; right: 0; bottom: 0; height: 22%; border-radius: 0; --led-size: clamp(20px, 5vw, 60px); --led-time: 16s; }
-
-/* ---------- OBS, who, questions, close ---------- */
-.band { padding-top: clamp(64px, 9vw, 112px); }
-.obsrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 18px 32px; align-items: center; padding: 26px clamp(18px, 2.4vw, 30px); border-radius: 12px; background: var(--board); box-shadow: inset 0 0 0 2px var(--rule); }
-.obsrow h2 { font-size: clamp(24px, 2.6vw, 32px); }
-.obsrow p { margin-top: 6px; color: var(--text-2); }
-.secth { font-size: clamp(30px, 4vw, 46px); letter-spacing: -.015em; margin-bottom: 20px; }
-.who { margin-top: clamp(64px, 9vw, 112px); padding: clamp(44px, 6vw, 72px) 0; }
-.dest { margin: 0; border-top: 2px solid var(--rule); }
-.who .dest, .who .dest > div { border-color: rgba(20, 21, 23, .18); }
-.who .dest dt { color: var(--on-sign); }
-.who .dest dd { color: var(--on-sign-2); }
-.dest > div { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 6px 28px; padding: 20px 0; border-bottom: 2px solid var(--rule); align-items: baseline; }
-.dest dt { color: var(--sign); font: 800 clamp(24px, 2.4vw, 30px)/1.1 var(--sans); }
-.dest dd { margin: 0; font-size: 19px; color: var(--text); max-width: 52ch; }
-.faq { max-width: 860px; }
-.faq details { border-bottom: 2px solid var(--rule); }
-.faq details:first-of-type { border-top: 2px solid var(--rule); }
-.faq summary { position: relative; list-style: none; cursor: pointer; padding: 18px 48px 18px 0; min-height: 48px; font: 700 20px/1.3 var(--sans); }
-.faq summary::-webkit-details-marker { display: none; }
-.faq summary::before, .faq summary::after { content: ""; position: absolute; right: 10px; top: 50%; width: 18px; height: 3px; margin-top: -1.5px; border-radius: 2px; background: var(--sign); transition: transform .3s var(--ease); }
-.faq summary::after { transform: rotate(90deg); }
-.faq details[open] summary::after { transform: rotate(0deg); }
-.faq summary:hover { color: var(--sign); }
-.faq details p { padding: 0 0 20px; color: var(--text-2); max-width: 65ch; }
-.faq details p strong { color: var(--text); }
-
-.close { margin-top: clamp(64px, 9vw, 112px); padding: clamp(44px, 6vw, 72px) 0; }
-.close h2 { font-size: clamp(34px, 5vw, 60px); letter-spacing: -.02em; }
-.close .sub { margin-top: 10px; color: var(--on-sign-2); font-size: 20px; max-width: 46ch; }
-.closerows { margin-top: 28px; border-top: 2px solid rgba(20, 21, 23, .18); }
-.closerow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px 24px; align-items: center; padding: 18px 0; border-bottom: 2px solid rgba(20, 21, 23, .18); }
-.closerow b { font-size: clamp(22px, 2.4vw, 28px); font-weight: 800; }
-.closerow .btns { display: flex; flex-wrap: wrap; gap: 10px; }
-.freelede { margin: 6px 0 18px; }
-.freerow { margin-top: 12px; }
-.freerow h3 { margin: 0 0 4px; font-size: 24px; font-weight: 800; }
-footer { padding: 28px 0 36px; color: var(--text-2); font-size: 15px; }
-footer .wrap { display: flex; flex-wrap: wrap; gap: 6px 28px; }
-footer strong { color: var(--text); }
-
-/* ---------- Responsive ---------- */
-@media (max-width: 1180px) {
-  .bhead, .brow { grid-template-columns: 372px minmax(0, 1fr); grid-template-areas: "disp info" "disp for" "disp get"; gap: 8px 28px; }
-  .bhead { grid-template-areas: "disp info"; }
-  .bhead span:nth-child(3), .bhead span:nth-child(4) { display: none; }
-  .bhead span:nth-child(2)::after { content: " and how to get it"; }
-  .get { flex-direction: row; flex-wrap: wrap; margin-top: 8px; min-width: 0; }
-}
-@media (max-width: 900px) {
-  .hook, .appbody { grid-template-columns: 1fr; }
-  .appbody { gap: 32px; }
-}
-@media (max-width: 760px) {
-  body { font-size: 17px; }
-  .bhead { display: none; }
-  .brow { grid-template-columns: minmax(0, 1fr); grid-template-areas: "disp" "info" "get" "for"; gap: 12px; padding: 20px 0 24px; }
-  .cell { --w: clamp(14px, 4.3vw, 20px); --h: calc(var(--w) * 1.5); }
-  .big .cell { --w: clamp(44px, 14vw, 62px); --h: calc(var(--w) * 1.38); }
-  .board .led { width: 100%; height: calc(clamp(44px, 14vw, 62px) * 1.38); --led-size: clamp(36px, 10vw, 52px); }
-  .get { flex-direction: column; margin-top: 2px; }
-  .hook { padding: 28px 0 32px; gap: 14px; }
-  .hook h1 { font-size: clamp(38px, 10.5vw, 46px); max-width: none; }
-  .hook .lede { font-size: 18px; }
-  .boardzone { padding-top: 20px; }
-  .ticket { margin-top: 8px; }
-  .get .btn, .getit .btn, .closerow .btn { width: 100%; }
-  .getit .btns, .closerow .btns { flex-direction: column; }
-  .obsrow, .closerow { grid-template-columns: 1fr; }
-  .obsrow .btn { width: 100%; }
-  .dest > div { grid-template-columns: 1fr; }
-  .plate .wrap { min-height: 96px; }
-  .plate img, .plate .noicon { width: 52px; height: 52px; border-radius: 12px; }
-  .signbar { gap: 4px; padding: 10px 0 4px; }
-  .signbar nav { width: calc(100% + 14px); flex-wrap: wrap; justify-content: space-between; gap: 0; margin: 0 -7px; }
-  .signbar nav a { flex: none; padding: 0 7px; font-size: 16px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  .led-text { animation: none; padding-left: 12px; }
-  .btn, .faq summary::before, .faq summary::after { transition: none; }
-}
-</style>
+    .faq-body { display: none; }
+    .faq-item.open .faq-body { display: block; }
+    .faq-item.open .faq-plus { transform: rotate(45deg); }
+  </style>
 </head>
 <body>
 
-<header class="on-sign">
-  <div class="wrap">
-    <div class="signbar">
-      <a class="mark" href="#top" aria-label="Wansan home">Wansan</a>
-      <nav aria-label="Main">
-        <a href="#countdown">Countdown</a>
-        <a href="#led-scroller">LED Scroller</a>
-        <a href="#free-tools">Free tools</a>
-        <a href="#faq">FAQ</a>
+  <!-- Single-Line Sticky Header -->
+  <header class="sticky top-0 z-40 bg-[#faf9f6]/95 backdrop-blur-sm rule-b">
+    <div class="max-w-[1260px] mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
+      <a href="#top" class="flex items-center gap-2.5 shrink-0">
+        <span class="w-7 h-7 rounded-full bg-[#1f332b] text-[#faf9f6] flex items-center justify-center font-cjk text-xs">完</span>
+        <span class="font-serif-display text-[26px] leading-none text-[#1f332b]">Wansan</span>
+        <span class="font-cjk text-xs text-[#c45c3e] leading-none mt-1">完善</span>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-7 text-[13px] font-medium text-[#5a5e56]">
+        <a href="#monitor" class="hover:text-[#1f332b] transition-colors">Preview</a>
+        <a href="#apps" class="hover:text-[#1f332b] transition-colors">Apps</a>
+        <a href="#free-tools" class="hover:text-[#1f332b] transition-colors">Free tools</a>
+        <a href="#pricing" class="hover:text-[#1f332b] transition-colors">Pricing</a>
+        <a href="#faq" class="hover:text-[#1f332b] transition-colors">FAQ</a>
       </nav>
+
+      <div class="flex items-center gap-2.5 shrink-0">
+        <a href="#apps" class="hidden sm:inline-flex items-center px-4 py-2 rounded-full text-[12px] font-semibold btn-pine">
+          Download Free
+        </a>
+        <button id="mobileMenuBtn" aria-label="Open menu" class="md:hidden px-3 py-1.5 rounded-full border border-[#1f332b] text-[12px] font-medium cursor-pointer">
+          Menu
+        </button>
+      </div>
     </div>
-    <div class="hook" id="top">
-      <h1>Clear screens before things start.</h1>
-      <p class="lede">Two small Windows apps for the screen at the front of the room: a big countdown and a scrolling message. <strong>Easy enough for any volunteer.</strong></p>
+
+    <div id="mobileMenu" class="hidden md:hidden bg-[#f1efe9] rule-t px-5 py-4 space-y-2.5 text-[14px] font-medium">
+      <a href="#monitor" class="mobile-link block py-1.5 rule-b">Live Preview</a>
+      <a href="#apps" class="mobile-link block py-1.5 rule-b">Desktop Apps</a>
+      <a href="#free-tools" class="mobile-link block py-1.5 rule-b">Free Browser Tools</a>
+      <a href="#pricing" class="mobile-link block py-1.5 rule-b">Pricing &amp; Licence</a>
+      <a href="#faq" class="mobile-link block py-1.5">FAQ</a>
     </div>
+  </header>
+
+  <main id="top">
+
+    <!-- HERO — Calm Asymmetric Editorial -->
+    <section class="rule-b">
+      <div class="max-w-[1260px] mx-auto px-5 sm:px-8 py-12 sm:py-16 lg:py-20 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+        <div class="lg:col-span-6 space-y-6">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#f1efe9] border border-[#d6d1c6] text-[12px] font-medium text-[#1f332b]">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#c45c3e]"></span>
+            For churches, schools &amp; community events
+          </div>
+
+          <h1 class="font-serif-display text-5xl sm:text-6xl xl:text-[72px] leading-[1.01] text-[#1f332b]">
+            Clear screens <span class="italic text-[#c45c3e]">before</span> things start.
+          </h1>
+
+          <p class="text-[16px] sm:text-[17px] leading-relaxed text-[#4f534c] max-w-[50ch]">
+            Two simple Windows apps and five free browser tools designed to be handed to any volunteer—portable <code class="font-mono-clean text-[13px] bg-[#f1efe9] border border-[#d6d1c6] px-1.5 py-0.5 rounded">.exe</code> files, no logins, no Wi-Fi required.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <a href="#apps" class="inline-flex items-center gap-2 px-6 py-3 rounded-full text-[14px] font-semibold btn-pine">
+              Get Windows Apps
+              <span aria-hidden="true">→</span>
+            </a>
+            <a href="#monitor" class="inline-flex items-center gap-2 px-6 py-3 rounded-full text-[14px] font-semibold btn-ghost">
+              Try Live Preview
+            </a>
+          </div>
+
+          <!-- Editorial Technical Facts Strip -->
+          <div class="pt-6 rule-t grid grid-cols-2 sm:grid-cols-4 gap-4 font-mono-clean">
+            <div>
+              <div class="text-[10px] uppercase tracking-wider text-[#6e7269]">Platform</div>
+              <div class="text-[13px] font-medium text-[#1f332b] mt-0.5">Win 10 / 11</div>
+            </div>
+            <div>
+              <div class="text-[10px] uppercase tracking-wider text-[#6e7269]">Size</div>
+              <div class="text-[13px] font-medium text-[#1f332b] mt-0.5">~72 MB .exe</div>
+            </div>
+            <div>
+              <div class="text-[10px] uppercase tracking-wider text-[#6e7269]">Pro Price</div>
+              <div class="text-[13px] font-medium text-[#1f332b] mt-0.5">USD 10 once</div>
+            </div>
+            <div>
+              <div class="text-[10px] uppercase tracking-wider text-[#6e7269]">Tracking</div>
+              <div class="text-[13px] font-medium text-[#1f332b] mt-0.5">Zero cookies</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6">
+          <figure class="bg-[#f1efe9] border border-[#d6d1c6] rounded-2xl p-2.5">
+            <img
+              src="img/hall-stage.jpg"
+              alt="Warm timber auditorium and community hall with matte-black stage projection screen"
+              class="w-full h-auto block rounded-xl object-cover aspect-[16/10]"
+            />
+            <figcaption class="px-2 pt-2.5 pb-1 flex items-center justify-between font-mono-clean text-[10px] uppercase tracking-wider text-[#666a62]">
+              <span>FIG. 01 — Stage &amp; hall screen</span>
+              <span>1 key = up to 3 PCs</span>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- 00 / INTERACTIVE LIVE MONITOR (Calm Pine Studio Frame) -->
+    <section id="monitor" class="rule-b bg-[#f1efe9]">
+      <div class="max-w-[1260px] mx-auto px-5 sm:px-8 py-14 sm:py-16">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-7">
+          <div>
+            <div class="font-mono-clean text-[11px] uppercase tracking-widest text-[#c45c3e] mb-1.5">
+              00 / Interactive Preview
+            </div>
+            <h2 class="font-serif-display text-3xl sm:text-5xl leading-tight text-[#1f332b]">
+              Test both apps right here.
+            </h2>
+          </div>
+
+          <div class="inline-flex rounded-full bg-[#faf9f6] border border-[#1f332b] p-1 self-start">
+            <button data-monitor-tab="countdown" class="tab-btn active px-4 py-1.5 rounded-full text-[12px] font-semibold cursor-pointer">
+              Countdown
+            </button>
+            <button data-monitor-tab="scroller" class="tab-btn px-4 py-1.5 rounded-full text-[12px] font-semibold cursor-pointer">
+              LED Scroller
+            </button>
+          </div>
+        </div>
+
+        <!-- Calm Pine Studio Frame -->
+        <div class="bg-[#ffffff] border border-[#d6d1c6] rounded-2xl p-3 sm:p-5">
+          <!-- Frame Header -->
+          <div class="flex items-center justify-between pb-3 mb-3 rule-b font-mono-clean text-[11px] text-[#5a5e56]">
+            <div class="flex items-center gap-2">
+              <span id="monitorDot" class="inline-block w-2 h-2 rounded-full bg-[#c45c3e]"></span>
+              <span id="monitorStatus">STANDBY · COUNTDOWN</span>
+            </div>
+            <span id="wallClock">--:--:--</span>
+          </div>
+
+          <!-- Panel 1: Countdown -->
+          <div id="panelCountdown">
+            <div id="cdScreen" class="cd-screen-pine w-full rounded-xl aspect-[16/7] min-h-[230px] sm:min-h-[300px] flex flex-col items-center justify-center p-6 text-center transition-colors duration-200 border border-[#1f332b]/15">
+              <div id="cdMsgOut" class="font-mono-clean text-xs sm:text-sm uppercase tracking-[0.2em] text-[#e9a23b] mb-2">
+                SERVICE BEGINS SHORTLY
+              </div>
+              <div id="cdDigits" class="font-serif-display text-7xl sm:text-8xl md:text-[116px] leading-none tracking-tight tabular-nums">
+                05:00
+              </div>
+              <div id="cdSub" class="text-[12px] sm:text-[13px] opacity-75 mt-4">
+                Welcome · Please take your seats and silence phones
+              </div>
+            </div>
+
+            <div class="mt-4 pt-4 rule-t flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div class="flex flex-wrap items-center gap-2">
+                <button id="cdStartPause" class="px-4 py-2 rounded-full text-[12px] font-semibold btn-terracotta cursor-pointer">
+                  Start
+                </button>
+                <button id="cdReset" class="px-3.5 py-2 rounded-full text-[12px] font-medium btn-ghost cursor-pointer">
+                  Reset
+                </button>
+                <div class="inline-flex rounded-full border border-[#d6d1c6] bg-[#faf9f6] p-0.5 ml-1">
+                  <button data-preset="60" class="cd-preset px-2.5 py-1 rounded-full font-mono-clean text-[11px] text-[#5a5e56] hover:text-[#1f332b] cursor-pointer">1m</button>
+                  <button data-preset="300" class="cd-preset px-2.5 py-1 rounded-full font-mono-clean text-[11px] bg-[#1f332b] text-[#faf9f6] cursor-pointer">5m</button>
+                  <button data-preset="600" class="cd-preset px-2.5 py-1 rounded-full font-mono-clean text-[11px] text-[#5a5e56] hover:text-[#1f332b] cursor-pointer">10m</button>
+                  <button data-preset="900" class="cd-preset px-2.5 py-1 rounded-full font-mono-clean text-[11px] text-[#5a5e56] hover:text-[#1f332b] cursor-pointer">15m</button>
+                </div>
+              </div>
+
+              <div class="flex-1 lg:max-w-[340px]">
+                <label for="cdMsgIn" class="sr-only">Message above timer</label>
+                <input
+                  id="cdMsgIn"
+                  type="text"
+                  value="SERVICE BEGINS SHORTLY"
+                  maxlength="48"
+                  placeholder="Edit message..."
+                  class="w-full px-3.5 py-2 rounded-full bg-[#faf9f6] border border-[#d6d1c6] text-[13px] focus:outline-none focus:border-[#1f332b]"
+                />
+              </div>
+
+              <div class="flex items-center gap-1.5 text-[12px] text-[#5a5e56]">
+                <span class="mr-1">Look:</span>
+                <button data-look="pine" class="cd-look px-3 py-1 rounded-full border border-[#1f332b] bg-[#1f332b] text-[#faf9f6] cursor-pointer">Pine</button>
+                <button data-look="charcoal" class="cd-look px-3 py-1 rounded-full border border-[#d6d1c6] text-[#5a5e56] hover:border-[#1f332b] cursor-pointer">Dark</button>
+                <button data-look="paper" class="cd-look px-3 py-1 rounded-full border border-[#d6d1c6] text-[#5a5e56] hover:border-[#1f332b] cursor-pointer">Light</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel 2: LED Scroller -->
+          <div id="panelScroller" class="hidden">
+            <div class="bg-[#172721] rounded-xl w-full aspect-[16/7] min-h-[230px] sm:min-h-[300px] flex flex-col justify-center p-4 sm:p-6">
+              <div class="flex justify-between font-mono-clean text-[10px] uppercase tracking-widest text-[#9cb4a8] mb-2.5">
+                <span>Live dot-matrix preview</span>
+                <span id="ledSpeedText">Speed: 2.2</span>
+              </div>
+              <div class="bg-[#0e1814] border border-[#2c4239] rounded-lg p-2 sm:p-3">
+                <canvas id="ledCanvas" class="w-full h-[136px] sm:h-[176px] block"></canvas>
+              </div>
+              <div class="mt-2.5 text-center font-mono-clean text-[10px] uppercase tracking-widest text-[#8ba498]">
+                Works full-screen on TV, projector, or OBS
+              </div>
+            </div>
+
+            <div class="mt-4 pt-4 rule-t flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div class="flex-1 lg:max-w-[440px]">
+                <label for="ledTextIn" class="sr-only">LED ticker message</label>
+                <input
+                  id="ledTextIn"
+                  type="text"
+                  value="WELCOME TO SUNDAY SERVICE · COFFEE & FELLOWSHIP IN HALL B · "
+                  maxlength="120"
+                  class="w-full px-3.5 py-2 rounded-full bg-[#faf9f6] border border-[#d6d1c6] text-[13px] focus:outline-none focus:border-[#1f332b]"
+                />
+              </div>
+
+              <div class="flex items-center gap-2 text-[12px] text-[#5a5e56]">
+                <span>Color:</span>
+                <button data-lcolor="#e9a23b" class="led-color w-6 h-6 rounded-full bg-[#e9a23b] ring-2 ring-offset-2 ring-[#1f332b] cursor-pointer" title="Amber"></button>
+                <button data-lcolor="#e06748" class="led-color w-6 h-6 rounded-full bg-[#e06748] border border-[#d6d1c6] cursor-pointer" title="Terracotta"></button>
+                <button data-lcolor="#8de3b0" class="led-color w-6 h-6 rounded-full bg-[#8de3b0] border border-[#d6d1c6] cursor-pointer" title="Mint"></button>
+                <button data-lcolor="#faf9f6" class="led-color w-6 h-6 rounded-full bg-[#faf9f6] border border-[#8e9289] cursor-pointer" title="White"></button>
+              </div>
+
+              <div class="flex items-center gap-3">
+                <label for="ledSpeed" class="text-[12px] text-[#5a5e56]">Speed</label>
+                <input id="ledSpeed" type="range" min="0.8" max="5" step="0.2" value="2.2" class="w-24 sm:w-28 accent-[#1f332b]" />
+                <button id="ledToggle" class="px-4 py-1.5 rounded-full text-[12px] font-medium btn-ghost cursor-pointer">Pause</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 01 / DESKTOP APPS -->
+    <section id="apps" class="rule-b">
+      <div class="max-w-[1260px] mx-auto px-5 sm:px-8 py-14 sm:py-20">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+          <div>
+            <div class="font-mono-clean text-[11px] uppercase tracking-widest text-[#c45c3e] mb-1.5">
+              01 / Desktop Apps (Windows 10 &amp; 11)
+            </div>
+            <h2 class="font-serif-display text-4xl sm:text-5xl text-[#1f332b] leading-tight">
+              Two small apps, built to last.
+            </h2>
+          </div>
+          <p class="text-[14px] text-[#5a5e56] max-w-[40ch] leading-relaxed">
+            Each downloads as a single ~72 MB portable <code class="font-mono-clean text-[12px] text-[#1f332b]">.exe</code>. Put it on a USB drive, hand it over, and run it offline.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- App 01 -->
+          <article class="bg-[#ffffff] border border-[#d6d1c6] rounded-2xl p-7 sm:p-8 flex flex-col justify-between gap-7 hover:border-[#1f332b] transition-colors">
+            <div>
+              <div class="flex items-center justify-between font-mono-clean text-[11px] text-[#5a5e56] mb-4">
+                <span class="uppercase tracking-wider text-[#1f332b] font-semibold">App 01 · Timer</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-[#f1efe9] border border-[#d6d1c6]">v1.0.3 · ~72 MB</span>
+              </div>
+              <h3 class="font-serif-display text-3xl sm:text-4xl text-[#1f332b]">Wansan Countdown</h3>
+              <p class="mt-3 text-[15px] text-[#4f534c] leading-relaxed">
+                Full-screen service and event countdown for auditorium TVs and projectors. Clean typography readable from the back row—no browser chrome, no popups.
+              </p>
+              <dl class="mt-6 rule-t divide-y divide-[#e6e2d8] text-[13px]">
+                <div class="py-2.5 flex justify-between gap-4">
+                  <dt class="text-[#5a5e56]">Format</dt>
+                  <dd class="font-medium">Portable .exe (Windows 10/11)</dd>
+                </div>
+                <div class="py-2.5 flex justify-between gap-4">
+                  <dt class="text-[#5a5e56]">Best for</dt>
+                  <dd class="font-medium">Church services, halls, conferences</dd>
+                </div>
+                <div class="py-2.5 flex justify-between gap-4">
+                  <dt class="text-[#5a5e56]">Pro licence</dt>
+                  <dd class="font-medium text-[#c45c3e]">USD 10 once · up to 3 PCs</dd>
+                </div>
+              </dl>
+            </div>
+            <div class="space-y-3">
+              <div class="flex flex-wrap gap-2.5">
+                <a href="https://github.com/Btimeay/mkw-countdown/releases/latest" target="_blank" rel="noopener noreferrer" class="flex-1 text-center px-5 py-2.5 rounded-full text-[13px] font-semibold btn-pine">
+                  Download Free
+                </a>
+                <a href="https://weemeng.gumroad.com/l/teuff" target="_blank" rel="noopener noreferrer" class="px-5 py-2.5 rounded-full text-[13px] font-semibold btn-terracotta">
+                  Buy Pro · USD 10
+                </a>
+              </div>
+              <a href="https://github.com/Btimeay/mkw-countdown/releases" target="_blank" rel="noopener noreferrer" class="inline-block font-mono-clean text-[11px] text-[#5a5e56] underline underline-offset-4 hover:text-[#1f332b]">
+                All releases on GitHub →
+              </a>
+            </div>
+          </article>
+
+          <!-- App 02 -->
+          <article class="bg-[#ffffff] border border-[#d6d1c6] rounded-2xl p-7 sm:p-8 flex flex-col justify-between gap-7 hover:border-[#1f332b] transition-colors">
+            <div>
+              <div class="flex items-center justify-between font-mono-clean text-[11px] text-[#5a5e56] mb-4">
+                <span class="uppercase tracking-wider text-[#1f332b] font-semibold">App 02 · Signage</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-[#f1efe9] border border-[#d6d1c6]">v2.2 · ~72 MB</span>
+              </div>
+              <h3 class="font-serif-display text-3xl sm:text-4xl text-[#1f332b]">LED Scroller</h3>
+              <p class="mt-3 text-[15px] text-[#4f534c] leading-relaxed">
+                Turn any spare TV or monitor into a calm scrolling notice board for lobbies, welcome desks, booths, and event halls—no weekly PowerPoint edits.
+              </p>
+              <dl class="mt-6 rule-t divide-y divide-[#e6e2d8] text-[13px]">
+                <div class="py-2.5 flex justify-between gap-4">
+                  <dt class="text-[#5a5e56]">Format</dt>
+                  <dd class="font-medium">Portable .exe (Windows 10/11)</dd>
+                </div>
+                <div class="py-2.5 flex justify-between gap-4">
+                  <dt class="text-[#5a5e56]">Best for</dt>
+                  <dd class="font-medium">Lobbies, welcome desks, event booths</dd>
+                </div>
+                <div class="py-2.5 flex justify-between gap-4">
+                  <dt class="text-[#5a5e56]">Pro licence</dt>
+                  <dd class="font-medium text-[#c45c3e]">USD 10 once · up to 3 PCs</dd>
+                </div>
+              </dl>
+            </div>
+            <div class="space-y-3">
+              <div class="flex flex-wrap gap-2.5">
+                <a href="https://github.com/Btimeay/led-scroller/releases/latest" target="_blank" rel="noopener noreferrer" class="flex-1 text-center px-5 py-2.5 rounded-full text-[13px] font-semibold btn-pine">
+                  Download Free
+                </a>
+                <a href="https://weemeng.gumroad.com/l/zbwbkl" target="_blank" rel="noopener noreferrer" class="px-5 py-2.5 rounded-full text-[13px] font-semibold btn-terracotta">
+                  Buy Pro · USD 10
+                </a>
+              </div>
+              <a href="https://github.com/Btimeay/led-scroller/releases" target="_blank" rel="noopener noreferrer" class="inline-block font-mono-clean text-[11px] text-[#5a5e56] underline underline-offset-4 hover:text-[#1f332b]">
+                All releases on GitHub →
+              </a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 / FREE BROWSER TOOLS LEDGER -->
+    <section id="free-tools" class="rule-b bg-[#f1efe9]">
+      <div class="max-w-[1260px] mx-auto px-5 sm:px-8 py-14 sm:py-20">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-end mb-10">
+          <div class="lg:col-span-7">
+            <div class="font-mono-clean text-[11px] uppercase tracking-widest text-[#c45c3e] mb-1.5">
+              02 / Free Browser Tools (Zero Install)
+            </div>
+            <h2 class="font-serif-display text-4xl sm:text-5xl text-[#1f332b] leading-tight">
+              Five utilities that open right in your browser.
+            </h2>
+            <p class="mt-3 text-[15px] text-[#4f534c] max-w-[54ch] leading-relaxed">
+              No sign-ups, no paid tier. Click any row to see what it includes and open the live tool.
+            </p>
+            <div class="mt-5 flex flex-wrap gap-2 text-[12px] font-medium">
+              <button data-filter="all" class="filter-btn active px-3.5 py-1.5 rounded-full border border-[#1f332b] cursor-pointer">All (5)</button>
+              <button data-filter="stage" class="filter-btn px-3.5 py-1.5 rounded-full border border-[#b9b4a8] hover:border-[#1f332b] cursor-pointer">Stage &amp; OBS</button>
+              <button data-filter="room" class="filter-btn px-3.5 py-1.5 rounded-full border border-[#b9b4a8] hover:border-[#1f332b] cursor-pointer">Classroom</button>
+              <button data-filter="desk" class="filter-btn px-3.5 py-1.5 rounded-full border border-[#b9b4a8] hover:border-[#1f332b] cursor-pointer">Check-in Desk</button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5">
+            <figure class="bg-[#faf9f6] border border-[#d6d1c6] rounded-2xl p-2">
+              <img
+                src="img/front-desk.jpg"
+                alt="Tidy oak event check-in table with laptop, clipboard, and coffee mug"
+                class="w-full h-auto rounded-xl object-cover aspect-[16/9]"
+              />
+              <figcaption class="px-2 pt-2 pb-0.5 flex justify-between font-mono-clean text-[10px] uppercase tracking-wider text-[#666a62]">
+                <span>FIG. 02 — Front desk kit</span>
+                <span>Works offline</span>
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+
+        <!-- Expandable Editorial Index -->
+        <div class="bg-[#ffffff] border border-[#d6d1c6] rounded-2xl overflow-hidden divide-y divide-[#e2ddd3]">
+          <!-- 01 Class Board -->
+          <div class="tool-row" data-cat="room">
+            <button type="button" class="tool-toggle w-full px-5 sm:px-7 py-5 grid grid-cols-12 gap-3 items-center text-left hover:bg-[#faf9f6] transition-colors cursor-pointer">
+              <span class="col-span-2 sm:col-span-1 font-mono-clean text-[12px] text-[#c45c3e] font-semibold">01</span>
+              <span class="col-span-8 sm:col-span-4 font-serif-display text-2xl sm:text-[28px] text-[#1f332b] leading-none">Class Board</span>
+              <span class="hidden sm:block sm:col-span-5 text-[14px] text-[#5a5e56]">Clock, timer, noise meter, voice levels &amp; random groups.</span>
+              <span class="col-span-2 flex items-center justify-end gap-3 text-[11px] font-mono-clean uppercase text-[#666a62]">
+                <span class="hidden md:inline">Room</span>
+                <span class="tool-plus text-xl leading-none text-[#1f332b] transition-transform duration-150">+</span>
+              </span>
+            </button>
+            <div class="tool-detail px-5 sm:px-7 pb-6 pt-3 bg-[#faf9f6] border-t border-[#e6e2d8]">
+              <div class="sm:pl-[8.33%] flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <p class="text-[14px] text-[#4f534c] max-w-[62ch] leading-relaxed">
+                  Built for classroom projection: separate lists per class, weekday schedules, a timer that survives page reloads, live noise meter, four voice levels (Silent, Whisper, Partner, Group), name picker, and random groups with keep-apart rules.
+                </p>
+                <a href="class-board/index.html" class="shrink-0 inline-flex items-center px-4 py-2 rounded-full text-[12px] font-semibold btn-pine">
+                  Open Class Board →
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- 02 Lucky Draw -->
+          <div class="tool-row" data-cat="stage">
+            <button type="button" class="tool-toggle w-full px-5 sm:px-7 py-5 grid grid-cols-12 gap-3 items-center text-left hover:bg-[#faf9f6] transition-colors cursor-pointer">
+              <span class="col-span-2 sm:col-span-1 font-mono-clean text-[12px] text-[#c45c3e] font-semibold">02</span>
+              <span class="col-span-8 sm:col-span-4 font-serif-display text-2xl sm:text-[28px] text-[#1f332b] leading-none">Lucky Draw</span>
+              <span class="hidden sm:block sm:col-span-5 text-[14px] text-[#5a5e56]">Annual dinner &amp; event prize draw with redraw controls.</span>
+              <span class="col-span-2 flex items-center justify-end gap-3 text-[11px] font-mono-clean uppercase text-[#666a62]">
+                <span class="hidden md:inline">Stage</span>
+                <span class="tool-plus text-xl leading-none text-[#1f332b] transition-transform duration-150">+</span>
+              </span>
+            </button>
+            <div class="tool-detail px-5 sm:px-7 pb-6 pt-3 bg-[#faf9f6] border-t border-[#e6e2d8]">
+              <div class="sm:pl-[8.33%] flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <p class="text-[14px] text-[#4f534c] max-w-[62ch] leading-relaxed">
+                  Built for event-night reliability: load guests and prizes, edit prizes on the fly, use "Not here, draw again", track winners clearly, and save an offline copy so shaky venue Wi-Fi never stops the draw.
+                </p>
+                <a href="lucky-draw/index.html" class="shrink-0 inline-flex items-center px-4 py-2 rounded-full text-[12px] font-semibold btn-pine">
+                  Open Lucky Draw →
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- 03 Guest Desk -->
+          <div class="tool-row" data-cat="desk">
+            <button type="button" class="tool-toggle w-full px-5 sm:px-7 py-5 grid grid-cols-12 gap-3 items-center text-left hover:bg-[#faf9f6] transition-colors cursor-pointer">
+              <span class="col-span-2 sm:col-span-1 font-mono-clean text-[12px] text-[#c45c3e] font-semibold">03</span>
+              <span class="col-span-8 sm:col-span-4 font-serif-display text-2xl sm:text-[28px] text-[#1f332b] leading-none">Guest Desk</span>
+              <span class="hidden sm:block sm:col-span-5 text-[14px] text-[#5a5e56]">Fast event check-in list with search &amp; offline save.</span>
+              <span class="col-span-2 flex items-center justify-end gap-3 text-[11px] font-mono-clean uppercase text-[#666a62]">
+                <span class="hidden md:inline">Desk</span>
+                <span class="tool-plus text-xl leading-none text-[#1f332b] transition-transform duration-150">+</span>
+              </span>
+            </button>
+            <div class="tool-detail px-5 sm:px-7 pb-6 pt-3 bg-[#faf9f6] border-t border-[#e6e2d8]">
+              <div class="sm:pl-[8.33%] flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <p class="text-[14px] text-[#4f534c] max-w-[62ch] leading-relaxed">
+                  Clean three-column check-in desk: paste your guest list, search arrivals in seconds, copy checked-in names straight into Lucky Draw, set an optional staff code, and save the page for offline use.
+                </p>
+                <a href="guest-desk/index.html" class="shrink-0 inline-flex items-center px-4 py-2 rounded-full text-[12px] font-semibold btn-pine">
+                  Open Guest Desk →
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- 04 People Count -->
+          <div class="tool-row" data-cat="desk">
+            <button type="button" class="tool-toggle w-full px-5 sm:px-7 py-5 grid grid-cols-12 gap-3 items-center text-left hover:bg-[#faf9f6] transition-colors cursor-pointer">
+              <span class="col-span-2 sm:col-span-1 font-mono-clean text-[12px] text-[#c45c3e] font-semibold">04</span>
+              <span class="col-span-8 sm:col-span-4 font-serif-display text-2xl sm:text-[28px] text-[#1f332b] leading-none">People Count</span>
+              <span class="hidden sm:block sm:col-span-5 text-[14px] text-[#5a5e56]">Adults, Youth &amp; Children tally with copy-for-Excel.</span>
+              <span class="col-span-2 flex items-center justify-end gap-3 text-[11px] font-mono-clean uppercase text-[#666a62]">
+                <span class="hidden md:inline">Desk</span>
+                <span class="tool-plus text-xl leading-none text-[#1f332b] transition-transform duration-150">+</span>
+              </span>
+            </button>
+            <div class="tool-detail px-5 sm:px-7 pb-6 pt-3 bg-[#faf9f6] border-t border-[#e6e2d8]">
+              <div class="sm:pl-[8.33%] flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <p class="text-[14px] text-[#4f534c] max-w-[62ch] leading-relaxed">
+                  Tap-friendly headcount board for ushers and coordinators: track Adults, Youth, and Children with quick +10 / -1 buttons, add a service or event note, save counts, and copy everything directly into Excel.
+                </p>
+                <a href="people-count/index.html" class="shrink-0 inline-flex items-center px-4 py-2 rounded-full text-[12px] font-semibold btn-pine">
+                  Open People Count →
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- 05 OBS Scroller -->
+          <div class="tool-row" data-cat="stage">
+            <button type="button" class="tool-toggle w-full px-5 sm:px-7 py-5 grid grid-cols-12 gap-3 items-center text-left hover:bg-[#faf9f6] transition-colors cursor-pointer">
+              <span class="col-span-2 sm:col-span-1 font-mono-clean text-[12px] text-[#c45c3e] font-semibold">05</span>
+              <span class="col-span-8 sm:col-span-4 font-serif-display text-2xl sm:text-[28px] text-[#1f332b] leading-none">
+                LED Scroller for OBS
+              </span>
+              <span class="hidden sm:block sm:col-span-5 text-[14px] text-[#5a5e56]">Live LED ticker builder for OBS overlays with optional logo.</span>
+              <span class="col-span-2 flex items-center justify-end gap-3 text-[11px] font-mono-clean uppercase text-[#666a62]">
+                <span class="hidden md:inline">Stage</span>
+                <span class="tool-plus text-xl leading-none text-[#1f332b] transition-transform duration-150">+</span>
+              </span>
+            </button>
+            <div class="tool-detail px-5 sm:px-7 pb-6 pt-3 bg-[#faf9f6] border-t border-[#e6e2d8]">
+              <div class="sm:pl-[8.33%] flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <p class="text-[14px] text-[#4f534c] max-w-[62ch] leading-relaxed">
+                  Paste straight into an OBS Browser Source for livestreams: customize messages, upload an optional logo, and pick font and LED look.
+                </p>
+                <a href="obs/index.html" class="shrink-0 inline-flex items-center px-4 py-2 rounded-full text-[12px] font-semibold btn-pine">
+                  Open OBS Scroller →
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 / HONEST PRICING RECEIPT -->
+    <section id="pricing" class="rule-b">
+      <div class="max-w-[1260px] mx-auto px-5 sm:px-8 py-14 sm:py-20 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+        <div class="lg:col-span-5">
+          <div class="font-mono-clean text-[11px] uppercase tracking-widest text-[#c45c3e] mb-1.5">
+            03 / Pricing &amp; Licence
+          </div>
+          <h2 class="font-serif-display text-4xl sm:text-5xl text-[#1f332b] leading-tight">
+            Pay once. Own it on 3 PCs.
+          </h2>
+          <p class="mt-4 text-[15px] text-[#4f534c] leading-relaxed">
+            No monthly subscription quietly draining a committee card. Download the free version, test it on your real projector, and only pay <strong>USD 10 once</strong> if you want Pro.
+          </p>
+          <div class="mt-8 pt-6 rule-t grid grid-cols-3 gap-4 text-[13px]">
+            <div>
+              <div class="font-semibold text-[#1f332b]">Churches</div>
+              <div class="text-[#5a5e56] mt-0.5">Service timers &amp; notices</div>
+            </div>
+            <div>
+              <div class="font-semibold text-[#1f332b]">Schools</div>
+              <div class="text-[#5a5e56] mt-0.5">Class boards &amp; clocks</div>
+            </div>
+            <div>
+              <div class="font-semibold text-[#1f332b]">Events</div>
+              <div class="text-[#5a5e56] mt-0.5">Check-in &amp; lucky draws</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7">
+          <div class="bg-[#ffffff] border border-[#1f332b] rounded-2xl overflow-hidden max-w-[650px] lg:ml-auto">
+            <div class="px-6 py-4 bg-[#1f332b] text-[#faf9f6] flex items-center justify-between">
+              <div>
+                <div class="font-mono-clean text-[10px] uppercase tracking-widest text-[#b8cbc1]">Wansan Licence Spec</div>
+                <div class="font-semibold text-[15px] mt-0.5">Free vs. Pro Comparison</div>
+              </div>
+              <span class="font-mono-clean text-[11px] px-2.5 py-0.5 rounded-full bg-[#faf9f6]/15">2026</span>
+            </div>
+
+            <div class="px-6 py-3 text-[13px] divide-y divide-[#e6e2d8]">
+              <div class="py-2.5 grid grid-cols-12 font-mono-clean text-[10px] uppercase tracking-wider text-[#666a62]">
+                <span class="col-span-6">Item</span>
+                <span class="col-span-3 text-right">Free</span>
+                <span class="col-span-3 text-right text-[#c45c3e] font-semibold">Pro</span>
+              </div>
+              <div class="py-3 grid grid-cols-12">
+                <span class="col-span-6 font-medium">Price</span>
+                <span class="col-span-3 text-right font-mono-clean">USD 0</span>
+                <span class="col-span-3 text-right font-mono-clean font-semibold text-[#1f332b]">USD 10 once</span>
+              </div>
+              <div class="py-3 grid grid-cols-12">
+                <span class="col-span-6 font-medium">Subscription / Auto-renew</span>
+                <span class="col-span-3 text-right text-[#5a5e56]">No</span>
+                <span class="col-span-3 text-right text-[#5a5e56]">No</span>
+              </div>
+              <div class="py-3 grid grid-cols-12">
+                <span class="col-span-6 font-medium">Account or Login</span>
+                <span class="col-span-3 text-right text-[#5a5e56]">None</span>
+                <span class="col-span-3 text-right text-[#5a5e56]">None</span>
+              </div>
+              <div class="py-3 grid grid-cols-12">
+                <span class="col-span-6 font-medium">PCs per key</span>
+                <span class="col-span-3 text-right text-[#5a5e56]">Unlimited</span>
+                <span class="col-span-3 text-right font-medium">Up to 3 PCs</span>
+              </div>
+              <div class="py-3 grid grid-cols-12">
+                <span class="col-span-6 font-medium">Works offline on event day</span>
+                <span class="col-span-3 text-right text-[#5a5e56]">Yes</span>
+                <span class="col-span-3 text-right font-medium">Yes*</span>
+              </div>
+              <div class="py-3 grid grid-cols-12">
+                <span class="col-span-6 font-medium">Refund policy</span>
+                <span class="col-span-3 text-right text-[#5a5e56]">—</span>
+                <span class="col-span-3 text-right font-medium text-[#c45c3e]">7-day refund</span>
+              </div>
+              <div class="py-3 grid grid-cols-12">
+                <span class="col-span-6 font-medium">5 browser tools</span>
+                <span class="col-span-3 text-right text-[#5a5e56]">Included</span>
+                <span class="col-span-3 text-right text-[#5a5e56]">Included</span>
+              </div>
+            </div>
+
+            <div class="px-6 py-3.5 bg-[#f1efe9] rule-t font-mono-clean text-[11px] text-[#5a5e56] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <span>*Internet only needed once to activate your Pro key.</span>
+              <span class="text-[#1f332b]">Checkout via Gumroad</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 / STRAIGHT ANSWERS FAQ -->
+    <section id="faq" class="rule-b bg-[#faf9f6]">
+      <div class="max-w-[1260px] mx-auto px-5 sm:px-8 py-14 sm:py-20 grid grid-cols-1 lg:grid-cols-12 gap-10">
+        <div class="lg:col-span-4">
+          <div class="font-mono-clean text-[11px] uppercase tracking-widest text-[#c45c3e] mb-1.5">
+            04 / Straight Answers
+          </div>
+          <h2 class="font-serif-display text-4xl text-[#1f332b] leading-tight">
+            Before you download.
+          </h2>
+          <p class="mt-3 text-[14px] text-[#5a5e56] leading-relaxed">
+            Common questions before putting a portable app on the main hall laptop.
+          </p>
+          <div class="mt-6 pt-5 rule-t text-[13px]">
+            <div class="text-[#5a5e56] mb-1">Questions? Email directly:</div>
+            <div class="flex items-center gap-2">
+              <a href="mailto:wansan1226@gmail.com" class="font-medium text-[#1f332b] underline underline-offset-4 hover:text-[#c45c3e]">wansan1226@gmail.com</a>
+              <button id="copyEmailBtn" class="px-2.5 py-0.5 rounded-full text-[11px] border border-[#1f332b] hover:bg-[#1f332b] hover:text-[#faf9f6] cursor-pointer">Copy</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-8 rule-t divide-y divide-[#d6d1c6] border-b border-[#d6d1c6]">
+          <div class="faq-item open">
+            <button type="button" class="faq-trigger w-full py-5 flex items-center justify-between gap-4 text-left cursor-pointer">
+              <span class="font-semibold text-[15px] text-[#1f332b]">Does it only run on Windows?</span>
+              <span class="faq-plus font-mono-clean text-xl text-[#1f332b] transition-transform duration-150 shrink-0">+</span>
+            </button>
+            <div class="faq-body pb-5 text-[14px] leading-relaxed text-[#4f534c] max-w-[64ch]">
+              Yes, the two desktop apps (Wansan Countdown and LED Scroller) are Windows 10/11 portable <code class="font-mono-clean text-[12px] bg-[#f1efe9] px-1 rounded">.exe</code> files. All five free browser tools run on Mac, Windows, Chromebook, or tablet.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-trigger w-full py-5 flex items-center justify-between gap-4 text-left cursor-pointer">
+              <span class="font-semibold text-[15px] text-[#1f332b]">Why does Windows show an "Unknown publisher" warning?</span>
+              <span class="faq-plus font-mono-clean text-xl text-[#1f332b] transition-transform duration-150 shrink-0">+</span>
+            </button>
+            <div class="faq-body pb-5 text-[14px] leading-relaxed text-[#4f534c] max-w-[64ch]">
+              Small independent apps without an expensive yearly code-signing certificate trigger Windows SmartScreen on first launch. Download only from the GitHub release links on this page, click <strong>More info</strong> → <strong>Run anyway</strong>, and Windows will remember it.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-trigger w-full py-5 flex items-center justify-between gap-4 text-left cursor-pointer">
+              <span class="font-semibold text-[15px] text-[#1f332b]">Do I need internet at the venue?</span>
+              <span class="faq-plus font-mono-clean text-xl text-[#1f332b] transition-transform duration-150 shrink-0">+</span>
+            </button>
+            <div class="faq-body pb-5 text-[14px] leading-relaxed text-[#4f534c] max-w-[64ch]">
+              No. Once downloaded (and activated, if you buy Pro), the desktop apps work completely offline—great for church halls and auditoriums with spotty Wi-Fi. Guest Desk and Lucky Draw also let you save offline copies.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-trigger w-full py-5 flex items-center justify-between gap-4 text-left cursor-pointer">
+              <span class="font-semibold text-[15px] text-[#1f332b]">Can I use one Pro key on more than one PC?</span>
+              <span class="faq-plus font-mono-clean text-xl text-[#1f332b] transition-transform duration-150 shrink-0">+</span>
+            </button>
+            <div class="faq-body pb-5 text-[14px] leading-relaxed text-[#4f534c] max-w-[64ch]">
+              Yes—one Pro key works on up to 3 PCs (main hall laptop, backup laptop, and a prep PC at home).
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-trigger w-full py-5 flex items-center justify-between gap-4 text-left cursor-pointer">
+              <span class="font-semibold text-[15px] text-[#1f332b]">Are there subscriptions, accounts, or tracking cookies?</span>
+              <span class="faq-plus font-mono-clean text-xl text-[#1f332b] transition-transform duration-150 shrink-0">+</span>
+            </button>
+            <div class="faq-body pb-5 text-[14px] leading-relaxed text-[#4f534c] max-w-[64ch]">
+              None. No accounts, no recurring billing, no analytics trackers, and zero cookies.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-trigger w-full py-5 flex items-center justify-between gap-4 text-left cursor-pointer">
+              <span class="font-semibold text-[15px] text-[#1f332b]">What about refunds?</span>
+              <span class="faq-plus font-mono-clean text-xl text-[#1f332b] transition-transform duration-150 shrink-0">+</span>
+            </button>
+            <div class="faq-body pb-5 text-[14px] leading-relaxed text-[#4f534c] max-w-[64ch]">
+              Try the free version first so you know it fits your room. If you buy Pro and change your mind within 7 days, email <a href="mailto:wansan1226@gmail.com" class="underline">wansan1226@gmail.com</a> or reply to your Gumroad receipt for a full refund.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CLOSING CTA -->
+    <section class="bg-[#1f332b] text-[#faf9f6]">
+      <div class="max-w-[1260px] mx-auto px-5 sm:px-8 py-14 sm:py-16 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+        <div>
+          <h2 class="font-serif-display text-4xl sm:text-5xl leading-tight">Try it free first.</h2>
+          <p class="mt-2.5 text-[15px] text-[#c3d3ca] max-w-[46ch]">
+            Download directly from GitHub releases—no email gate, no installer, ready in a minute.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-3 shrink-0">
+          <a href="https://github.com/Btimeay/mkw-countdown/releases/latest" target="_blank" rel="noopener noreferrer" class="px-5 py-3 rounded-full bg-[#faf9f6] text-[#1f332b] text-[13px] font-semibold hover:bg-[#e9a23b] transition-colors">
+            Countdown Free (v1.0.3)
+          </a>
+          <a href="https://github.com/Btimeay/led-scroller/releases/latest" target="_blank" rel="noopener noreferrer" class="px-5 py-3 rounded-full border border-[#faf9f6] text-[#faf9f6] text-[13px] font-semibold hover:bg-[#c45c3e] hover:border-[#c45c3e] transition-colors">
+            LED Scroller Free (v2.2)
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bg-[#172721] text-[#b4c4bc]">
+    <div class="max-w-[1260px] mx-auto px-5 sm:px-8 py-7 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-[12px]">
+      <div class="flex items-center gap-3">
+        <span class="font-semibold text-[#faf9f6]">Wansan <span class="font-cjk font-normal text-[#e9a23b]">完善</span></span>
+        <span>© 2026 Wansan</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-5">
+        <a href="mailto:wansan1226@gmail.com" class="hover:text-white">wansan1226@gmail.com</a>
+        <a href="https://github.com/Btimeay/mkw-site" target="_blank" rel="noopener noreferrer" class="hover:text-white">GitHub</a>
+        <span class="text-[#7c9186]">Static site · Zero cookies</span>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-[#1f332b] text-[#faf9f6] px-4 py-2.5 rounded-full font-mono-clean text-[12px]">
+    Copied
   </div>
-</header>
 
-<main>
+  <script>
+    (function () {
+      const toast = document.getElementById('toast');
+      let toastTimer = null;
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.add('hidden'), 2200);
+      }
+      function copyText(text, msg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => fallbackCopy(text, msg));
+        } else {
+          fallbackCopy(text, msg);
+        }
+      }
+      function fallbackCopy(text, msg) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); showToast(msg); } catch (e) { showToast('Select text manually to copy'); }
+        document.body.removeChild(ta);
+      }
 
-<section class="boardzone" aria-labelledby="board-h">
-  <div class="wrap">
-    <h2 id="board-h" class="sr">The two apps</h2>
-    <div class="board">
-      <div class="bhead" aria-hidden="true"><span>Demo</span><span>App</span><span>For</span><span>Get it</span></div>
+      // Mobile menu
+      const mBtn = document.getElementById('mobileMenuBtn');
+      const mMenu = document.getElementById('mobileMenu');
+      mBtn.addEventListener('click', () => {
+        const open = !mMenu.classList.contains('hidden');
+        mMenu.classList.toggle('hidden', open);
+        mBtn.textContent = open ? 'Menu' : 'Close';
+      });
+      document.querySelectorAll('.mobile-link').forEach((a) => a.addEventListener('click', () => {
+        mMenu.classList.add('hidden');
+        mBtn.textContent = 'Menu';
+      }));
+      document.getElementById('copyEmailBtn').addEventListener('click', () => {
+        copyText('wansan1226@gmail.com', 'Copied wansan1226@gmail.com');
+      });
 
-      <article class="brow" aria-labelledby="row-cd">
-        <div class="disp cd-disp" role="img" aria-label="Demo: a split-flap countdown reading Service starts in 04:59, counting down. The label changes to Doors open in, then Exam ends in.">
-          <div class="flaps" id="cd-label" aria-hidden="true"></div>
-          <div class="flaps big" id="cd-clock" aria-hidden="true"></div>
-        </div>
-        <div class="info">
-          <p class="name" id="row-cd"><a href="#countdown">Wansan Countdown</a></p>
-          <p class="what">A big, clear countdown before things start.</p>
-          <p class="ticket"><span>v1.0.3</span><span>~72 MB</span><span>Windows 10/11</span></p>
-        </div>
-        <p class="for">Before the service, the assembly, the exam or the next session.</p>
-        <div class="get">
-          <a class="btn btn-free" data-link="countdownFree" href="https://github.com/Btimeay/mkw-countdown/releases/latest">Download Free</a>
-          <a class="btn btn-pro" data-link="countdownPro" href="https://weemeng.gumroad.com/l/teuff">Buy Pro · USD 10</a>
-        </div>
-      </article>
+      // Wall clock
+      const wallClock = document.getElementById('wallClock');
+      const tickWall = () => { wallClock.textContent = new Date().toTimeString().slice(0, 8); };
+      tickWall();
+      setInterval(tickWall, 1000);
 
-      <article class="brow" aria-labelledby="row-led">
-        <div class="disp led" role="img" aria-label="Demo: a red LED-style message scrolling: Welcome! Wi-Fi: Guest. Parent of number 214, please come to the nursery.">
-          <span class="led-text" aria-hidden="true">Welcome! Wi-Fi: Guest &middot; Parent of #214, please come to the nursery</span>
-        </div>
-        <div class="info">
-          <p class="name" id="row-led"><a href="#led-scroller">LED Scroller</a></p>
-          <p class="what">A scrolling LED-style message that floats over PowerPoint.</p>
-          <p class="ticket"><span>v2.2</span><span>~72 MB</span><span>Windows 10/11</span></p>
-        </div>
-        <p class="for">Notices, Wi-Fi details, and nursery calls by check-in code.</p>
-        <div class="get">
-          <a class="btn btn-free" data-link="ledFree" href="https://github.com/Btimeay/led-scroller/releases/latest">Download Free</a>
-          <a class="btn btn-pro" data-link="ledPro" href="https://weemeng.gumroad.com/l/zbwbkl">Buy Pro · USD 10</a>
-        </div>
-      </article>
-    </div>
-    <ul class="strip">
-      <li><strong>Free to try.</strong></li>
-      <li>Pro is USD 10 per app, one time.</li>
-      <li>No subscription, no account.</li>
-      <li>Windows 10 or 11. Works offline.</li>
-    </ul>
-    <p class="boardnote">The board above is a demo. The real apps are shown below.</p>
-  </div>
-</section>
+      // Monitor Tabs
+      let activeTab = 'countdown';
+      const tabBtns = document.querySelectorAll('[data-monitor-tab]');
+      const panelCd = document.getElementById('panelCountdown');
+      const panelLed = document.getElementById('panelScroller');
+      const monitorStatus = document.getElementById('monitorStatus');
+      const monitorDot = document.getElementById('monitorDot');
 
-<!-- ============ Wansan COUNTDOWN ============ -->
-<section class="app" id="countdown" aria-labelledby="cd-h">
-  <div class="plate">
-    <div class="wrap">
-      <img src="img/icon-512.png" alt="" width="64" height="64">
-      <div>
-        <h2 id="cd-h">Wansan Countdown</h2>
-        <p>A big, clear countdown on the screen before things start.</p>
-      </div>
-    </div>
-  </div>
-  <div class="wrap appbody">
-    <div>
-      <figure class="shot">
-        <img src="img/countdown-fullscreen.png" alt="Wansan Countdown running full screen: Service starts in 09:56, with a small Wansan Countdown badge in the corner." width="1920" height="1080" loading="lazy">
-        <figcaption>The real app, full screen. This is the Free version, with the small badge.</figcaption>
-      </figure>
-      <div class="does">
-        <h3>What it does</h3>
-        <ul>
-          <li>Count down to a time, or for a number of minutes.</li>
-          <li>Full screen on the screen you choose.</li>
-          <li>Pro: floats over PowerPoint as a see-through strip or corner box.</li>
-          <li>Shortcuts: <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>C</kbd> start/stop, <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>P</kbd> pause.</li>
-        </ul>
-      </div>
-    </div>
-    <div>
-      <table class="fvp">
-        <caption>Free or Pro</caption>
-        <thead><tr><th scope="col">Free</th><th scope="col" class="pro">Pro · USD 10 once</th></tr></thead>
-        <tbody><tr>
-          <td><ul><li>Countdown to a time or for N minutes</li><li>One logo</li><li>Title</li><li>Message at zero</li><li>Optional beep</li><li>Full screen on the chosen screen</li><li>Wansan badge</li></ul></td>
-          <td><ul><li>Floats over PowerPoint as a see-through strip or corner box</li><li>Weekly schedule</li><li>Rotating messages</li><li>Colours, fonts and background</li><li>No badge</li></ul></td>
-        </tr></tbody>
-      </table>
-      <div class="getit">
-        <h3>Get Wansan Countdown</h3>
-        <div class="btns">
-          <a class="btn btn-free" data-link="countdownFree" href="https://github.com/Btimeay/mkw-countdown/releases/latest">Download Free</a>
-          <a class="btn btn-pro" data-link="countdownPro" href="https://weemeng.gumroad.com/l/teuff">Buy Pro · USD 10</a>
-        </div>
-        <ol class="steps">
-          <li>Download Free opens GitHub. Under <strong>Assets</strong>, click the .exe file (Wansan-Countdown-v&hellip;-Portable.exe, about 72 MB). Windows 10 or 11.</li>
-          <li>Windows may warn that the publisher is unknown (the app isn't code-signed yet). Click <strong>More info</strong>, then <strong>Run anyway</strong>.</li>
-        </ol>
-        <p class="small"><a href="https://github.com/Btimeay/mkw-countdown/releases" target="_blank" rel="noopener">Latest: v1.0.3</a></p>
-        <p class="small">Pro: USD 10 one time. No subscription, no account. One key = up to 3 of your own PCs.</p>
-      </div>
-    </div>
-  </div>
-</section>
+      tabBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeTab = btn.dataset.monitorTab;
+          tabBtns.forEach((b) => b.classList.toggle('active', b === btn));
+          if (activeTab === 'countdown') {
+            panelCd.classList.remove('hidden');
+            panelLed.classList.add('hidden');
+            monitorStatus.textContent = cdRunning ? 'RUNNING · COUNTDOWN' : 'STANDBY · COUNTDOWN';
+          } else {
+            panelCd.classList.add('hidden');
+            panelLed.classList.remove('hidden');
+            monitorStatus.textContent = ledPlaying ? 'RUNNING · LED SCROLLER' : 'PAUSED · LED SCROLLER';
+            resizeLed();
+          }
+        });
+      });
 
-<!-- ============ LED SCROLLER ============ -->
-<section class="app" id="led-scroller" aria-labelledby="led-h">
-  <div class="plate">
-    <div class="wrap">
-      <span class="noicon" aria-hidden="true"><svg viewBox="0 0 40 40"><g fill="#ff5a3c"><circle cx="8" cy="14" r="2.4"/><circle cx="14" cy="14" r="2.4"/><circle cx="20" cy="14" r="2.4"/><circle cx="26" cy="14" r="2.4"/><circle cx="32" cy="14" r="2.4"/><circle cx="8" cy="20" r="2.4"/><circle cx="20" cy="20" r="2.4"/><circle cx="32" cy="20" r="2.4"/><circle cx="8" cy="26" r="2.4"/><circle cx="14" cy="26" r="2.4"/><circle cx="20" cy="26" r="2.4"/><circle cx="26" cy="26" r="2.4"/><circle cx="32" cy="26" r="2.4"/></g><g fill="#3a1a14"><circle cx="14" cy="20" r="2.4"/><circle cx="26" cy="20" r="2.4"/></g></svg></span>
-      <div>
-        <h2 id="led-h">LED Scroller</h2>
-        <p>A scrolling LED-style message that floats over PowerPoint.</p>
-      </div>
-    </div>
-  </div>
-  <div class="wrap appbody">
-    <div>
-      <div class="slide" role="img" aria-label="Demo: a red LED-style message scrolling along the bottom of a PowerPoint-style slide. The message reads: Welcome! Wi-Fi: Guest, Parent of number 214, please come to the nursery.">
-        <div class="slide-content" aria-hidden="true">
-          <p class="s-title">Sunday Morning</p>
-          <ul><li>Welcome and notices</li><li>Songs</li><li>Talk</li></ul>
-        </div>
-        <span class="slide-label" aria-hidden="true">Your slide</span>
-        <div class="led" aria-hidden="true"><span class="led-text">Welcome! Wi-Fi: Guest &middot; Parent of #214, please come to the nursery</span></div>
-      </div>
-      <p class="demo-cap">Demo only. The real app runs on Windows.</p>
-      <div class="does">
-        <h3>What it does</h3>
-        <ul>
-          <li>Floats over PowerPoint.</li>
-          <li>Full screen or as a strip.</li>
-          <li>Portable .exe, no install.</li>
-          <li>Works offline. Pro needs internet once to activate.</li>
-        </ul>
-        <p class="note">Great for calling a parent to the nursery: show the child's check-in code, not their name. For churches running PowerPoint.</p>
-      </div>
-    </div>
-    <div>
-      <table class="fvp">
-        <caption>Free or Pro</caption>
-        <thead><tr><th scope="col">Free</th><th scope="col" class="pro">Pro · USD 10 once</th></tr></thead>
-        <tbody><tr>
-          <td><ul><li>One logo</li><li>Small watermark badge</li><li>Full screen or strip</li></ul></td>
-          <td><ul><li>Message playlist</li><li>Schedule</li><li>Up to 3 logos</li><li>Fonts and styles</li><li>No badge</li></ul></td>
-        </tr></tbody>
-      </table>
-      <div class="getit">
-        <h3>Get LED Scroller</h3>
-        <div class="btns">
-          <a class="btn btn-free" data-link="ledFree" href="https://github.com/Btimeay/led-scroller/releases/latest">Download Free</a>
-          <a class="btn btn-pro" data-link="ledPro" href="https://weemeng.gumroad.com/l/zbwbkl">Buy Pro · USD 10</a>
-        </div>
-        <ol class="steps">
-          <li>Download Free opens GitHub. Under <strong>Assets</strong>, click the .exe file (LED-Scroller-v&hellip;-Portable.exe, about 72 MB). Windows 10 or 11.</li>
-          <li>Windows may warn that the publisher is unknown (the app isn't code-signed yet). Click <strong>More info</strong>, then <strong>Run anyway</strong>.</li>
-        </ol>
-        <p class="small"><a href="https://github.com/Btimeay/led-scroller/releases" target="_blank" rel="noopener">Latest: v2.2</a></p>
-        <p class="small">Pro: USD 10 one time. No subscription, no account. One key = up to 3 of your own PCs.</p>
-      </div>
-    </div>
-  </div>
-</section>
+      // Countdown engine
+      let cdInitial = 300, cdLeft = 300, cdRunning = false, cdInt = null;
+      const cdDigits = document.getElementById('cdDigits');
+      const cdStartPause = document.getElementById('cdStartPause');
+      const cdReset = document.getElementById('cdReset');
+      const cdMsgIn = document.getElementById('cdMsgIn');
+      const cdMsgOut = document.getElementById('cdMsgOut');
+      const cdScreen = document.getElementById('cdScreen');
+      const cdSub = document.getElementById('cdSub');
 
-<!-- ============ FREE BROWSER TOOLS ============ -->
-<section class="band" id="free-tools" aria-labelledby="free-h">
-  <div class="wrap" id="obs">
-    <h2 id="free-h">Free tools, right in your browser</h2>
-    <p class="freelede">Nothing to install and no account.</p>
-    <div class="obsrow freerow">
-      <div>
-        <h3>Class Board</h3>
-        <p>For teachers: instructions, timer, noise meter, name picker and random groups on one screen. Keep a list for each class. A daily schedule changes the screen for you. You can save it as one file and use it offline.</p>
-      </div>
-      <a class="btn btn-pro" href="class-board/index.html">Open Class Board</a>
-    </div>
-    <div class="obsrow freerow">
-      <div>
-        <h3>Lucky Draw</h3>
-        <p>For annual dinners and events: paste your guest list, add the prizes, and draw winners on the big screen.</p>
-      </div>
-      <a class="btn btn-pro" href="lucky-draw/index.html">Open Lucky Draw</a>
-    </div>
-    <div class="obsrow freerow">
-      <div>
-        <h3>Guest Desk</h3>
-        <p>For dinners and events: guests type their name on an iPad or laptop and see their table number. See who has arrived, then copy the names into Lucky Draw.</p>
-      </div>
-      <a class="btn btn-pro" href="guest-desk/index.html">Open Guest Desk</a>
-    </div>
-    <div class="obsrow freerow">
-      <div>
-        <h3>People Count</h3>
-        <p>For ushers: count adults, youth and children with big buttons on your phone. Keep a record of each service and copy it to Excel.</p>
-      </div>
-      <a class="btn btn-pro" href="people-count/index.html">Open People Count</a>
-    </div>
-    <div class="obsrow freerow">
-      <div>
-        <h3>LED Scroller for OBS</h3>
-        <p>Add an LED ticker with your logo to your livestream.</p>
-      </div>
-      <a class="btn btn-pro" href="obs/index.html">Make your OBS ticker</a>
-    </div>
-  </div>
-</section>
+      const fmt = (s) => `${String(Math.floor(Math.max(0, s) / 60)).padStart(2, '0')}:${String(Math.max(0, s) % 60).padStart(2, '0')}`;
+      function stopCd() {
+        clearInterval(cdInt); cdInt = null; cdRunning = false;
+        cdStartPause.textContent = 'Start';
+        monitorDot.classList.remove('live-dot');
+        if (activeTab === 'countdown') monitorStatus.textContent = 'STANDBY · COUNTDOWN';
+      }
+      cdStartPause.addEventListener('click', () => {
+        if (cdRunning) { stopCd(); }
+        else {
+          if (cdLeft <= 0) cdLeft = cdInitial;
+          cdRunning = true; cdStartPause.textContent = 'Pause';
+          monitorDot.classList.add('live-dot');
+          monitorStatus.textContent = 'RUNNING · COUNTDOWN';
+          clearInterval(cdInt);
+          cdInt = setInterval(() => {
+            if (cdLeft > 0) { cdLeft--; cdDigits.textContent = fmt(cdLeft); }
+            else { stopCd(); cdMsgOut.textContent = 'TIME TO BEGIN'; }
+          }, 1000);
+        }
+      });
+      cdReset.addEventListener('click', () => {
+        stopCd(); cdLeft = cdInitial; cdDigits.textContent = fmt(cdLeft);
+        cdMsgOut.textContent = cdMsgIn.value.trim().toUpperCase() || 'SERVICE BEGINS SHORTLY';
+      });
+      document.querySelectorAll('.cd-preset').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          stopCd();
+          cdInitial = parseInt(btn.dataset.preset, 10);
+          cdLeft = cdInitial; cdDigits.textContent = fmt(cdLeft);
+          document.querySelectorAll('.cd-preset').forEach((b) => {
+            b.className = 'cd-preset px-2.5 py-1 rounded-full font-mono-clean text-[11px] text-[#5a5e56] hover:text-[#1f332b] cursor-pointer';
+          });
+          btn.className = 'cd-preset px-2.5 py-1 rounded-full font-mono-clean text-[11px] bg-[#1f332b] text-[#faf9f6] cursor-pointer';
+        });
+      });
+      cdMsgIn.addEventListener('input', () => {
+        cdMsgOut.textContent = cdMsgIn.value.trim().toUpperCase() || 'READY';
+      });
+      document.querySelectorAll('.cd-look').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const look = btn.dataset.look;
+          document.querySelectorAll('.cd-look').forEach((b) => {
+            b.className = 'cd-look px-3 py-1 rounded-full border border-[#d6d1c6] text-[#5a5e56] hover:border-[#1f332b] cursor-pointer';
+          });
+          btn.className = 'cd-look px-3 py-1 rounded-full border border-[#1f332b] bg-[#1f332b] text-[#faf9f6] cursor-pointer';
+          cdScreen.classList.remove('cd-screen-pine', 'cd-screen-charcoal', 'cd-screen-paper');
+          if (look === 'pine') {
+            cdScreen.classList.add('cd-screen-pine');
+            cdMsgOut.style.color = '#e9a23b';
+            cdSub.style.color = '#b8cbc1';
+          } else if (look === 'charcoal') {
+            cdScreen.classList.add('cd-screen-charcoal');
+            cdMsgOut.style.color = '#e06748';
+            cdSub.style.color = '#a6a39a';
+          } else {
+            cdScreen.classList.add('cd-screen-paper');
+            cdMsgOut.style.color = '#c45c3e';
+            cdSub.style.color = '#5a5e56';
+          }
+        });
+      });
 
-<!-- ============ WHO IT'S FOR ============ -->
-<section class="who on-sign" aria-labelledby="who-h">
-  <div class="wrap">
-    <h2 class="secth" id="who-h">Who it's for</h2>
-    <dl class="dest">
-      <div><dt>Churches</dt><dd>Nursery calls on the screen. A countdown before the service.</dd></div>
-      <div><dt>Schools</dt><dd>Notices in assemblies. A clear exam timer.</dd></div>
-      <div><dt>Events</dt><dd>"Doors open" messages. A countdown to the next session.</dd></div>
-    </dl>
-  </div>
-</section>
+      // LED Scroller canvas
+      const ledCanvas = document.getElementById('ledCanvas');
+      const ledCtx = ledCanvas.getContext('2d');
+      const ledTextIn = document.getElementById('ledTextIn');
+      const ledSpeed = document.getElementById('ledSpeed');
+      const ledSpeedText = document.getElementById('ledSpeedText');
+      const ledToggle = document.getElementById('ledToggle');
+      const off = document.createElement('canvas');
+      const offCtx = off.getContext('2d');
+      let ledColor = '#e9a23b', ledSpd = 2.2, ledPlaying = true, offset = 0, cols = [], lastStr = '';
+      const rows = 15;
 
-<!-- ============ FAQ ============ -->
-<section class="band" id="faq" aria-labelledby="faq-h">
-  <div class="wrap"><div class="faq">
-    <h2 class="secth" id="faq-h">Questions</h2>
-    <details>
-      <summary>Is it Windows only?</summary>
-      <p>Yes. Both apps are Windows .exe files.</p>
-    </details>
-    <details>
-      <summary>Windows says "Unknown publisher". Is that OK?</summary>
-      <p>Windows shows this warning for new apps that are not signed with a paid code-signing certificate. To run it, click <strong>More info</strong>, then <strong>Run anyway</strong>.</p>
-    </details>
-    <details>
-      <summary>Do I need internet?</summary>
-      <p>No. Both apps work offline. Pro needs internet once, to activate your key. After that it never checks again.</p>
-    </details>
-    <details>
-      <summary>Can I use one key on several PCs?</summary>
-      <p>Yes, up to 3 PCs that you or your organisation own. Each buyer needs their own key.</p>
-    </details>
-    <details>
-      <summary>Is there a subscription or account?</summary>
-      <p>No. Pro is USD 10 each, one time. No subscription, no account.</p>
-    </details>
-    <details>
-      <summary>Can I get a refund?</summary>
-      <p>Yes. If Pro isn't right for you, email us within 7 days of buying and we'll refund you. You can try the Free version first.</p>
-    </details>
-  </div></div>
-</section>
+      function resizeLed() {
+        const r = ledCanvas.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        ledCanvas.width = Math.floor(r.width * dpr);
+        ledCanvas.height = Math.floor(r.height * dpr);
+        ledCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      window.addEventListener('resize', () => { if (activeTab === 'scroller') resizeLed(); });
 
-<!-- ============ CLOSE ============ -->
-<section class="close on-sign" aria-labelledby="close-h">
-  <div class="wrap">
-    <h2 id="close-h">Try it free first.</h2>
-    <p class="sub">Download Free, put it on your screen, and buy Pro only if you want the extras.</p>
-    <div class="closerows">
-      <div class="closerow">
-        <b>Wansan Countdown</b>
-        <div class="btns">
-          <a class="btn btn-free" data-link="countdownFree" href="https://github.com/Btimeay/mkw-countdown/releases/latest">Download Free</a>
-          <a class="btn btn-pro" data-link="countdownPro" href="https://weemeng.gumroad.com/l/teuff">Buy Pro · USD 10</a>
-        </div>
-      </div>
-      <div class="closerow">
-        <b>LED Scroller</b>
-        <div class="btns">
-          <a class="btn btn-free" data-link="ledFree" href="https://github.com/Btimeay/led-scroller/releases/latest">Download Free</a>
-          <a class="btn btn-pro" data-link="ledPro" href="https://weemeng.gumroad.com/l/zbwbkl">Buy Pro · USD 10</a>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
+      document.querySelectorAll('.led-color').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          ledColor = btn.dataset.lcolor;
+          document.querySelectorAll('.led-color').forEach((b) => {
+            b.classList.remove('ring-2', 'ring-offset-2', 'ring-[#1f332b]');
+          });
+          btn.classList.add('ring-2', 'ring-offset-2', 'ring-[#1f332b]');
+        });
+      });
+      ledSpeed.addEventListener('input', () => {
+        ledSpd = parseFloat(ledSpeed.value);
+        ledSpeedText.textContent = `Speed: ${ledSpd.toFixed(1)}`;
+      });
+      ledToggle.addEventListener('click', () => {
+        ledPlaying = !ledPlaying;
+        ledToggle.textContent = ledPlaying ? 'Pause' : 'Play';
+        if (activeTab === 'scroller') monitorStatus.textContent = ledPlaying ? 'RUNNING · LED SCROLLER' : 'PAUSED · LED SCROLLER';
+      });
 
-</main>
+      function raster(txt) {
+        const m = (txt || 'WANSAN LED SCROLLER · ').toUpperCase();
+        offCtx.font = 'bold 13px "JetBrains Mono", monospace';
+        const w = Math.max(120, Math.ceil(offCtx.measureText(m).width) + 24);
+        off.width = w; off.height = rows;
+        offCtx.clearRect(0, 0, w, rows);
+        offCtx.fillStyle = '#fff';
+        offCtx.font = 'bold 13px "JetBrains Mono", monospace';
+        offCtx.textBaseline = 'middle';
+        offCtx.fillText(m, 4, rows / 2 + 0.5);
+        const px = offCtx.getImageData(0, 0, w, rows).data;
+        cols = [];
+        for (let x = 0; x < w; x++) {
+          const c = new Uint8Array(rows);
+          for (let y = 0; y < rows; y++) c[y] = px[(y * w + x) * 4 + 3] > 110 ? 1 : 0;
+          cols.push(c);
+        }
+        lastStr = m;
+      }
 
-<footer>
-  <div class="wrap">
-    <p><strong>Made by Wansan <span lang="zh">完善</span></strong></p>
-    <p>Contact: <a href="mailto:wansan1226@gmail.com">wansan1226@gmail.com</a></p>
-    <p>&copy; <span id="year">2026</span> Wansan</p>
-  </div>
-</footer>
+      function frame() {
+        if (activeTab === 'scroller') {
+          const r = ledCanvas.getBoundingClientRect();
+          if (r.width > 0 && r.height > 0) {
+            const cur = (ledTextIn.value || 'WANSAN LED SCROLLER · ').toUpperCase();
+            if (cur !== lastStr) raster(cur);
+            const pitch = r.height / rows;
+            const rad = Math.max(1.8, pitch * 0.34);
+            const vis = Math.ceil(r.width / pitch);
+            if (ledPlaying) offset = (offset + ledSpd * 0.22) % cols.length;
+            ledCtx.fillStyle = '#0e1814';
+            ledCtx.fillRect(0, 0, r.width, r.height);
+            const sc = Math.floor(offset);
+            const frac = (offset - sc) * pitch;
+            for (let c = -1; c <= vis; c++) {
+              const col = cols[((sc + c) % cols.length + cols.length) % cols.length];
+              const cx = c * pitch - frac + pitch * 0.5;
+              for (let y = 0; y < rows; y++) {
+                ledCtx.beginPath();
+                ledCtx.arc(cx, y * pitch + pitch * 0.5, rad, 0, Math.PI * 2);
+                ledCtx.fillStyle = col && col[y] ? ledColor : '#1c2d26';
+                ledCtx.fill();
+              }
+            }
+          }
+        }
+        requestAnimationFrame(frame);
+      }
+      raster(ledTextIn.value);
+      requestAnimationFrame(frame);
 
-<script>
-(function () {
-  // Fill every shop button from LINKS (top of file).
-  var links = document.querySelectorAll("a[data-link]");
-  for (var i = 0; i < links.length; i++) {
-    var url = LINKS[links[i].getAttribute("data-link")];
-    if (url) { links[i].href = url; links[i].target = "_blank"; links[i].rel = "noopener"; }
-  }
-  document.getElementById("year").textContent = new Date().getFullYear();
+      // Tools ledger expand + filter
+      document.querySelectorAll('.tool-toggle').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const row = btn.closest('.tool-row');
+          const open = !row.classList.contains('open');
+          document.querySelectorAll('.tool-row').forEach((r) => r.classList.remove('open'));
+          if (open) row.classList.add('open');
+        });
+      });
+      document.querySelectorAll('[data-filter]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const f = btn.dataset.filter;
+          document.querySelectorAll('[data-filter]').forEach((b) => b.classList.toggle('active', b === btn));
+          document.querySelectorAll('.tool-row').forEach((row) => {
+            row.style.display = (f === 'all' || row.dataset.cat === f) ? '' : 'none';
+          });
+        });
+      });
 
-  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
-
-  // ---- Split-flap cells ----
-  function makeCell(parent) {
-    var c = document.createElement("span");
-    c.className = "cell";
-    c.innerHTML = '<span class="half top"><span></span></span><span class="half bot"><span></span></span>' +
-                  '<span class="leaf ltop"><span></span></span><span class="leaf lbot"><span></span></span>';
-    c._ch = " ";
-    parent.appendChild(c);
-    return c;
-  }
-  function paint(c, part, ch) { c.querySelector("." + part + " > span").textContent = ch === " " ? " " : ch; }
-  function setNow(c, ch) { ["top", "bot", "ltop", "lbot"].forEach(function (p) { paint(c, p, ch); }); c._ch = ch; }
-  function flip(c, ch, delay) {
-    if (c._ch === ch) return;
-    if (reduce.matches || !c.animate) { setNow(c, ch); return; }
-    var old = c._ch; c._ch = ch;
-    var lt = c.querySelector(".ltop"), lb = c.querySelector(".lbot");
-    setTimeout(function () {
-      if (c._ch !== ch) return;
-      paint(c, "top", ch); paint(c, "bot", old); paint(c, "ltop", old); paint(c, "lbot", ch);
-      var a = lt.animate([{ transform: "rotateX(0deg)" }, { transform: "rotateX(-90deg)" }], { duration: 110, easing: "ease-in", fill: "forwards" });
-      var b = lb.animate([{ transform: "rotateX(90deg)" }, { transform: "rotateX(0deg)" }], { duration: 130, delay: 110, easing: "cubic-bezier(.16,1,.3,1)", fill: "forwards" });
-      // Land the cell by the clock, so a throttled or hidden tab never leaves it half drawn.
-      setTimeout(function () { if (c._ch === ch) setNow(c, ch); a.cancel(); b.cancel(); }, 260);
-    }, delay || 0);
-  }
-
-  // ---- Countdown row ----
-  var LABELS = ["Service starts in", "Doors open in", "Exam ends in"];
-  var WIDTH = 17;
-  var labelEl = document.getElementById("cd-label");
-  var clockEl = document.getElementById("cd-clock");
-  var labelCells = [], clockCells = [];
-  for (var i = 0; i < WIDTH; i++) labelCells.push(makeCell(labelEl));
-  for (var d = 0; d < 4; d++) {
-    if (d === 2) { var col = document.createElement("span"); col.className = "colon"; col.innerHTML = "<i></i><i></i>"; clockEl.appendChild(col); }
-    clockCells.push(makeCell(clockEl));
-  }
-  function pad(t) { t = t.toUpperCase(); while (t.length < WIDTH) t += " "; return t; }
-  function showLabel(n) {
-    var t = pad(LABELS[n]);
-    for (var i = 0; i < WIDTH; i++) flip(labelCells[i], t.charAt(i), i * 40);
-  }
-  var START = 299, left = START;
-  function clockText() { var m = Math.floor(left / 60), s = left % 60; return (m < 10 ? "0" : "") + m + (s < 10 ? "0" : "") + s; }
-  function showClock() { var t = clockText(); for (var i = 0; i < 4; i++) flip(clockCells[i], t.charAt(i)); }
-  // The board is already showing real values when the page appears; flips start from there.
-  labelCells.forEach(function (c, i) { setNow(c, pad(LABELS[0]).charAt(i)); });
-  (function () { var t = clockText(); clockCells.forEach(function (c, i) { setNow(c, t.charAt(i)); }); })();
-
-  var tickTimer = null, labelTimer = null, labelN = 0;
-  function stop() { clearInterval(tickTimer); clearInterval(labelTimer); tickTimer = labelTimer = null; }
-  function start() {
-    stop();
-    if (reduce.matches) {
-      left = START; labelN = 0;
-      labelCells.forEach(function (c, i) { setNow(c, pad(LABELS[0]).charAt(i)); });
-      var t = clockText(); clockCells.forEach(function (c, i) { setNow(c, t.charAt(i)); });
-      return;
-    }
-    tickTimer = setInterval(function () { left = left > 0 ? left - 1 : START; showClock(); }, 1000);
-    labelTimer = setInterval(function () { labelN = (labelN + 1) % LABELS.length; showLabel(labelN); }, 7000);
-  }
-  if (reduce.addEventListener) reduce.addEventListener("change", start);
-  else if (reduce.addListener) reduce.addListener(start);
-  // Pause while the tab is hidden.
-  document.addEventListener("visibilitychange", function () { if (document.hidden) stop(); else start(); });
-  start();
-})();
-</script>
+      // FAQ accordion
+      document.querySelectorAll('.faq-trigger').forEach((btn) => {
+        btn.addEventListener('click', () => btn.closest('.faq-item').classList.toggle('open'));
+      });
+    })();
+  </script>
 </body>
 </html>
