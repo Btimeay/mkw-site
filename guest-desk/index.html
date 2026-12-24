@@ -110,7 +110,10 @@ label{font-weight:700;display:block;margin:0 0 6px}
 #seat.plan #where{flex-wrap:wrap}
 #seat.plan #pic{width:clamp(120px,17vh,180px)}
 #seat.plan #pic .me{font-size:14px;width:28%;height:28%}#seat.plan #pic .top{font-size:26px}
-@media(orientation:portrait),(max-width:699px){#seat.plan{padding:clamp(16px,3vw,32px);gap:12px}#seat.plan .row{position:sticky;bottom:0;background:var(--card);padding:8px 0;width:100%}}
+@media(orientation:portrait),(max-width:699px){#seat.plan{padding:clamp(16px,3vw,32px);gap:12px}}
+/* very long names: first smaller text, then the buttons stay at the bottom of the screen */
+#seat.plan.tight{gap:8px}#seat.plan.tight #pic{display:none}#seat.plan.tight h2{font-size:20px}#seat.plan.tight #where #table.long{font-size:26px}#seat.plan.tight #chairNo{font-size:24px!important}#seat.plan.tight p:not(#chairNo){font-size:15px}
+#seat.plan.pin .row{position:fixed;left:0;right:0;bottom:0;z-index:2;background:var(--card);padding:10px;border-top:2px solid #c3d2cb}#guest:has(#seat.plan.pin){padding-bottom:84px}
 @media(min-width:700px) and (orientation:landscape){#seat.plan{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);column-gap:clamp(18px,3vw,40px);row-gap:12px;padding:24px;align-content:center}
 #seat.plan{grid-template-rows:1fr auto auto auto 1fr}#seat.plan>*{grid-column:2}#seat.plan>h2{grid-row:1;align-self:end}#seat.plan #where{grid-row:2}#seat.plan #extra{grid-row:3}#seat.plan #extra+p{grid-row:4}#seat.plan .row{grid-row:5;align-self:start}
 #seat.plan #hall{--mh:calc(100vh - 150px);grid-column:1;grid-row:1/span 5;align-self:center}
@@ -154,7 +157,7 @@ dialog form{display:grid;gap:14px}
 <div><label for="title">Event name</label><input type="text" id="title" maxlength="80"></div>
 <div><label for="names">Guest list: name, table, chair number, note</label><textarea id="names" rows="12" spellcheck="false" placeholder="Aisyah Rahman, 7, 1&#10;Lim Wei Jian, 7, 2, Finance team"></textarea></div>
 <p class="n">Copy the columns from Excel in that order and paste them here, without the heading row. Leave out the chair number if guests can sit anywhere at their table. The note helps when two guests have the same name.</p>
-<p class="n">New event? Press "Clear all arrivals" as well.</p>
+<p class="n">New event? Press "Clear all arrivals" as well, and replace or remove the floor plan if you added one.</p>
 <p class="n" id="cnt" role="status"></p><p class="n bad" id="miss"></p><p class="n bad" id="clash" role="status"></p>
 <div><label for="chairs">Chairs at each table</label><input type="text" id="chairs" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="10"></div>
 <p class="n">Used to draw empty chairs when your list has chair numbers.</p>
@@ -299,7 +302,7 @@ function picture(g){var p=$('pic'),k=tableKey(g);p.hidden=!g.table;p.replaceChil
  for(var i=0;i<n;i++){if(i===me)continue;var d=document.createElement('div');d.className='chair';at(d,i,n,40);p.append(d)}
  var m=document.createElement('div');m.className='me';m.textContent=initials(g.name);at(m,me,n,37);p.append(m)}
 /* one long word as a table name is made smaller until it fits beside the picture */
-function fit(){var t=$('table'),z;t.style.cssText='';if($('seat').hidden)return;tips();t.style.overflowWrap='normal';z=parseFloat(getComputedStyle(t).fontSize);while(z>26&&t.scrollWidth>t.clientWidth)t.style.fontSize=(z-=3)+'px';t.style.overflowWrap=''}
+function fit(){var t=$('table'),z,c=$('seat').classList;t.style.cssText='';c.remove('tight','pin');if($('seat').hidden)return;if(c.contains('plan')){var low=function(){return Math.max($('ok').getBoundingClientRect().bottom,$('notme').getBoundingClientRect().bottom)+scrollY>innerHeight};if(low()){c.add('tight');if(low())c.add('pin')}}tips();t.style.overflowWrap='normal';z=parseFloat(getComputedStyle(t).fontSize);while(z>26&&t.scrollWidth>t.clientWidth)t.style.fontSize=(z-=3)+'px';t.style.overflowWrap=''}
 /* turning the iPad moves everything, so presses wait; a keyboard opening changes only the height */
 var wide=innerWidth;window.addEventListener('resize',function(){if(innerWidth!==wide){wide=innerWidth;moved()}fit()});if(document.fonts)document.fonts.ready.then(fit);
 function home(){moved();clearTimeout(timer);arrivedAt=0;hits=[];$('q').value='';$('hint').textContent='';$('hits').replaceChildren();$('seat').hidden=true;$('ask').hidden=false;if(s.open)$('q').focus()}
@@ -389,12 +392,12 @@ function draw(){if(s.open)return;var b=$('planBox');b.hidden=!plan;if(!plan)retu
  guests().forEach(function(g){if(!g.table)return;var k='$'+tableKey(g),t=by[k]||(by[k]={n:0,here:0});t.n++;if(on[g.id])t.here++});
  plan.m.forEach(function(m){if(m.t){var k='$'+mkey(m.t);dup[k]=(dup[k]||0)+1}});if(sel>=plan.m.length)sel=-1;
  e.replaceChildren.apply(e,[img].concat(plan.m.map(function(m,i){var k='$'+mkey(m.t),t=m.t&&by[k],x=document.createElement('button'),a=document.createElement('b');x.type='button';x.dataset.i=i;
-  x.className='mk'+(m.t?'':' new')+(t&&t.here===t.n?' all':'')+(i===sel?' sel':'')+(m.t&&dup[k]>1?' bad':'')+(m.t.length>3?' word':'');x.style.cssText='left:'+m.x*100+'%;top:'+m.y*100+'%;width:'+m.r*200+'%';
+  x.className='mk'+(m.t?'':' new')+(t&&t.here===t.n?' all':'')+(i===sel?' sel':'')+(m.t&&dup[k]>1?' bad':'')+(m.t.length>3?' word':'');x.style.cssText='left:'+m.x*100+'%;top:'+m.y*100+'%;width:'+m.r*200+'%';x.setAttribute('aria-pressed',i===sel);
   a.textContent=m.t||'?';x.append(a);if(t){var c=document.createElement('small');c.textContent=t.here+'/'+t.n;x.append(c)}
   x.setAttribute('aria-label',m.t?label(m.t)+(t?', '+t.here+' of '+t.n+' here':', nobody on the list')+'. Press to change':'Table without a number. Press to mark it');return x})));
  if(f!==undefined&&e.querySelector('[data-i="'+f+'"]'))e.querySelector('[data-i="'+f+'"]').focus({preventScroll:true});
  var n=upNext(),left=todo(),one=sel>=0;$('nextBox').hidden=$('addMk').hidden=one;$('selBox').hidden=$('selOk').hidden=$('selDel').hidden=!one;
- if(document.activeElement!==$('next'))$('next').value=n;if(one&&document.activeElement!==$('selName'))$('selName').value=plan.m[sel].t;$('undo').disabled=!past.length;
+ if(typing!=='next'&&$('next').value!==n)$('next').value=n;if(!one)boxFor=-1;else{if(boxFor!==sel){boxFor=sel;before=[JSON.stringify(plan.m),last]}if(typing!=='selName'&&$('selName').value!==plan.m[sel].t)$('selName').value=plan.m[sel].t}$('undo').disabled=!past.length;
  $('how').textContent=one?'Type the name or number of this table, or drag it to move it.':n?'Tap '+label(n)+' on the picture. Tap an empty spot if it has no circle. Drag a circle to move it (on a touch screen, tap it first). Circles still showing ? are not shown to guests.':tables().length&&!left.length?'Every table in your list is on the plan. Tap a circle to change it.':'Type the next table above, then tap it on the picture.';
  $('planMiss').textContent=[left.length&&(plan.m.some(function(m){return m.t}))?'Not on the plan yet: '+left.slice(0,12).map(label).join(', ')+(left.length>12?' and '+(left.length-12)+' more':'')+'.':'',Object.keys(dup).some(function(k){return dup[k]>1})?'Marked more than once: '+Object.keys(dup).filter(function(k){return dup[k]>1}).map(function(k){return label(plan.m.filter(function(m){return '$'+mkey(m.t)===k})[0].t)}).join(', ')+'.':''].filter(Boolean).join(' ');
  var none=tables().length?plan.m.filter(function(m){return m.t&&!by['$'+mkey(m.t)]}):[];$('planExtra').textContent=none.length?'On the plan, but nobody in your list sits there: '+none.slice(0,12).map(function(m){return label(m.t)}).join(', ')+(none.length>12?' and more':'')+'.':''}
@@ -407,19 +410,18 @@ $('edit').onpointerdown=function(e){var b=e.target.closest('.mk');drag=null;if(!
 $('edit').onpointermove=function(e){if(!drag)return;if(!drag.on&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8)return;drag.on=true;var m=plan.m[drag.i],p=spot(e);drag.to={x:Math.min(1,Math.max(0,m.x+p.x-drag.from.x)),y:Math.min(1,Math.max(0,m.y+p.y-drag.from.y))};drag.b.style.left=drag.to.x*100+'%';drag.b.style.top=drag.to.y*100+'%'};
 $('edit').onpointerup=function(){if(drag&&drag.on){var d=drag;change(function(){plan.m[d.i].x=d.to.x;plan.m[d.i].y=d.to.y});dropped=now()}drag=null};
 $('edit').onpointercancel=function(){if(drag&&drag.on)marks();drag=null};
-var dropped=-1e9,before=null;
+var dropped=-1e9,before=null,boxFor=-1,typing='';
 $('edit').onclick=function(e){if(now()-dropped<300||now()-slid<700||now()-shown<700)return;var b=e.target.closest('.mk');if(b){press(+b.dataset.i);return}
  if(sel>=0){sel=-1;marks();return}if(now()-quiet<700&&same===-2)return;same=-2;quiet=now();var p=spot(e),n=upNext(),q=size();change(function(){plan.m.push({x:p.x,y:p.y,r:q,t:n});if(n){last=n;want=null}else sel=plan.m.length-1});same=plan.m.length-1};
 $('edit').onkeydown=function(e){var b=e.target.closest('.mk'),d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!b||!d)return;e.preventDefault();var m=plan.m[+b.dataset.i];change(function(){m=plan.m[+b.dataset.i];m.x=Math.min(1,Math.max(0,m.x+d[0]*.01));m.y=Math.min(1,Math.max(0,m.y+d[1]*.01))})};
-$('next').oninput=function(){want=this.value.trim();marks()};
-$('selName').oninput=function(){var i=sel,t=this.value.trim();if(i<0)return;if(before){past.push(before);before=null}plan.m[i].t=t;last=t||last;keep();marks()};
-$('selName').onfocus=function(){before=sel>=0?[JSON.stringify(plan.m),last]:null};
+$('next').oninput=function(){want=this.value.trim();typing='next';marks();typing=''};
+$('selName').oninput=function(){var i=sel,t=this.value.trim();if(i<0)return;if(before){past.push(before);before=null}plan.m[i].t=t;last=t||last;keep();typing='selName';marks();typing=''};
 $('selName').onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();$('selOk').onclick()}};
 $('selOk').onclick=function(){var b=$('edit').querySelector('[data-i="'+sel+'"]');if(b)b.focus({preventScroll:true});sel=-1;marks();moved()};
 $('selDel').onclick=function(){var i=sel;if(i<0)return;change(function(){plan.m.splice(i,1);sel=-1});$('next').focus({preventScroll:true});moved()};
 $('undo').onclick=function(){if(!past.length)return;var o=past.pop();plan.m=JSON.parse(o[0]);last=o[1];sel=-1;want=null;keep();marks()};
 $('addMk').onclick=function(){tell('Added in the middle of the picture. Drag it, or use the arrow keys, to put it on its table.');var n=upNext(),q=size();var c=.5;while(c<.95&&plan.m.some(function(m){return Math.abs(m.x-c)<.02&&Math.abs(m.y-c)<.02}))c+=.05;change(function(){plan.m.push({x:c,y:c,r:q,t:n});if(n){last=n;want=null}});var b=$('edit').lastChild,t=b.getBoundingClientRect().top;b.focus();if(Math.abs(b.getBoundingClientRect().top-t)>1)moved()};
-var wipe=-1e9;$('planDel').onclick=function(){var gap=now()-wipe;if(gap<1000)return;if(gap>8000){wipe=now();tell('Press Remove the picture again to confirm. Its marked tables go too.');return}wipe=-1e9;plan=null;past=[];sel=-1;want=null;last='';keep();$('file').value='';tell('Floor plan removed.');$('planBox').hidden=true;moved()};
+var wipe=-1e9;$('planDel').onclick=function(){var gap=now()-wipe;if(gap<1000)return;if(gap>8000){wipe=now();tell('Press Remove the picture again to confirm. Its marked tables go too.');return}wipe=-1e9;fresh=null;$('swapBox').hidden=true;plan=null;past=[];sel=-1;want=null;last='';keep();$('file').value='';tell('Floor plan removed.');$('planBox').hidden=true;moved()};
 $('file').onchange=function(){if(this.files[0])take(this.files[0])};
 document.addEventListener('paste',function(e){if(s.open||!e.clipboardData||e.clipboardData.getData('text'))return;var f=Array.prototype.filter.call(e.clipboardData.files,function(x){return /^image\//.test(x.type)})[0];if(f){e.preventDefault();take(f)}});
 /* a new picture replaces the old one only after it has opened; its marks start again */
