@@ -1,24 +1,22 @@
-# Wansan shop site (formerly MKW)
+# Wansan 完善 — Shop Site
 
-Static files only: `index.html`, `img/`, `fonts/`. No build step, no server code, no tracking, no cookies.
+Static site for **Wansan 完善** (`https://btimeay.github.io/mkw-site/`): two portable Windows 10/11 screen apps and five free browser tools for churches, schools, and events.
 
-Before going live:
-- Change shop links in two places in `index.html`: the `LINKS` block near the top, and the matching button `href` (search for `data-link`).
-- Fill in the contact email (search for `TODO MK: contact email`).
-- Change the `og:image` meta to the full URL of `img/countdown-fullscreen.png` on your site (link previews need a full URL).
+## Structure
+- `index.html` — Main homepage (warm editorial pine-green design, live Countdown & LED Scroller preview, Free vs. Pro spec sheet, FAQ).
+- `img/hall-stage.jpg`, `img/front-desk.jpg` — Homepage editorial photography.
+- `img/favicon.png` — Site favicon (also used by `lucky-draw/`).
+- `class-board/` — Free browser tool: clock, timer, noise meter, voice levels, name picker & groups.
+- `lucky-draw/` — Free browser tool: event lucky draw with redraws & offline copy.
+- `guest-desk/` — Free browser tool: event check-in desk, search & offline save.
+- `people-count/` — Free browser tool: Adults/Youth/Children headcount tally with Excel copy.
+- `obs/` — Free browser tool: live LED ticker overlay builder for OBS Studio.
+- `DESIGN.md`, `PRODUCT.md`, `NOTES.md` — Design system, product facts, and release notes.
 
-To try it locally: double-click `index.html`.
+## Deployment
+Static files only—no build step, no server code, no tracking cookies. Deployed via **GitHub Pages** from branch `main`, folder `/ (root)`.
 
-## GitHub Pages
-1. Create a new public repository on GitHub (e.g. `mkw-site`).
-2. Upload everything in this folder (`index.html`, `img/`, `fonts/`) to the root of the repository.
-3. Go to Settings > Pages. Under "Build and deployment", pick "Deploy from a branch", branch `main`, folder `/ (root)`. Save.
-4. After a minute the site is at `https://<your-username>.github.io/mkw-site/`.
+Note: The repository name remains `mkw-site` to preserve existing links and GitHub Pages URLs.
 
-## Netlify Drop
-1. Go to https://app.netlify.com/drop.
-2. Drag this whole folder onto the page.
-3. Netlify gives you a URL straight away. Sign in (free) to keep the site and give it a nicer name.
-
-## Any web server
-Copy the whole folder (keep `img/` and `fonts/` next to `index.html`) into the server's web root, e.g. `public_html/` or `/var/www/html/`. Nothing else to set up.
+## Contact
+wansan1226@gmail.com
