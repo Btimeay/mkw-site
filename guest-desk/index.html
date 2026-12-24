@@ -110,7 +110,7 @@ label{font-weight:700;display:block;margin:0 0 6px}
 #seat.plan #where{flex-wrap:wrap}
 #seat.plan #pic{width:clamp(120px,17vh,180px)}
 #seat.plan #pic .me{font-size:14px;width:28%;height:28%}#seat.plan #pic .top{font-size:26px}
-@media(orientation:portrait){#seat.plan{padding:clamp(16px,3vw,32px);gap:12px}#seat.plan .row{position:sticky;bottom:0;background:var(--card);padding:8px 0;width:100%}}
+@media(orientation:portrait),(max-width:699px){#seat.plan{padding:clamp(16px,3vw,32px);gap:12px}#seat.plan .row{position:sticky;bottom:0;background:var(--card);padding:8px 0;width:100%}}
 @media(min-width:700px) and (orientation:landscape){#seat.plan{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);column-gap:clamp(18px,3vw,40px);row-gap:12px;padding:24px;align-content:center}
 #seat.plan{grid-template-rows:1fr auto auto auto 1fr}#seat.plan>*{grid-column:2}#seat.plan>h2{grid-row:1;align-self:end}#seat.plan #where{grid-row:2}#seat.plan #extra{grid-row:3}#seat.plan #extra+p{grid-row:4}#seat.plan .row{grid-row:5;align-self:start}
 #seat.plan #hall{--mh:calc(100vh - 150px);grid-column:1;grid-row:1/span 5;align-self:center}
@@ -126,7 +126,8 @@ label{font-weight:700;display:block;margin:0 0 6px}
 #edit .mk small{font:600 11px/1.1 var(--sans);margin-top:2px}
 #edit .mk b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #edit .mk.word b{font-size:11px}
-#edit .mk.new{background:rgba(255,255,255,.75);color:var(--ink);border:3px dashed #b0410e}
+#edit .mk.new{background:transparent;color:var(--ink);border:3px dashed #b0410e;place-content:start center}
+#edit .mk.new b{background:#fff;border-radius:0 0 6px 6px;padding:1px 5px;font-size:11px;color:#b0410e}
 #edit .mk.all{background:var(--warm);color:var(--ink);border-color:var(--ink)}
 #edit .mk.sel{touch-action:none;outline:4px solid var(--warm);outline-offset:2px}
 #edit .mk.bad{border:3px solid var(--bad)}
@@ -359,7 +360,7 @@ try{readPlan(localStorage.getItem(PKEY))}catch(e){}
 /* a plan that can't be stored must not leave an older one behind, or guests could see the wrong layout after a reload.
    room: leave free space, so check-ins can still be saved after a big picture */
 function savePlan(room){try{localStorage.removeItem(PKEY);if(!plan)return true;localStorage.setItem(PKEY,JSON.stringify(plan));if(room)localStorage.setItem(PKEY+'-room',new Array(300001).join('x'));localStorage.removeItem(PKEY+'-room');return true}catch(e){try{localStorage.removeItem(PKEY+'-room');localStorage.removeItem(PKEY)}catch(x){}return false}}
-function keep(){if(!savePlan())$('planMsg').textContent='This device could not store the floor plan. It works until this page is closed or reloaded, then it must be added again.'}
+function keep(){if(!savePlan())tell('This device could not store the floor plan. It works until this page is closed or reloaded, then it must be added again.')}
 function mkey(t){return tableKey({table:t})}
 /* guest screen: the plan with only this guest's table lit. Shown only when staff have marked that table */
 function hall(g){var h=$('hall'),l=plan&&g.table?plan.m.filter(function(m){return m.t&&mkey(m.t)===tableKey(g)}):[];h.replaceChildren();h.hidden=!l.length;$('seat').classList.toggle('plan',!!l.length);if(!l.length)return;
@@ -374,11 +375,14 @@ function tips(){var h=$('hall');if(h.hidden)return;var W=h.clientWidth,H=h.clien
 function tables(){var seen={},l=[];guests().forEach(function(g){if(!g.table)return;var k='$'+tableKey(g);if(!seen[k]){seen[k]=1;l.push(g.table)}});return l.sort(function(a,b){return a.localeCompare(b,undefined,{numeric:true})})}
 function todo(){var on={};plan.m.forEach(function(m){if(m.t)on['$'+mkey(m.t)]=1});return tables().filter(function(t){return !on['$'+mkey(t)]})}
 function upNext(){if(want!==null)return want;var l=todo();if(l.length)return l[0];if(tables().length)return '';if(/^\d+$/.test(last))return String(+last+1);if(last)return '';return String(plan.m.reduce(function(a,m){return /^\d{1,3}$/.test(m.t)?Math.max(a,+m.t):a},0)+1)}
-function change(f){past.push([JSON.stringify(plan.m),last]);if(past.length>50)past.shift();f();keep();marks()}
+function change(f){past.push([JSON.stringify(plan.m),last]);if(past.length>300)past.shift();f();keep();marks()}
 function name(i,t){change(function(){plan.m[i].t=t;last=t;want=null;sel=-1})}
 /* the picture must not move under the finger: if the words above it change height, the page scrolls by the same amount */
 var slid=-1e9;
-function marks(){var e=$('edit'),a=$('planBox').hidden||s.open?null:e.getBoundingClientRect().top;draw();if(a===null||$('planBox').hidden)return;var d=e.getBoundingClientRect().top-a;if(Math.abs(d)<1)return;scrollBy({top:d,behavior:'instant'});if(Math.abs(e.getBoundingClientRect().top-a)>=2)slid=now()}
+function marks(){steady(draw)}
+/* every message above the picture goes through here, for the same reason */
+function tell(t){steady(function(){$('planMsg').textContent=t})}
+function steady(f){var e=$('edit'),a=$('planBox').hidden||s.open?null:e.getBoundingClientRect().top;f();if(a===null||$('planBox').hidden)return;var d=e.getBoundingClientRect().top-a;if(Math.abs(d)<1)return;scrollBy({top:d,behavior:'instant'});if(Math.abs(e.getBoundingClientRect().top-a)>=2)slid=now()}
 function draw(){if(s.open)return;var b=$('planBox');b.hidden=!plan;if(!plan)return;
  var e=$('edit'),img=e.querySelector('img')||document.createElement('img');if(img.getAttribute('src')!==plan.img)img.src=plan.img;img.alt='Your floor plan';img.draggable=false;e.style.setProperty('--ar',plan.ar);
  var f=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.i:undefined,on=arrived(),by={},dup={};
@@ -412,24 +416,24 @@ $('selName').oninput=function(){var i=sel,t=this.value.trim();if(i<0)return;if(b
 $('selName').onfocus=function(){before=sel>=0?[JSON.stringify(plan.m),last]:null};
 $('selName').onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();$('selOk').onclick()}};
 $('selOk').onclick=function(){var b=$('edit').querySelector('[data-i="'+sel+'"]');if(b)b.focus({preventScroll:true});sel=-1;marks();moved()};
-$('selDel').onclick=function(){var i=sel;if(i<0)return;change(function(){plan.m.splice(i,1);sel=-1});moved()};
+$('selDel').onclick=function(){var i=sel;if(i<0)return;change(function(){plan.m.splice(i,1);sel=-1});$('next').focus({preventScroll:true});moved()};
 $('undo').onclick=function(){if(!past.length)return;var o=past.pop();plan.m=JSON.parse(o[0]);last=o[1];sel=-1;want=null;keep();marks()};
-$('addMk').onclick=function(){$('planMsg').textContent='Added in the middle of the picture. Drag it, or use the arrow keys, to put it on its table.';var n=upNext(),q=size();var c=.5;while(c<.95&&plan.m.some(function(m){return Math.abs(m.x-c)<.02&&Math.abs(m.y-c)<.02}))c+=.05;change(function(){plan.m.push({x:c,y:c,r:q,t:n});if(n){last=n;want=null}});var b=$('edit').lastChild;b.focus()};
-var wipe=-1e9;$('planDel').onclick=function(){var gap=now()-wipe;if(gap<1000)return;if(gap>8000){wipe=now();$('planMsg').textContent='Press Remove the picture again to confirm. Its marked tables go too.';return}wipe=-1e9;plan=null;past=[];sel=-1;want=null;last='';keep();$('file').value='';$('planMsg').textContent='Floor plan removed.';$('planBox').hidden=true;moved()};
+$('addMk').onclick=function(){tell('Added in the middle of the picture. Drag it, or use the arrow keys, to put it on its table.');var n=upNext(),q=size();var c=.5;while(c<.95&&plan.m.some(function(m){return Math.abs(m.x-c)<.02&&Math.abs(m.y-c)<.02}))c+=.05;change(function(){plan.m.push({x:c,y:c,r:q,t:n});if(n){last=n;want=null}});var b=$('edit').lastChild,t=b.getBoundingClientRect().top;b.focus();if(Math.abs(b.getBoundingClientRect().top-t)>1)moved()};
+var wipe=-1e9;$('planDel').onclick=function(){var gap=now()-wipe;if(gap<1000)return;if(gap>8000){wipe=now();tell('Press Remove the picture again to confirm. Its marked tables go too.');return}wipe=-1e9;plan=null;past=[];sel=-1;want=null;last='';keep();$('file').value='';tell('Floor plan removed.');$('planBox').hidden=true;moved()};
 $('file').onchange=function(){if(this.files[0])take(this.files[0])};
 document.addEventListener('paste',function(e){if(s.open||!e.clipboardData||e.clipboardData.getData('text'))return;var f=Array.prototype.filter.call(e.clipboardData.files,function(x){return /^image\//.test(x.type)})[0];if(f){e.preventDefault();take(f)}});
 /* a new picture replaces the old one only after it has opened; its marks start again */
-function take(f,yes){$('swapBox').hidden=true;if(!yes&&plan&&plan.m.some(function(m){return m.t})){fresh=f;$('file').value='';$('planMsg').textContent='The new picture replaces your floor plan and its marked tables.';$('swapBox').hidden=false;moved();return}fresh=null;
- var u=URL.createObjectURL(f),i=new Image();$('planMsg').textContent='Looking for tables...';
- i.onerror=function(){URL.revokeObjectURL(u);$('file').value='';$('planMsg').textContent='This page could not open that file. Use a PNG or JPG picture. For a PDF, open it and take a screenshot.'};
- i.onload=function(){setTimeout(function(){var w=i.naturalWidth,h=i.naturalHeight,old=plan,ok=false;if(!w||!h){i.onerror();return}if(w/h>5||h/w>5){URL.revokeObjectURL(u);$('file').value='';$('planMsg').textContent='That picture is too long and thin to show a hall. Crop it, or take a screenshot of the layout only.';return}
+function take(f,yes){$('swapBox').hidden=true;if(!yes&&plan&&plan.m.some(function(m){return m.t})){fresh=f;$('file').value='';tell('The new picture replaces your floor plan and its marked tables.');$('swapBox').hidden=false;moved();return}fresh=null;
+ var u=URL.createObjectURL(f),i=new Image();tell('Looking for tables...');
+ i.onerror=function(){URL.revokeObjectURL(u);$('file').value='';tell('This page could not open that file. Use a PNG or JPG picture. For a PDF, open it and take a screenshot.')};
+ i.onload=function(){setTimeout(function(){var w=i.naturalWidth,h=i.naturalHeight,old=plan,ok=false;if(!w||!h){i.onerror();return}if(w/h>5||h/w>5){URL.revokeObjectURL(u);$('file').value='';tell('That picture is too long and thin to show a hall. Crop it, or take a screenshot of the layout only.');return}
   function draw(max){var k=Math.min(1,max/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));var x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);return c}
   var small=draw(900),found=[];try{found=detect(small.getContext('2d').getImageData(0,0,small.width,small.height))}catch(e){}
   [[1600,.85],[1300,.75],[1000,.65]].some(function(z){plan={img:draw(z[0]).toDataURL('image/jpeg',z[1]),ar:w/h,m:found};return ok=savePlan(true)});
   URL.revokeObjectURL(u);past=[];sel=-1;want=null;last='';$('file').value='';marks();moved();
-  $('planMsg').textContent=(found.length?'Found '+found.length+' table'+(found.length>1?'s':'')+'. Check them: some may be missing or extra.':'No tables found by itself. Tap each table on the picture to add it.')+(ok?'':' This device could not store the picture. It works until this page is closed or reloaded, then it must be added again.')},30)};
+  tell((found.length?'Found '+found.length+' table'+(found.length>1?'s':'')+'. Check them: some may be missing or extra.':'No tables found by itself. Tap each table on the picture to add it.')+(ok?'':' This device could not store the picture. It works until this page is closed or reloaded, then it must be added again.'))},30)};
  i.src=u}
-var fresh=null;$('swapYes').onclick=function(){if(fresh)take(fresh,true);moved()};$('swapNo').onclick=function(){fresh=null;$('swapBox').hidden=true;$('planMsg').textContent='Your floor plan is unchanged.';moved()};
+var fresh=null;$('swapYes').onclick=function(){if(fresh)take(fresh,true);moved()};$('swapNo').onclick=function(){fresh=null;$('swapBox').hidden=true;tell('Your floor plan is unchanged.');moved()};
 /* finds round tables: every edge votes for the centre it could belong to, then each centre is checked for a full circle.
    Chairs are circles too, so the largest size that appears at least 3 times is taken as the table size */
 function detect(d){var W=d.width,H=d.height,N=W*H,p=d.data,g=new Float32Array(N),i,x,y;
@@ -474,7 +478,7 @@ $('names').oninput=function(){s.names=this.value;cache=live=null;if(s.names===s.
 $('names').onchange=finish;
 $('lostOk').onclick=function(){finish();s.lost=[];save();paint();moved()};
 /* the same page open in a second tab: take over its changes instead of overwriting them */
-window.addEventListener('storage',function(e){if(e.key===PKEY){if(!e.newValue&&localStorage.getItem(PKEY))return;readPlan(e.newValue);past=[];sel=-1;if(!s.open)marks();return}if(e.key!==KEY||!e.newValue)return;var open=s.open;read(e.newValue);s.open=open;cache=live=null;fill();$('gTitle').textContent='Welcome to '+(s.title.trim()||'our event');if(!open)paint();else if($('seat').hidden)search('refresh')});
+window.addEventListener('storage',function(e){if(e.key===PKEY){if(!e.newValue&&localStorage.getItem(PKEY))return;readPlan(e.newValue);past=[];sel=-1;drag=null;if(!s.open)marks();return}if(e.key!==KEY||!e.newValue)return;var open=s.open;read(e.newValue);s.open=open;cache=live=null;fill();$('gTitle').textContent='Welcome to '+(s.title.trim()||'our event');if(!open)paint();else if($('seat').hidden)search('refresh')});
 $('code').oninput=function(){s.code=this.value.trim();save()};
 $('chairs').oninput=function(){s.chairs=this.value.trim();save();map()};
 $('find').oninput=paint;$('mfind').oninput=map;$('seeMap').onclick=function(){$('mfind').value=$('find').value;clearTimeout(mapT);drawMap();$('room').scrollIntoView();$('roomT').focus({preventScroll:true});moved()};$('open').onclick=function(){view(true)};
