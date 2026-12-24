@@ -39,7 +39,20 @@ label{font-weight:700;display:block;margin:0 0 6px}
 #table{font:800 clamp(64px,14vw,170px)/1 var(--big);letter-spacing:-.02em;overflow-wrap:anywhere;max-width:100%}
 #table.long{font-size:clamp(36px,7vw,84px)}
 #seat .row{justify-content:center}
-#seat p{margin:0;font-size:clamp(17px,1.8vw,22px)}
+#seat p{margin:0;max-width:100%;overflow-wrap:anywhere;font-size:clamp(17px,1.8vw,22px)}
+#where{display:flex;flex-wrap:wrap;gap:clamp(10px,3vw,40px);align-items:center;justify-content:center;width:100%}
+#spot{flex:0 1 auto;display:grid;gap:8px;justify-items:center;max-width:100%}
+#where #table:not(.long){font-size:clamp(60px,9.5vw,122px)}
+#where #table.long{max-width:380px;font-size:clamp(34px,5.4vw,64px)}
+#chairNo{font:800 clamp(28px,4.6vw,54px)/1.05 var(--big)!important}
+/* laptops and iPads on their side: table and chair stay beside the picture, so the buttons are always in sight */
+@media(min-width:700px){#where{flex-wrap:nowrap}#where #table:not(.long){font-size:84px}}
+@media(min-width:700px) and (max-height:820px){#guest{padding-top:12px;padding-bottom:12px}#seat{padding:24px 40px;gap:12px}#seat h2{font-size:clamp(22px,2.7vw,34px)}#pic{width:220px}#where #table.long{font-size:44px}#seat #chairNo{font-size:40px!important}.foot{padding-top:8px}}
+#pic{position:relative;flex:none;width:clamp(170px,32vh,270px);aspect-ratio:1}
+#pic>*{position:absolute;transform:translate(-50%,-50%);border-radius:50%;display:grid;place-items:center}
+#pic .top{left:50%;top:50%;width:54%;height:54%;background:var(--bg);color:var(--card);font:800 clamp(26px,5vh,44px)/1 var(--big)}
+#pic .chair{width:11%;height:11%;background:#c3d2cb}
+#pic .me{width:25%;height:25%;background:var(--warm);color:var(--ink);font:800 clamp(17px,3vh,25px)/1 var(--big);border:3px solid var(--card)}
 .foot{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between;align-items:center;font-size:15px;padding-top:16px}
 .foot a{color:inherit;font-weight:700}
 .foot button{background:transparent;color:inherit;font-weight:500;text-decoration:underline}
@@ -55,7 +68,38 @@ label{font-weight:700;display:block;margin:0 0 6px}
 #list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:8px 4px;border-bottom:1px solid #cfd8d2;overflow-wrap:anywhere}
 #list small{color:var(--soft);display:block}
 #list button[aria-pressed=true]{background:var(--bg);color:#fff}
-#staff .foot{grid-column:1/-1}
+#staff .foot,#staff #room{grid-column:1/-1}
+#map{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:20px}
+#map>li{border:1px solid #cfd8d2;border-radius:12px;padding:10px;background:#fff}
+#map .t{position:relative;margin:auto;width:min(340px,100%);aspect-ratio:1}
+#map .c{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:36%;height:36%;border-radius:50%;background:var(--bg);color:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6px;font:800 17px/1.1 var(--big)}
+#map .c b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere;max-width:100%}
+#map .c small{font:600 13px/1.3 var(--sans);margin-top:3px}
+#map ul{list-style:none;margin:0;padding:0}
+#map .g{position:absolute;transform:translate(-50%,-50%);width:22%;display:grid;justify-items:center;gap:2px;font-size:12px;line-height:1.15;text-align:center}
+#map .g i{width:34px;height:34px;border-radius:50%;border:2px solid var(--bg);background:#fff;color:var(--bg);display:grid;place-items:center;position:relative;font:700 13px/1 var(--sans)}
+#map .g.in i{background:var(--bg);color:#fff}
+#map .g.in i::after{content:"\2713";position:absolute;right:-7px;top:-5px;width:17px;height:17px;border-radius:50%;background:var(--warm);color:var(--ink);font:800 12px/17px var(--sans);text-align:center}
+#map .g .no{position:absolute;left:-8px;top:-5px;min-width:17px;height:17px;padding:0 3px;border-radius:9px;background:#c3d2cb;color:var(--ink);font:800 11px/17px var(--sans)}
+#map .g.free i{border:2px dashed #6f8782;background:transparent;color:var(--soft)}
+#map .g.dup i{border:2px solid var(--bad);background:#fff;color:var(--bad)}
+#map .x{margin:12px 0 8px;font-weight:700}
+#map ul.off{display:flex;flex-wrap:wrap;gap:12px 6px;justify-content:center}
+#map .off .g{position:static;transform:none;width:66px}
+#map .g.hit i{outline:4px solid var(--warm);outline-offset:1px}
+#map .g.hit .w{font-weight:700}
+#map .g .w{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;max-width:100%}
+#map .big .t{aspect-ratio:auto;width:100%}
+#map .big .c{position:static;transform:none;width:116px;height:116px;margin:0 auto 14px}
+#map .big ul{display:flex;flex-wrap:wrap;gap:12px 6px;justify-content:center}
+#map .big .g{position:static;transform:none;width:66px}
+#map .g.wide .w{font-size:10.5px;letter-spacing:-.02em}
+@media(max-width:385px){#map .nine .t{aspect-ratio:auto;width:100%}
+#map .nine .c{position:static;transform:none;width:116px;height:116px;margin:0 auto 14px}
+#map .nine ul{display:flex;flex-wrap:wrap;gap:12px 6px;justify-content:center}
+#map .nine .g{position:static;transform:none;width:66px}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#staff :focus-visible,#seat :focus-visible,dialog :focus-visible{outline-color:var(--bg)}
 dialog{border:0;border-radius:12px;padding:24px;width:min(380px,calc(100vw - 32px));color:var(--ink)}
 dialog::backdrop{background:rgba(5,20,19,.7)}
 dialog form{display:grid;gap:14px}
@@ -65,23 +109,29 @@ dialog form{display:grid;gap:14px}
 <p id="warn" role="alert" hidden></p>
 <main id="guest">
 <div id="ask"><h1 id="gTitle"></h1><div><label for="q">Type your name to find your table</label><input id="q" type="text" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" maxlength="80"></div><p id="hint" role="status"></p><div id="hits"></div></div>
-<div id="seat" tabindex="-1" hidden><h2 id="hello"></h2><div id="table"></div><p id="extra"></p><p>You are checked in. Enjoy the event!</p><div class="row"><button class="go" id="ok">Done</button><button id="notme">That is not me</button></div></div>
-<div class="foot"><span>Free from <a href="https://btimeay.github.io/mkw-site/">Wansan <span lang="zh">完善</span></a></span><button id="toStaff">Staff</button></div>
+<div id="seat" tabindex="-1" hidden><h2 id="hello"></h2><div id="where"><div id="pic" aria-hidden="true"></div><div id="spot"><div id="table"></div><p id="chairNo" hidden></p></div></div><p id="extra"></p><p>You are checked in. Enjoy the event!</p><div class="row"><button class="go" id="ok">Done</button><button id="notme">That is not me</button></div></div>
+<div class="foot"><span>Free from Wansan <span lang="zh">完善</span></span><button id="toStaff">Staff</button></div>
 </main>
 <main id="staff" hidden><div>
 <h1>Guest Desk</h1>
 <section><h2>1. Your event</h2>
 <div><label for="title">Event name</label><input type="text" id="title" maxlength="80"></div>
-<div><label for="names">Guest list: name, table, and a note if you want one</label><textarea id="names" rows="12" spellcheck="false" placeholder="Aisyah Rahman, 7&#10;Lim Wei Jian, 12, Finance team"></textarea></div>
-<p class="n">Copy two or three columns from Excel and paste them here, without the heading row. The note helps when two guests have the same name.</p>
-<p class="n" id="cnt" role="status"></p><p class="n bad" id="miss"></p>
+<div><label for="names">Guest list: name, table, chair number, note</label><textarea id="names" rows="12" spellcheck="false" placeholder="Aisyah Rahman, 7, 1&#10;Lim Wei Jian, 7, 2, Finance team"></textarea></div>
+<p class="n">Copy the columns from Excel in that order and paste them here, without the heading row. Leave out the chair number if guests can sit anywhere at their table. The note helps when two guests have the same name.</p>
+<p class="n">New event? Press "Clear all arrivals" as well.</p>
+<p class="n" id="cnt" role="status"></p><p class="n bad" id="miss"></p><p class="n bad" id="clash" role="status"></p>
+<div><label for="chairs">Chairs at each table</label><input type="text" id="chairs" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="10"></div>
+<p class="n">Used to draw empty chairs when your list has chair numbers.</p>
 <div><label for="code">Staff code (optional)</label><input type="text" id="code" inputmode="numeric" maxlength="12" autocomplete="off"></div>
 <p class="n">Keeps curious guests out of this page. It is not strong security. Forgot it? Add #staff to the end of the web address and reload.</p>
 <div class="row"><button class="go" id="open">Open for guests</button></div>
 </section>
 <section><h2>2. Who is here</h2>
 <p id="stat" style="margin:0;font:800 30px/1.1 var(--big)"></p>
+<p class="n" id="kept" role="status"></p>
+<div id="lostBox" hidden><p class="n bad" id="lost" role="status" tabindex="0" style="max-height:190px;overflow:auto"></p><div class="row" style="margin-top:8px"><button id="lostOk">OK, hide this</button></div></div>
 <div><label for="find">Find a guest</label><input type="text" id="find" autocomplete="off"></div>
+<div class="row"><button id="seeMap">See the tables</button></div>
 <ul id="list"></ul><p class="n" id="more"></p>
 <div class="row"><button id="copyDraw">Copy arrived names for Lucky Draw</button><button id="copyAll">Copy full list for Excel</button><button id="clear">Clear all arrivals</button></div>
 <p class="n" id="msg" role="status"></p>
@@ -92,74 +142,198 @@ dialog form{display:grid;gap:14px}
 <p class="n">Open this page and paste the list on the day of the event, then keep the page open. After that it needs no internet.</p>
 <p class="n">On a laptop you can also save the page as one file. Your guest list is not inside that file.</p>
 <div class="row" id="off"><button id="dl">Save page for offline use</button></div></section>
+<section id="room"><h2 id="roomT" tabindex="-1">Tables</h2>
+<p class="n">Each icon is a guest. Filled with a tick means arrived. With chair numbers in your list, each guest is on their own chair: chair 1 is at the bottom, then clockwise. Tables with more than 10 chairs are shown in rows, and so are tables of 8 to 10 on small phones. If your list has no chair numbers, icons only show who is at the table.</p>
+<div style="max-width:420px"><label for="mfind">Find a guest or table</label><input type="text" id="mfind" autocomplete="off"></div>
+<p class="n" id="mmore" role="status"></p><ul id="map"></ul></section>
 <div class="foot"><span>Your guest list stays on this device. Nothing is uploaded.</span><span>Free from <a href="https://btimeay.github.io/mkw-site/">Wansan <span lang="zh">完善</span></a></span></div>
 </div></main>
 <dialog id="dlg" aria-labelledby="dlgT"><form id="codeForm"><h2 id="dlgT">Staff code</h2><input id="try" type="password" inputmode="numeric" autocomplete="off" aria-label="Staff code"><p class="n bad" id="wrong" role="alert"></p><div class="row"><button class="go">Open</button><button type="button" id="back">Back</button></div></form></dialog>
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)},KEY='wansan-guest-desk-1';
-var s={title:'Annual Dinner',names:'',code:'',here:{},open:false};
-try{var o=JSON.parse(localStorage.getItem(KEY));if(o&&typeof o==='object'){['title','names','code'].forEach(function(k){if(typeof o[k]==='string')s[k]=o[k]});if(o.here&&typeof o.here==='object'&&!Array.isArray(o.here))for(var k in o.here)if(typeof o.here[k]==='number')s.here[k]=o.here[k];s.open=o.open===true}}catch(e){}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(s));$('warn').hidden=true}catch(e){$('warn').textContent='Not saved on this device. Keep this page open, and copy the full list before you close it.';$('warn').hidden=false}}
-function norm(t){return t.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/['\u2019\u2018`.]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim()}
-/* tab columns from Excel, or commas when typed by hand */
-var cache=null;
-function guests(){if(cache)return cache;var seen={};
- cache=s.names.split(/\r?\n/).map(function(l){var c=l.split(l.indexOf('\t')>=0?'\t':',').map(function(x){return x.trim().replace(/^"(.*)"$/,'$1').replace(/""/g,'"')});return {name:c[0],table:c[1]||'',note:c.slice(2).filter(Boolean).join(', ')}}).filter(function(g){return g.name});
- cache.forEach(function(g){var k=g.name+'\n'+g.note;seen['$'+k]=(seen['$'+k]||0)+1;g.id=k+'\n'+seen['$'+k];g.key=norm(g.name)});return cache}
+/* here belongs to the rows of base, the list as it was when an edit was last finished; lost = arrived guests whose row has gone */
+var s={title:'Annual Dinner',names:'',code:'',chairs:'',here:{},lost:[],open:false};
+function read(j){var o;try{o=JSON.parse(j)}catch(e){}if(!o||typeof o!=='object')return;
+ ['title','names','code','chairs','base'].forEach(function(k){if(typeof o[k]==='string')s[k]=o[k]});s.here={};s.lost=[];
+ if(o.here&&typeof o.here==='object'&&!Array.isArray(o.here))for(var k in o.here)if(typeof o.here[k]==='number')s.here[k]=o.here[k];
+ if(Array.isArray(o.lost))s.lost=o.lost.filter(function(x){try{var c=JSON.parse(x.row);return typeof x.t==='number'&&c.length===3&&c.every(function(v){return typeof v==='string'})}catch(e){return false}});s.open=o.open===true}
+try{read(localStorage.getItem(KEY))}catch(e){}
+if(typeof s.base!=='string')s.base=s.names;
+function save(){var w=$('warn'),h=w.hidden;try{localStorage.setItem(KEY,JSON.stringify(s));w.hidden=true}catch(e){w.textContent='Not saved on this device. Keep this page open, and copy the full list before you close it.';w.hidden=false}if(w.hidden!==h)moved()}
+function norm(t){return t.normalize('NFD').replace(/(\p{Script=Latin})\p{M}+/gu,'$1').toLowerCase().replace(/[đøł]/g,function(c){return {'đ':'d','ø':'o','ł':'l'}[c]}).replace(/['\u2019\u2018`]/g,'').replace(/[^\p{L}\p{N}\p{M}]+/gu,' ').trim()}
+/* tab columns from Excel, or commas when typed by hand; "Tan, Mei Ling" in quotes is one name */
+function cells(l){var out=[],m,re=/\s*(?:"((?:[^"]|"")*)"\s*|([^,，]*))([,，]|$)/y;
+ if(l.indexOf('\t')>=0)return l.split('\t').map(function(x){x=x.trim();var q=/^"(.*)"$/.exec(x);return q?q[1].replace(/""/g,'"').trim():x});
+ do{m=re.exec(l);out.push((m[1]!==undefined?m[1].replace(/""/g,'"'):m[2]).trim())}while(m[3]);return out}
+function parse(text){var seen={};return text.split(/\r?\n/).map(function(l,i){var c=cells(l).map(function(x){return x.replace(/^'(?=[\s\"]*[=+\-@])/,'')});return {name:c[0],table:c[1]||'',note:c.slice(2).filter(Boolean).join(', '),nochair:c[2]==='',line:i}}).filter(function(g){return g.name}).map(function(g){var k=g.name+'\n'+g.note;seen['$'+k]=(seen['$'+k]||0)+1;g.id=k+'\n'+seen['$'+k];g.key=norm(g.name);g.row=JSON.stringify([g.name,g.table,g.note]);return g})}
+/* One rule for the whole page: for 0.7 seconds after anything appears, closes or moves, presses are ignored, so the
+   second tap of a double tap cannot land on what is now under the finger. Call moved() at every such change. */
+var shown=-1e9;
+function now(){return performance.now()}
+function moved(){shown=now()}
+document.addEventListener('click',function(e){if(now()-shown<700&&e.target.closest('button,a')){e.preventDefault();e.stopImmediatePropagation()}},true);
+/* a key held down presses a button once */
+document.addEventListener('keydown',function(e){if(e.repeat&&(e.key==='Enter'||e.key===' ')&&e.target.closest('button,a,#try'))e.preventDefault()},true);
+var cache=null,live=null;
+function guests(){if(cache)return cache;cache=parse(s.names);var own={};
+ cache.forEach(function(g){g.chair=chairOf(g);if(!g.chair)return;var k=tableKey(g)+'\n'+g.chair;if(own[k])g.clash=own[k].clash=true;else own[k]=g});return cache}
+/* a number from 1 to 60 straight after the table is the chair. It stays part of the note in the saved row, so arrivals are followed as before */
+/* a chair column left blank (nochair) means the number after it is a note */
+function chairOf(g){var m=g.table&&!g.nochair&&/^(\d{1,2})(?:, |$)/.exec(g.note),c=m?+m[1]:0;return c<=60?c:0}
+function rest(g){return chairOf(g)?g.note.replace(/^\d+(, )?/,''):g.note}
+function tag(g){var c=chairOf(g);return [c?'Chair '+c:'',rest(g)].filter(Boolean).join(', ')}
+/* how many chairs to draw: the staff setting, or more if the list uses a higher number; 0 when the table has no chair numbers */
+function chairs(l){var m=0;l.forEach(function(g){m=Math.max(m,g.chair)});var n=/^\d+$/.test(s.chairs)?+s.chairs:0;return m&&Math.min(60,Math.max(m,n||10))}
+
+/* Correcting the list must not lose arrivals or give them to someone else. Old rows are paired with new rows,
+   surest match first. An arrival with no sure match is never guessed: staff are told instead. */
+function near(a,b){var x=a.split(' '),y=b.split(' ');if(!a||!b)return false;
+ if(x.length!==y.length){var sh=x.length<y.length?x:y,lo=sh===x?y:x;return sh.every(function(w){return lo.indexOf(w)>=0})}
+ var d=x.map(function(w,i){return [w,y[i]]}).filter(function(p){return p[0]!==p[1]});return !d.length||(d.length===1&&edits(d[0][0],d[0][1])<=Math.floor(Math.max(d[0][0].length,d[0][1].length)/3))}
+function edits(a,b){var p=[],i,j,c;for(j=0;j<=b.length;j++)p[j]=j;for(i=1;i<=a.length;i++){c=[i];for(j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[b.length]}
+function follow(){var now=guests(),to={},used={},here={},kept=[],lost=[],many={};
+ /* arrivals whose row went missing earlier take part too, so a list that is cleared and pasted again gets them back */
+ var old=parse(s.base).map(function(g){g.t=s.here[g.id];return g}).concat(s.lost.map(function(x,i){var c=JSON.parse(x.row);return {name:c[0],table:c[1],note:c[2],key:norm(c[0]),row:x.row,id:'lost\n'+i,line:-1,t:x.t,dup:x.dup,nochair:x.nochair===true}}));
+ [old,now].forEach(function(l){var n={};l.forEach(function(g){var k='$'+g.key;n[k]=(n[k]||0)+1;if(n[k]>1||g.dup)many[k]=1})});
+ function pair(key,sure){var A={},B={};function put(m,g){var k='$'+key(g);(m[k]=m[k]||[]).push(g)}
+  old.forEach(function(g){if(!to[g.id])put(A,g)});now.forEach(function(g){if(!used[g.id])put(B,g)});
+  for(var k in A)if(B[k]&&(sure||(A[k].length===1&&B[k].length===1)))A[k].forEach(function(g,i){var y=B[k][i];
+   /* for a name used more than once, only a change on the same line is sure */
+   if(y&&(sure||!many['$'+g.key]||g.line===y.line)){to[g.id]=y;used[y.id]=1;if(g.t&&g.table!==y.table&&g.note!==y.note)kept.push([g,y])}})}
+ /* the saved row can't tell chair 2 from a note "2", so the chair is compared too */
+ pair(function(g){return g.row+chairOf(g)},true);
+ pair(function(g){return g.key+'\n'+norm(g.note)});
+ pair(function(g){return g.key});
+ var a=old.filter(function(g){return !to[g.id]}),b=now.filter(function(g){return !used[g.id]});
+ if(b.length<=50){/* the only row that changed, on its own line; a repeated name needs this, the same table is not enough */
+  var ok=function(x,y){var own=x.line===y.line&&a.length===1&&b.length===1;return (own||(x.table===y.table&&!many['$'+x.key]&&!many['$'+y.key]))&&near(x.key,y.key)};
+  a.forEach(function(x){if(!x.t)return;var c=b.filter(function(y){return ok(x,y)});if(c.length===1&&a.filter(function(z){return ok(z,c[0])}).length===1){to[x.id]=c[0];used[c[0].id]=1;kept.push([x,c[0]])}})}
+ old.forEach(function(g){if(!g.t)return;if(to[g.id])here[to[g.id].id]=g.t;else lost.push({row:g.row,t:g.t,dup:!!many['$'+g.key],nochair:g.nochair})});
+ return {here:here,lost:lost,kept:kept}}
+function full(g){var d=[g.table?label(g.table):'',tag(g)].filter(Boolean).join(', ');return g.name+(d?' ('+d+')':'')}
+function arrived(){return s.names===s.base?s.here:(live||(live=follow())).here}
+function finish(){if(s.names===s.base)return;arrived();var k=live.kept;s.here=live.here;s.lost=live.lost;s.base=s.names;live=null;save();
+ say(k)}
+/* also called while typing, so nothing moves under the click that ends the edit */
+function say(k){$('kept').textContent=k.length?'Arrival kept for '+k.map(function(p){return full(p[1])+', was '+full(p[0])}).join('; ')+'. If that is a different person, press Here next to the name to undo it.':''}
 function label(t){return !t?'Please ask our team':/^[\p{L}\p{N}]{1,3}$/u.test(t)?'Table '+t:t}
 /* every word typed must start a word of the name; Chinese, Japanese and Korean match anywhere */
 var CJK=/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
 function match(g,q){var w=g.key.split(' ');return q.split(' ').every(function(p){return CJK.test(p)?g.key.indexOf(p)>=0:w.some(function(x){return x.indexOf(p)===0})})||g.key.replace(/ /g,'').indexOf(q.replace(/ /g,''))===0}
 
 /* guest screen */
-var timer=0,current=null,was=false;
-function search(){clearTimeout(timer);var q=norm($('q').value),h=[],hint='';
- if($('q').value)timer=setTimeout(home,60000);
+var timer=0,arrivedAt=0,hits=[];
+function search(e){if(e!=='refresh')clearTimeout(timer);var q=norm($('q').value),h=[],hint='';
+ if($('q').value&&e!=='refresh')timer=setTimeout(home,60000);
  if(q&&(q.replace(/ /g,'').length>=3||CJK.test(q))){h=guests().filter(function(g){return match(g,q)});
   /* a complete short name such as "Li Na" must still be reachable in a long list */
-  if(h.length>6){var ex=h.filter(function(g){return g.key===q});h=ex.length&&ex.length<=6?ex:[];hint=h.length?'':'Keep typing your full name.'}
+  if(h.length>6){var ex=h.filter(function(g){return g.key===q});h=ex.length&&ex.length<=6?ex:[];hint=h.length?'':ex.length?'Several guests have this name. Please ask our team at the desk.':'Keep typing your full name.'}
   else hint=h.length?'Tap your name.':'We can\'t find that name. Check the spelling, or ask our team at the desk.'}
  else if(q){h=guests().filter(function(g){return g.key===q}).slice(0,6);hint=h.length?'Tap your name.':'Type at least 3 letters.'}
- $('hint').textContent=hint;$('hits').replaceChildren.apply($('hits'),h.map(function(g){var b=document.createElement('button');b.textContent=g.name;
-  var same=h.filter(function(x){return x.key===g.key}).length>1,n=g.note||(same?label(g.table):'');if(n){var m=document.createElement('small');m.textContent=n;b.append(m)}
+ hits=h;$('hint').textContent=hint;$('hits').replaceChildren.apply($('hits'),h.map(function(g){var b=document.createElement('button');b.textContent=g.name;
+  var same=h.filter(function(x){return x.key===g.key}).length>1,n=[same||!g.chair?tag(g):rest(g),same?label(g.table):''].filter(Boolean).join(', ');if(n){var m=document.createElement('small');m.textContent=n;b.append(m)}
   b.onclick=function(){sit(g)};return b}))}
-function sit(g){current=g;was=!!s.here[g.id];if(!was){s.here[g.id]=Date.now();save()}
- $('hello').textContent='Welcome, '+g.name;var t=label(g.table);$('table').textContent=t;$('table').className=t.length>9?'long':'';$('extra').textContent=g.note;$('extra').hidden=!g.note;
- $('ask').hidden=true;$('seat').hidden=false;$('seat').focus();clearTimeout(timer);timer=setTimeout(home,12000)}
-function home(){clearTimeout(timer);current=null;$('q').value='';$('hint').textContent='';$('hits').replaceChildren();$('seat').hidden=true;$('ask').hidden=false;if(s.open)$('q').focus()}
-$('q').oninput=search;$('q').onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();if(e.repeat)return;var b=$('hits').querySelectorAll('button');if(b.length===1)b[0].click()}};
-$('ok').onclick=home;$('notme').onclick=function(){if(current&&!was){delete s.here[current.id];save()}home()};
+function sit(g){finish();moved();arrivedAt=0;if(!s.here[g.id]){arrivedAt=s.here[g.id]=Date.now();save()}
+ picture(g);$('hello').textContent='Welcome, '+g.name;var t=label(g.table);$('table').textContent=t;$('table').className=t.length>9?'long':'';var x=rest(g);$('extra').textContent=x;$('extra').hidden=!x;$('chairNo').textContent=g.clash?'Please ask our team for your chair':'Chair '+g.chair;$('chairNo').hidden=!g.chair;
+ $('ask').hidden=true;$('seat').hidden=false;fit();$('seat').focus();clearTimeout(timer);timer=setTimeout(home,12000)}
+/* the letters on a guest's icon: first and last word, or the first character of a Chinese, Japanese or Korean name */
+function initials(n){var w=n.split(/\s+/).map(function(x){return x.replace(/^[^\p{L}\p{N}]+/u,'')}).filter(Boolean),a=w.length?Array.from(w[0])[0]:Array.from(n)[0];
+ return (w.length>1&&!CJK.test(a)?a+Array.from(w[w.length-1])[0]:a).toUpperCase()}
+function tableKey(g){return label(g.table).toLowerCase()}
+function at(el,i,n,r){var a=Math.PI/2+i*2*Math.PI/n;el.style.left=50+r*Math.cos(a)+'%';el.style.top=50+r*Math.sin(a)+'%'}
+/* other people at the table are plain dots: a guest must not learn who sits where */
+function picture(g){var p=$('pic'),k=tableKey(g);p.hidden=!g.table;p.replaceChildren();if(!g.table)return;
+ var l=guests().filter(function(x){return x.table&&tableKey(x)===k}),size=chairs(l),n=size||Math.min(12,l.length),me=size?g.chair-1:0,c=document.createElement('div');
+ if(size&&(size>20||!g.chair||g.clash)){p.hidden=true;return}
+ c.className='top';c.textContent=Array.from(g.table).length<=3?g.table:'';p.append(c);
+ for(var i=0;i<n;i++){if(i===me)continue;var d=document.createElement('div');d.className='chair';at(d,i,n,40);p.append(d)}
+ var m=document.createElement('div');m.className='me';m.textContent=initials(g.name);at(m,me,n,37);p.append(m)}
+/* one long word as a table name is made smaller until it fits beside the picture */
+function fit(){var t=$('table'),z;t.style.cssText='';if($('seat').hidden)return;t.style.overflowWrap='normal';z=parseFloat(getComputedStyle(t).fontSize);while(z>26&&t.scrollWidth>t.clientWidth)t.style.fontSize=(z-=3)+'px';t.style.overflowWrap=''}
+/* turning the iPad moves everything, so presses wait; a keyboard opening changes only the height */
+var wide=innerWidth;window.addEventListener('resize',function(){if(innerWidth!==wide){wide=innerWidth;moved()}fit()});if(document.fonts)document.fonts.ready.then(fit);
+function home(){moved();clearTimeout(timer);arrivedAt=0;hits=[];$('q').value='';$('hint').textContent='';$('hits').replaceChildren();$('seat').hidden=true;$('ask').hidden=false;if(s.open)$('q').focus()}
+$('q').oninput=search;$('q').onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();if(e.repeat)return;var q=norm(this.value),x=hits.filter(function(g){return g.key===q});if(x.length===1)sit(x[0])}};
+$('ok').onclick=home;/* undo only the check-in just made, found by its time, even if staff corrected the list in another tab meanwhile */
+$('notme').onclick=function(){if(arrivedAt){for(var k in s.here)if(s.here[k]===arrivedAt)delete s.here[k];s.lost=s.lost.filter(function(x){return x.t!==arrivedAt});cache=live=null;save()}home()};
 
 /* staff screen */
-function view(open){s.open=open;save();$('guest').hidden=!open;$('staff').hidden=open;$('gTitle').textContent='Welcome to '+(s.title.trim()||'our event');if(open)home();else{clearTimeout(timer);paint()}scrollTo(0,0)}
+function view(open){finish();s.open=open;save();try{sessionStorage.setItem(KEY,open?'guest':'staff')}catch(e){}if(open&&location.hash)try{history.replaceState(null,'',location.href.split('#')[0])}catch(e){}$('guest').hidden=!open;$('staff').hidden=open;$('gTitle').textContent='Welcome to '+(s.title.trim()||'our event');if(open)home();else{moved();clearTimeout(timer);paint()}scrollTo(0,0)}
+/* a double tap on one guest is one press; the next guest can be marked straight away */
+var tapped='',tappedAt=0;
 function time(t){return new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}
-function paint(){var g=guests(),here=g.filter(function(x){return s.here[x.id]}).length,no=g.filter(function(x){return !x.table});
+function paint(){var g=guests(),on=arrived(),gone=s.names===s.base?s.lost:live.lost,here=g.filter(function(x){return on[x.id]}).length,no=g.filter(function(x){return !x.table});
+ if(live&&s.names!==s.base)say(live.kept);
  $('cnt').textContent=g.length?g.length+' guest'+(g.length>1?'s':'')+' on the list':'Your list is empty.';
  $('miss').textContent=no.length?no.length+' without a table: '+no.slice(0,5).map(function(x){return x.name}).join(', ')+(no.length>5?' and more':'')+'. They will be told to ask your team.':'';
- $('stat').textContent=here+' of '+g.length+' arrived';$('open').disabled=!g.length;$('copyDraw').disabled=!here;$('copyAll').disabled=!g.length;$('clear').disabled=!Object.keys(s.here).length;
+ var cl=g.filter(function(x){return x.clash});$('clash').textContent=cl.length?'Same chair given twice: '+cl.slice(0,6).map(full).join(', ')+(cl.length>6?' and more':'')+'.':'';
+ $('stat').textContent=here+' of '+g.length+' arrived';$('open').disabled=!g.length;$('copyDraw').disabled=!here;$('copyAll').disabled=!g.length;$('clear').disabled=!here&&!gone.length;
+ $('lostBox').hidden=!gone.length;$('lost').textContent=gone.length?'Arrived, but no longer on the list: '+gone.map(function(x){var c=JSON.parse(x.row);return full({name:c[0],table:c[1],note:c[2],nochair:x.nochair===true})}).join(', ')+'. If you changed a name, find the new one below and press Mark here.':'';
  var q=norm($('find').value),f=q?g.filter(function(x){return match(x,q)||norm(x.table)===q}):g;
+ $('room').hidden=$('seeMap').hidden=!g.length;map();
  $('more').textContent=f.length>200?'Showing the first 200. Use Find to see the others.':q&&!f.length?'Nobody found.':'';
- $('list').replaceChildren.apply($('list'),f.slice(0,200).map(function(x){var l=document.createElement('li'),a=document.createElement('span'),m=document.createElement('small'),b=document.createElement('button');a.textContent=x.name;m.textContent=[x.table?label(x.table):'No table',x.note,s.here[x.id]?'arrived '+time(s.here[x.id]):''].filter(Boolean).join(', ');a.append(m);
-  var on=!!s.here[x.id];b.textContent=on?'Here':'Mark here';b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',x.name+(on?', here':', mark here'));b.onclick=function(){if(s.here[x.id])delete s.here[x.id];else s.here[x.id]=Date.now();save();var top=$('list').scrollTop;paint();$('list').scrollTop=top};l.append(a,b);return l}))}
-$('title').value=s.title;$('names').value=s.names;$('code').value=s.code;
+ $('list').replaceChildren.apply($('list'),f.slice(0,200).map(function(x){var l=document.createElement('li'),a=document.createElement('span'),m=document.createElement('small'),b=document.createElement('button');a.textContent=x.name;m.textContent=[x.table?label(x.table):'No table',tag(x),on[x.id]?'arrived '+time(on[x.id]):''].filter(Boolean).join(', ');a.append(m);
+  var is=!!on[x.id];b.textContent=is?'Here':'Mark here';b.setAttribute('aria-pressed',is);b.setAttribute('aria-label',x.name+(is?', here':', mark here'));b.onclick=function(){if(tapped===x.id&&now()-tappedAt<700)return;tapped=x.id;tappedAt=now();finish();if(s.here[x.id])delete s.here[x.id];else s.here[x.id]=Date.now();save();var top=$('list').scrollTop,i=Array.prototype.indexOf.call($('list').children,l);paint();$('list').scrollTop=top;var n=$('list').children[i];if(n)n.querySelector('button').focus({preventScroll:true})};l.append(a,b);return l}))}
+/* the table picture is drawn a moment after the last change, so typing and marking stay fast */
+var mapT=0;
+function map(){clearTimeout(mapT);mapT=setTimeout(drawMap,200)}
+function drawMap(){if(s.open)return;var on=arrived(),by={},ks=[],q=norm($('mfind').value);
+ guests().forEach(function(g){var k='$'+(g.table?tableKey(g):'');if(!by[k]){by[k]={name:g.table?label(g.table):'No table yet',none:!g.table,g:[]};ks.push(by[k])}by[k].g.push(g)});
+ ks.sort(function(a,b){return a.none-b.none||a.name.localeCompare(b.name,undefined,{numeric:true})});
+ var hit=function(g){return !!q&&match(g,q)};
+ /* a table number shows only that table; a word can be a table and a guest, so both are shown */
+ if(q){var exact=ks.filter(function(t){return norm(t.name)===q||t.g.some(function(g){return norm(g.table)===q})});
+  ks=exact.length&&/\d/.test(q)?exact:ks.filter(function(t){return exact.indexOf(t)>=0||t.g.some(function(g){return hit(g)||norm(g.table).indexOf(q)>=0})});
+  ks.forEach(function(t){t.g=t.g.filter(hit).concat(t.g.filter(function(g){return !hit(g)}))})}
+ $('mmore').textContent=ks.length>60?'Showing the first 60 of '+ks.length+' tables. Use Find to see the others.':q&&!ks.length?'Nothing found.':'';
+ $('map').replaceChildren.apply($('map'),ks.slice(0,60).map(function(t){var li=document.createElement('li'),box=document.createElement('div'),c=document.createElement('div'),b=document.createElement('b'),sm=document.createElement('small'),ul=document.createElement('ul');
+  var size=chairs(t.g),n=size||t.g.length,off=[];
+  li.className=n>10?'big':n>7?'nine':'';box.className='t';c.className='c';b.textContent=t.name;sm.textContent=t.g.filter(function(g){return on[g.id]}).length+' of '+t.g.length+' here';c.append(b,sm);
+  function icon(g){var e=document.createElement('li'),ic=document.createElement('i'),w=document.createElement('span'),sr=document.createElement('span');
+   e.className='g'+(on[g.id]?' in':'')+(hit(g)?' hit':'')+(/\S{8}/.test(g.name)?' wide':'');e.title=full(g);ic.textContent=initials(g.name);ic.setAttribute('aria-hidden','true');w.className='w';w.textContent=g.name;sr.className='sr';sr.textContent=(g.chair?', chair '+g.chair:'')+(on[g.id]?', arrived':', not here yet');
+   if(g.chair){var no=document.createElement('span');no.className='no';no.textContent=g.chair;no.setAttribute('aria-hidden','true');ic.append(no)}
+   e.append(ic,w,sr);return e}
+  if(size){var sits={},twice={};off=t.g.filter(function(g){if(g.chair&&!g.clash){sits[g.chair]=g;return false}if(g.chair)twice[g.chair]=1;return true});
+   for(var k=1;k<=size;k++){var e;if(sits[k])e=icon(sits[k]);else{e=document.createElement('li');var ic=document.createElement('i'),sr=document.createElement('span');e.className='g '+(twice[k]?'dup':'free');ic.textContent=k;ic.setAttribute('aria-hidden','true');sr.className='sr';sr.textContent='Chair '+k+(twice[k]?', given twice':', empty');e.append(ic,sr)}
+    if(n<=10)at(e,k-1,n,n>7?41:38);ul.append(e)}}
+  else t.g.slice(0,60).forEach(function(g,i){var e=icon(g);if(n<=10)at(e,i+(n%2?0:.5),n,n>7?41:38);ul.append(e)});
+  box.append(c,ul);li.append(box);
+  if(off.length){var h=document.createElement('p'),o=document.createElement('ul');h.className='n x';h.textContent='Needs a chair';o.className='off';off.slice(0,60).forEach(function(g){o.append(icon(g))});li.append(h,o)}
+  if((size?off:t.g).length>60){var p=document.createElement('p');p.className='n';p.textContent='and '+((size?off:t.g).length-60)+' more';li.append(p)}
+  return li}))}
+function fill(){[['title',s.title],['names',s.names],['code',s.code],['chairs',s.chairs]].forEach(function(f){if($(f[0]).value!==f[1])$(f[0]).value=f[1]})}
+fill();
 $('title').oninput=function(){s.title=this.value;save()};
-$('names').oninput=function(){s.names=this.value;cache=null;save();paint()};
+$('names').oninput=function(){s.names=this.value;cache=live=null;if(s.names===s.base)say([]);save();paint()};
+/* no repaint here: it would swallow the click that ended the edit */
+$('names').onchange=finish;
+$('lostOk').onclick=function(){finish();s.lost=[];save();paint();moved()};
+/* the same page open in a second tab: take over its changes instead of overwriting them */
+window.addEventListener('storage',function(e){if(e.key!==KEY||!e.newValue)return;var open=s.open;read(e.newValue);s.open=open;cache=live=null;fill();$('gTitle').textContent='Welcome to '+(s.title.trim()||'our event');if(!open)paint();else if($('seat').hidden)search('refresh')});
 $('code').oninput=function(){s.code=this.value.trim();save()};
-$('find').oninput=paint;$('open').onclick=function(){view(true)};
-$('toStaff').onclick=function(){if(!s.code){view(false);return}$('try').value='';$('wrong').textContent='';$('dlg').showModal()};
+$('chairs').oninput=function(){s.chairs=this.value.trim();save();map()};
+$('find').oninput=paint;$('mfind').oninput=map;$('seeMap').onclick=function(){$('mfind').value=$('find').value;clearTimeout(mapT);drawMap();$('room').scrollIntoView();$('roomT').focus({preventScroll:true});moved()};$('open').onclick=function(){view(true)};
+$('toStaff').onclick=function(){if(!s.code){view(false);return}$('try').value='';$('wrong').textContent='';$('dlg').showModal();moved()};
 $('codeForm').onsubmit=function(e){e.preventDefault();if($('try').value.trim()===s.code){$('dlg').close();view(false)}else{$('wrong').textContent='That code is not right.';$('try').value='';$('try').focus()}};
-$('back').onclick=function(){$('dlg').close()};
-async function copy(t,ok){try{await navigator.clipboard.writeText(t);$('msg').textContent=ok}catch(e){$('msg').textContent='The browser blocked copying. Try again, or use Chrome, Edge or Safari.'}}
-/* Lucky Draw ignores repeated lines, so guests who share a name get their note or table added */
-$('copyDraw').onclick=function(){var g=guests().filter(function(x){return s.here[x.id]}),c={},u={};g.forEach(function(x){c['$'+x.name]=(c['$'+x.name]||0)+1});
- copy(g.map(function(x){var n=x.name;if(c['$'+n]>1)n+=' ('+[x.table?label(x.table):'',x.note].filter(Boolean).join(', ')+')';var k='$'+n;u[k]=(u[k]||0)+1;return u[k]>1?n+' #'+u[k]:n}).join('\n'),'Copied '+g.length+' name'+(g.length>1?'s':'')+'. Paste them into Lucky Draw.')};
-$('copyAll').onclick=function(){copy('Name\tTable\tNote\tArrived\n'+guests().map(function(x){return [x.name,x.table,x.note,s.here[x.id]?time(s.here[x.id]):''].join('\t')}).join('\n'),'Copied. Paste into Excel.')};
-var armed=0;$('clear').onclick=function(){if(Date.now()-armed>5000){armed=Date.now();$('msg').textContent='Press Clear all arrivals again to confirm.';return}armed=0;s.here={};save();paint();$('msg').textContent='Arrivals cleared. The guest list is still here.'};
+$('back').onclick=function(){$('dlg').close();moved()};
+$('dlg').onclose=moved;
+async function copy(t,ok){armed=-1e9;try{await navigator.clipboard.writeText(t);$('msg').textContent=ok}catch(e){$('msg').textContent='The browser blocked copying. Try again, or use Chrome, Edge or Safari.'}}
+/* Lucky Draw ignores repeated lines, so guests who share a name get their note or table added. Worked out from the
+   whole list, so a guest's line stays the same when it is copied again later */
+$('copyDraw').onclick=function(){finish();var a=guests(),c={},u={},g=[];a.forEach(function(x){c['$'+x.name]=(c['$'+x.name]||0)+1});
+ a.forEach(function(x){var n=x.name;var d=[x.table?label(x.table):'',tag(x)].filter(Boolean).join(', ');if(c['$'+n]>1&&d)n+=' ('+d+')';var k='$'+n;u[k]=(u[k]||0)+1;if(s.here[x.id])g.push(u[k]>1?n+' #'+u[k]:n)});
+ copy(g.join('\n'),'Copied '+g.length+' name'+(g.length>1?'s':'')+'. Paste them into Lucky Draw.')};
+/* an apostrophe in front stops Excel running a name or note as a formula; a leading quote mark is written the way Excel expects */
+function plain(x){return /^[\s\"]*[=+\-@]/.test(x)?"'"+x:x[0]==='"'?'"'+x.replace(/"/g,'""')+'"':x}
+$('copyAll').onclick=function(){finish();var ch=guests().some(function(x){return x.chair||x.nochair&&/^\d/.test(x.note)});copy('Name\tTable\t'+(ch?'Chair\t':'')+'Note\tArrived\n'+guests().map(function(x){return [plain(x.name),plain(x.table)].concat(ch?[x.chair||'']:[],plain(rest(x)),s.here[x.id]?time(s.here[x.id]):'').join('\t')}).join('\n'),'Copied. Paste into Excel.')};
+var armed=-1e9;$('clear').onclick=function(){var gap=now()-armed;if(gap<1000)return;if(gap>8000){armed=now();$('msg').textContent='Press Clear all arrivals again to confirm.';return}armed=-1e9;finish();s.here={};s.lost=[];$('kept').textContent='';save();paint();moved();$('msg').textContent='Arrivals cleared. The guest list is still here.'};
 if(location.protocol==='file:')$('off').hidden=true;
-$('dl').onclick=async function(){try{var r=await fetch(location.href.split('#')[0]);if(!r.ok)throw 0;var u=URL.createObjectURL(new Blob([await r.text()],{type:'text/html'})),a=document.createElement('a');a.href=u;a.download='wansan-guest-desk.html';a.click();setTimeout(function(){URL.revokeObjectURL(u)},5000)}catch(e){this.textContent='Could not save. Press Ctrl+S instead.'}};
+$('dl').onclick=async function(){try{var r=await fetch(location.href.split('#')[0]);if(!r.ok)throw 0;var u=URL.createObjectURL(new Blob([await r.text()],{type:'text/html'})),a=document.createElement('a');a.href=u;a.download='wansan-guest-desk.html';a.click();setTimeout(function(){URL.revokeObjectURL(u)},5000);this.textContent='Save page for offline use'}catch(e){this.textContent='Could not save. Connect to the internet and try again.'}};
 function awake(){if(navigator.wakeLock&&document.visibilityState==='visible')navigator.wakeLock.request('screen').catch(function(){})}
 document.addEventListener('visibilitychange',awake);awake();
+/* each tab remembers its own screen */
+try{var mine=sessionStorage.getItem(KEY);if(mine)s.open=mine==='guest'}catch(e){}
 view(s.open&&location.hash!=='#staff'&&guests().length>0);
 })();
 </script>
