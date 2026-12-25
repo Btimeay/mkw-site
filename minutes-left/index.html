@@ -37,15 +37,15 @@ label.tick{display:flex;gap:10px;align-items:center;font-weight:400;margin:0;min
 #bar span{overflow-wrap:anywhere}
 body{padding-bottom:70px}html{scroll-padding:70px 0 80px}
 .st{border-top:1px solid var(--line);padding:12px 0;display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
-.st:first-child{border-top:0}
+.st{align-content:start}.st:first-child{border-top:0}
 .top{display:grid;grid-template-columns:90px 170px minmax(0,1fr) auto;gap:6px 14px;align-items:center}
 .lab{font-weight:700;font-size:19px;overflow-wrap:anywhere}
 .big{font-weight:700}.big.some{color:var(--bad)}
 .acts{display:flex;gap:8px}.acts button{min-width:96px}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.strip{min-height:52px;align-items:center}.chip button{flex:none}.chip{line-height:1.2}
 .chip{background:var(--tint);border-radius:8px;padding:4px 4px 4px 12px;display:flex;gap:8px;align-items:center}
 .sub{background:var(--tint);border-radius:10px;padding:12px;display:grid;gap:12px}
-@media(max-width:760px){.top{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)}.top .wk,.top .acts{grid-column:1/-1}.acts button{flex:1;min-width:0}}
+@media(max-width:760px){.strip{min-height:68px}.top{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)}.top .wk,.top .acts{grid-column:1/-1}.acts button{flex:1;min-width:0}}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:7px 12px 7px 0;border-bottom:1px solid var(--line);vertical-align:top}td.r,th.r{text-align:right}
 ul{margin:0;padding-left:20px}
@@ -53,7 +53,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
 summary::before{content:"+";width:26px;font-size:24px}details[open]>summary::before{content:"\2212"}
 details>*+*{margin-top:14px}
 footer{color:var(--muted);font-size:15px;display:grid;gap:8px}footer a{color:inherit;font-weight:600}
-@media print{body{background:#fff;font-size:12pt;padding:0}main>*:not(#log),#bar,#warn,.np{display:none!important}main{padding:0}#log{border:0;padding:0}.scroll{overflow:visible}}
+@media print{body{background:#fff;font-size:12pt;padding:0}body.onelog main>*:not(#log),#bar,#warn,.np{display:none!important}main{padding:0}#log{border:0;padding:0}.scroll{overflow:visible}}
 </style>
 </head>
 <body>
@@ -74,8 +74,8 @@ footer{color:var(--muted);font-size:15px;display:grid;gap:8px}footer a{color:inh
 <div id="labwrap"><label for="labs" id="labsl"></label><textarea id="labs" rows="3" autocomplete="off" spellcheck="false"></textarea><p class="n">At most 6 characters each. Two services for one student? Add two labels, such as JD-S and JD-O.</p></div>
 <div><label for="kind">The plan says</label><select id="kind"><option value="week">Sessions every week</option><option value="month">Sessions every month</option><option value="range">A total between two dates (year, grading period)</option></select></div>
 <div class="row"><div id="nw"><label for="fn" id="fnl">Sessions a week</label><input id="fn" inputmode="numeric" autocomplete="off"></div><div id="tw"><label for="ft">Total minutes</label><input id="ft" inputmode="numeric" autocomplete="off"></div><div><label for="fm">Minutes each session</label><input id="fm" inputmode="numeric" autocomplete="off"></div></div>
-<div class="row"><div><label for="fs">Count from</label><input type="date" id="fs"></div><div id="ew"><label for="fe">Until</label><input type="date" id="fe"></div><div><label for="fo">Minutes already to make up on that date</label><input id="fo" inputmode="numeric" autocomplete="off"></div></div>
-<p class="n" id="fnote"></p>
+<div class="row"><div><label for="fs">Count from</label><input type="date" id="fs"></div><div id="ew"><label for="fe" id="fel">Until</label><input type="date" id="fe"></div><div><label for="fo">Minutes already to make up on that date</label><input id="fo" inputmode="numeric" autocomplete="off"></div></div>
+<p class="n" id="fnote"></p><p id="fall" class="big">These boxes change every past week too. If the plan changed later, use the next box instead.</p>
 <div id="chw" class="sub"><h3>The plan changed later?</h3><ul id="chl"></ul><div class="row"><div><label for="cn" id="cnl">Sessions</label><input id="cn" inputmode="numeric" autocomplete="off"></div><div><label for="cm">Minutes each</label><input id="cm" inputmode="numeric" autocomplete="off"></div><div><label for="cf">From</label><input type="date" id="cf"></div><button id="chadd">Add this change</button></div><p class="n">To go from weekly to monthly, add the student again with a new label.</p></div>
 <p id="ferr" role="alert" class="big some" hidden></p>
 <div class="row"><button class="go" id="fsave">Save</button><button id="fcancel">Cancel</button><button id="fdel">Delete this student</button></div>
@@ -94,7 +94,7 @@ footer{color:var(--muted);font-size:15px;display:grid;gap:8px}footer a{color:inh
 <h3>No-school weeks</h3><p class="n">Weekly plans ask for no minutes in these weeks. For a single day off, use Missed, then No school. A monthly plan stays whole unless every week that starts in that month is off.</p>
 <ul id="offs"></ul><div class="row"><div class="date"><label for="off">Any day in that week</label><input type="date" id="off"></div><button id="offadd">Add week</button></div></details>
 <details class="card" id="how"><summary>How the total is worked out</summary>
-<ul><li>Weeks run Monday to Sunday. The week or month you are in is shown on its own. It joins the total when it is over.</li><li>For each finished week or month: plan minutes, minus minutes given, minus missed minutes that don't count. Never below 0.</li><li>Extra minutes in one week don't cancel another week. Log them as Make-up if they should.</li><li>For a total between two dates, the page compares what you gave with the share of the school weeks that are over.</li><li>Counting starts at the start of the week or month you chose. To check a total, press Log on the student.</li></ul></details>
+<ul><li>Weeks run Monday to Sunday. The week or month you are in is shown on its own. It joins the total when it is over.</li><li>For each finished week or month: plan minutes, minus minutes given, minus missed minutes that don't count. Never below 0.</li><li>Extra minutes in one week don't cancel another week. Log them as Make-up if they should.</li><li>For a total between two dates, the page compares what you gave with the share of the school weeks that are over.</li><li>Counting starts at the start of the week or month you chose. To check a total, press More, then See the log and working.</li></ul></details>
 <details class="card" id="keep"><summary>Backup, restore and delete</summary>
 <p>Clearing browser data erases your entries, and an iPhone, iPad or Mac with Safari can do that by itself if you don't open the page for about a week. Save a backup every week, somewhere your school allows. Use one device: devices don't share entries.</p>
 <p class="n" id="last"></p>
@@ -119,6 +119,7 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+p2(d.getMonth()+1
 const okDate=d=>typeof d==='string'&&/^20\d\d-\d\d-\d\d$/.test(d)&&iso(num(d))===d;
 const plus=(d,n)=>iso(num(d)+n),monday=d=>plus(d,-((num(d)+3)%7)),first=d=>d.slice(0,8)+'01',nextMonth=d=>first(plus(first(d),32));
 const nice=(d,wd)=>new Date(num(d)*DAY).toLocaleDateString('en-US',{timeZone:'UTC',weekday:wd?'short':undefined,month:'short',day:'numeric',year:'numeric'});
+const limit=st=>!st.end?'9999-99-99':st.k==='range'?plus(st.end,1):step(st.k,snap(st.k,st.end)); // first day after the plan
 const snap=(k,d)=>k==='week'?monday(d):k==='month'?first(d):d,step=(k,d)=>k==='week'?plus(d,7):nextMonth(d);
 const min=n=>n.toLocaleString('en-US')+' min',many=(n,w)=>n.toLocaleString('en-US')+' '+w+(n===1?'':'s');
 /* ---- the sum ---- */
@@ -132,7 +133,7 @@ function calc(S,st,now){
   if(st.start<=now){add(st.start,end,over||!all?(over?st.total:0):Math.round(st.total*past/all),true);Object.assign(out[0],{over,past,all})}
  }else{
   const plans=[{f:st.start,n:st.n,m:st.m},...st.ch].map(p=>({f:snap(st.k,p.f),v:p.n*p.m})).sort((a,b)=>a.f<b.f?-1:1);
-  for(let a=snap(st.k,st.start);a<=now;a=step(st.k,a)){const b=step(st.k,a);let v=0;for(const p of plans)if(p.f<=a)v=p.v;
+  for(let a=snap(st.k,st.start);a<=now&&a<limit(st);a=step(st.k,a)){const b=step(st.k,a);let v=0;for(const p of plans)if(p.f<=a)v=p.v;
    if(st.k==='week'){if(off.has(a))v=0}else{let mons=0,free=0;for(let w=monday(plus(a,6));w<b;w=plus(w,7)){mons++;if(off.has(w))free++}if(mons&&mons===free)v=0}
    add(a,b,v,b<=now)}
  }
@@ -144,11 +145,11 @@ const isN=(n,a,b)=>Number.isInteger(n)&&n>=a&&n<=b,okLab=l=>typeof l==='string'&
 // Keeps only what is valid. Returns null if it isn't our data; drop = how many things were left out.
 function clean(o){
  if(!o||typeof o!=='object'||!Array.isArray(o.st)||!Array.isArray(o.rec))return null;const c=fresh(),ids=new Set(),labs=new Set(),rid=new Set();let drop=0;
- for(const x of o.st){const good=x&&typeof x.id==='string'&&x.id&&!ids.has(x.id)&&okLab(x.l)&&!labs.has(x.l.toLowerCase())&&['week','month','range'].includes(x.k)&&okDate(x.start)&&isN(x.m,1,600)&&isN(x.open,0,99999)&&(x.k==='range'?okDate(x.end)&&x.end>=x.start&&isN(x.total,1,99999):isN(x.n,1,99));
+ for(const x of o.st){const good=x&&typeof x.id==='string'&&x.id&&!ids.has(x.id)&&okLab(x.l)&&!labs.has(x.l.toLowerCase())&&['week','month','range'].includes(x.k)&&okDate(x.start)&&isN(x.m,1,600)&&isN(x.open,0,99999)&&(x.k==='range'?okDate(x.end)&&x.end>=x.start&&isN(x.total,1,99999):isN(x.n,1,99)&&(!x.end||okDate(x.end)&&x.end>=x.start));
   if(!good){drop++;continue}ids.add(x.id);labs.add(x.l.toLowerCase());
-  c.st.push(x.k==='range'?{id:x.id,l:x.l,k:x.k,start:x.start,end:x.end,total:x.total,m:x.m,open:x.open,ch:[]}:{id:x.id,l:x.l,k:x.k,start:x.start,n:x.n,m:x.m,open:x.open,ch:(Array.isArray(x.ch)?x.ch:[]).filter(p=>p&&okDate(p.f)&&isN(p.n,1,99)&&isN(p.m,1,600)).map(p=>({f:p.f,n:p.n,m:p.m}))})}
+  c.st.push(x.k==='range'?{id:x.id,l:x.l,k:x.k,start:x.start,end:x.end,total:x.total,m:x.m,open:x.open,ch:[]}:{id:x.id,l:x.l,k:x.k,start:x.start,end:x.end||'',n:x.n,m:x.m,open:x.open,ch:(Array.isArray(x.ch)?x.ch:[]).filter(p=>{const g=p&&okDate(p.f)&&isN(p.n,1,99)&&isN(p.m,1,600);if(!g)drop++;return g}).map(p=>({f:p.f,n:p.n,m:p.m}))})}
  for(const r of o.rec){if(!(r&&typeof r.id==='string'&&r.id&&!rid.has(r.id)&&ids.has(r.s)&&okDate(r.d)&&isN(r.m,1,600)&&(r.t==='done'||r.t==='makeup'||r.t==='missed'&&Object.hasOwn(RN,r.r)))){drop++;continue}rid.add(r.id);c.rec.push(r.t==='missed'?{id:r.id,s:r.s,d:r.d,t:r.t,m:r.m,r:r.r}:{id:r.id,s:r.s,d:r.d,t:r.t,m:r.m})}
- if(Array.isArray(o.off))c.off=[...new Set(o.off.filter(okDate).map(monday))].sort();
+ if(Array.isArray(o.off)){drop+=o.off.filter(x=>!okDate(x)).length;c.off=[...new Set(o.off.filter(okDate).map(monday))].sort()}else if(o.off!==undefined)drop++;
  if(o.count&&typeof o.count==='object')for(const k in c.count)if(typeof o.count[k]==='boolean')c.count[k]=o.count[k];
  if(okDate(o.backup))c.backup=o.backup;if(okDate(o.since))c.since=o.since;return{c,drop}}
 function load(){if(unsaved)return false;let raw;try{raw=localStorage.getItem(KEY)}catch(e){return false}if(raw===seen)return false;
@@ -165,9 +166,9 @@ const el=(t,p,...k)=>{const e=document.createElement(t);for(const a in p||{})a i
 let undoF=null,barT=0;
 function say(t,f){$('msg').textContent=t;undoF=f||null;$('undo').hidden=!f;$('bar').hidden=false;clearTimeout(barT);if(!f)barT=setTimeout(()=>{$('bar').hidden=true},6000)}
 // A second press within 0.5 seconds on the same button or the same spot is a double tap and does nothing. A held key presses once.
-let last=-1e9,lx=0,ly=0,lb=null,armed=null;
+let last=-1e9,lx=0,ly=0,lb=null,armed=null,hold=false,holdAt=0;
 function disarm(){if(!armed)return;const a=armed;armed=null;clearTimeout(a.t);a.b.textContent=a.x;a.b.classList.remove('armed')}
-addEventListener('click',e=>{const b=e.target.closest?.('button');if(!b)return;const n=performance.now(),quick=n-last<500&&(b===lb||b.id&&b.id===lb.id||Math.hypot(e.clientX-lx,e.clientY-ly)<40);last=n;lx=e.clientX;ly=e.clientY;lb=b;if(quick){e.stopPropagation();e.preventDefault();return}if(armed&&armed.b!==b)disarm()},true);
+addEventListener('click',e=>{const b=e.target.closest?.('button');if(!b)return;if(hold){hold=false;if(performance.now()-holdAt<800){e.stopPropagation();e.preventDefault();return}}const n=performance.now(),quick=n-last<500&&b.id!=='prev'&&b.id!=='next'&&(b===lb||b.id&&b.id===lb.id||Math.hypot(e.clientX-lx,e.clientY-ly)<40);last=n;lx=e.clientX;ly=e.clientY;lb=b;if(quick){e.stopPropagation();e.preventDefault();return}if(armed&&armed.b!==b)disarm()},true);
 addEventListener('keydown',e=>{if(e.repeat&&(e.key==='Enter'||e.key===' ')&&e.target.closest?.('button'))e.preventDefault()},true);
 const twice=(b,f)=>()=>{if(armed&&armed.b===b){disarm();f();return}armed={b,x:b.textContent,t:setTimeout(disarm,6000)};b.textContent='Press again to confirm';b.classList.add('armed')};
 /* ---- the day list ---- */
@@ -180,33 +181,35 @@ function log(st,t,m,r){const e={id:newId(),s:st.id,d:day,t,m};if(r)e.r=r;open=nu
 function drop(r,l){change(S=>{S.rec=S.rec.filter(x=>x.id!==r.id)});say(l+': removed '+what(r).toLowerCase()+'.',()=>{change(S=>{if(S.st.some(x=>x.id===r.s)&&!S.rec.some(x=>x.id===r.id))S.rec.push(r)});say('Put back.')})}
 function whole(v,a,b){v=String(v).trim().replace(/^(\d{1,2}),(\d{3})$/,'$1$2');return /^\d{1,5}$/.test(v)&&+v>=a&&+v<=b?+v:null}
 function curText(st,c){if(st.k==='range'){const p=c.per[0];if(!p)return'Starts '+nice(st.start);const g=p.given+c.made;return g.toLocaleString('en-US')+' of '+min(st.total)+' given'+(p.over?'. Ended '+nice(st.end):', until '+nice(st.end))}
- const p=c.cur;if(!p)return'Starts '+nice(c.from);return(st.k==='week'?'This week: ':'This month: ')+(p.plan||p.given?p.given+' of '+min(p.plan)+' given'+(p.skip?', '+p.skip+' don\u2019t count':''):st.k==='week'?'no school':'nothing planned')}
+ const p=c.per.find(p=>day>=p.a&&day<p.b);if(!p)return day<c.from?'Starts '+nice(c.from):'Ended '+nice(st.end);return(st.k==='week'?p.done?'Week of '+nice(p.a):'This week':p.done?nice(p.a).replace(/ \d+,/,''):'This month')+': '+(p.plan||p.given?p.given+' of '+min(p.plan)+' given':st.k==='week'?'no school':'nothing planned')}
 function row(st,c){
- const recs=c.recs.filter(r=>r.d===day),early=day<c.from,late=st.k==='range'&&day>st.end,no=early||late,o=open&&open.id===st.id?open:null,q=recs.length>0;
+ const recs=c.recs.filter(r=>r.d===day),early=day<c.from,late=day>=limit(st),no=early||late,o=open&&open.id===st.id?open:null,q=recs.some(r=>r.t!=='makeup');
  const b=(id,t,f,x)=>el('button',{id:id+'-'+st.id,textContent:t,onclick:f,...x});
  const e=el('div',{className:'st'},el('div',{className:'top'},el('div',{className:'lab',textContent:st.l}),el('div',{className:'big'+(c.left?' some':''),textContent:c.left?min(c.left)+' to make up':'Nothing to make up'}),
   el('div',{className:'wk n'},curText(st,c),c.quiet?el('div',{className:'big',textContent:many(c.quiet,st.k)+' with nothing logged. Check for forgotten entries.'}):''),
   el('div',{className:'acts'},b('done',recs.some(r=>r.t==='done')?'\u2713 Done':'Done '+st.m,()=>log(st,'done',st.m),{disabled:no||q,className:no||q?'':'go','aria-label':st.l+': done, '+st.m+' minutes'}),
    b('miss',recs.some(r=>r.t==='missed')?'\u2713 Missed':'Missed',()=>{open=o&&o.what==='missed'?null:{id:st.id,what:'missed'};paint()},{disabled:no||q,'aria-label':st.l+': missed','aria-expanded':!!(o&&o.what==='missed')}),
-   b('more','More',()=>{open=o&&o.what==='more'?null:{id:st.id,what:'more',m:String(st.m),t:'makeup',r:'absent'};paint()},{'aria-label':st.l+': more','aria-expanded':!!(o&&o.what==='more')}))));
- if(q)e.append(el('div',{className:'chips'},...recs.map(r=>el('span',{className:'chip'},what(r),b('rm-'+r.id,'Remove',()=>drop(r,st.l),{'aria-label':'Remove '+what(r)+' for '+st.l})))));
- if(no)e.append(el('p',{className:'n',textContent:early?'Counting starts '+nice(c.from)+', so nothing can be logged on this day.':'This plan ended '+nice(st.end)+'. Only make-up sessions can be added, under More.'}));
+   b('more','More',()=>{open=o&&o.what==='more'?null:{id:st.id,what:'more',m:String(st.m),t:'',r:'absent'};paint()},{'aria-label':st.l+': more','aria-expanded':!!(o&&o.what==='more')}))));
+ e.append(el('div',{className:'chips strip'},recs.length||no?'':el('span',{className:'n',textContent:'Nothing logged for this day.'}),...recs.map(r=>el('span',{className:'chip'},what(r),b('rm-'+r.id,'Remove',()=>drop(r,st.l),{'aria-label':'Remove '+what(r)+' for '+st.l}))),no?el('span',{className:'n',textContent:early?'Counting starts '+nice(c.from)+', so nothing can be logged on this day.':'This plan ended '+nice(st.end)+'. Only make-up sessions can be added, under More.'}):''));
  if(o&&o.what==='missed'&&!no&&!q)e.append(el('div',{className:'sub'},el('p',{textContent:'Why was it missed? '+min(st.m)+' will be logged. For other minutes, use More.'}),el('div',{className:'chips'},...REASONS.map(r=>b('r-'+r[0],r[1]+(s.count[r[0]]?'':' (doesn\u2019t count)'),()=>log(st,'missed',st.m,r[0]))))));
  if(o&&o.what==='more'){const sub=el('div',{className:'sub'});
-  if(!early){if(late)o.t='makeup';const m=el('input',{id:'mm-'+st.id,inputMode:'numeric',autocomplete:'off',value:o.m,oninput:()=>{o.m=m.value}}),t=el('select',{id:'mt-'+st.id,onchange:()=>{o.t=t.value;paint()}},...[['makeup','Make-up session'],['done','Planned session'],['missed','Missed session']].slice(0,late?1:3).map(x=>el('option',{value:x[0],textContent:x[1]}))),r=el('select',{id:'mr-'+st.id,onchange:()=>{o.r=r.value}},...REASONS.map(x=>el('option',{value:x[0],textContent:x[1]})));t.value=o.t;r.value=o.r;
+  if(!early){if(late)o.t='makeup';const m=el('input',{id:'mm-'+st.id,inputMode:'numeric',autocomplete:'off',value:o.m,oninput:()=>{o.m=m.value}}),t=el('select',{id:'mt-'+st.id,onchange:()=>{o.t=t.value;paint()}},...(late?[['makeup','Make-up session']]:[['','Choose'],['done','Planned session, other minutes'],['makeup','Make-up session'],['missed','Missed session']]).map(x=>el('option',{value:x[0],textContent:x[1]}))),r=el('select',{id:'mr-'+st.id,onchange:()=>{o.r=r.value}},...REASONS.map(x=>el('option',{value:x[0],textContent:x[1]})));t.value=o.t;r.value=o.r;
    const cell=(l,i)=>el('div',{},el('label',{htmlFor:i.id,textContent:l}),i);
-   sub.append(el('div',{className:'row wide'},cell('What',t),cell('Minutes',m),...(o.t==='missed'?[cell('Reason',r)]:[]),b('ma','Add',()=>{const v=whole(m.value,1,600);if(!v){say('Minutes must be a whole number from 1 to 600.');m.focus();return}log(st,o.t,v,o.t==='missed'?o.r:'')},{className:'go'})),el('p',{className:'n',textContent:'Planned session cut short? Remove the entry, then add the minutes you gave. The rest is short by itself.'}))}
+   sub.append(el('div',{className:'row wide'},cell('What',t),cell('Minutes',m),...(o.t==='missed'?[cell('Reason',r)]:[]),b('ma','Add',()=>{if(!o.t){say('Choose what it was: planned, make-up or missed.');t.focus();return}const v=whole(m.value,1,600);if(!v){say('Minutes must be a whole number from 1 to 600.');m.focus();return}log(st,o.t,v,o.t==='missed'?o.r:'')},{className:'go'})),el('p',{className:'n',textContent:'Session cut short? Remove the Done entry, then add a planned session with the minutes you gave.'}))}
   sub.append(el('div',{className:'row'},b('lg','See the log and working',()=>showLog(st.id)),b('ed','Edit student or plan',()=>edit(st.id))));e.append(sub)}
  return e}
-let logId=null;
+let logId=null,order=null,orderFor='',tall=new Map(); // the order stays put while you log, so the next student never slides under your finger
 function paint(){
  const now=today();if(now!==knew){if(day===knew)day=now;knew=now}
- $('day').max=now;$('day').value=day;$('dayl').textContent=day===now?'Today':new Date(num(day)*DAY).toLocaleDateString('en-US',{timeZone:'UTC',weekday:'long'});$('next').disabled=day>=now;$('today').disabled=day===now;
- const all=s.st.map(x=>({x,c:calc(s,x,now)})),f=$('find').value.trim().toLowerCase(),cmp=(a,b)=>a.x.l.localeCompare(b.x.l,'en',{numeric:true,sensitivity:'base'}),list=all.filter(a=>a.x.l.toLowerCase().includes(f)).sort($('sort').value==='most'?(a,b)=>b.c.left-a.c.left||cmp(a,b):cmp);
+ if($('day').max!==now)$('day').max=now;if(document.activeElement!==$('day'))$('day').value=day;$('dayl').textContent=day===now?'Today':new Date(num(day)*DAY).toLocaleDateString('en-US',{timeZone:'UTC',weekday:'long'});$('next').disabled=day>=now;$('today').disabled=day===now;
+ const all=s.st.map(x=>({x,c:calc(s,x,now)})),f=$('find').value.trim().toLowerCase(),cmp=(a,b)=>a.x.l.localeCompare(b.x.l,'en',{numeric:true,sensitivity:'base'});
+ const want=[day,f,$('sort').value,$('list').clientWidth,s.st.map(x=>x.id+x.l).join()].join('|');if(want!==orderFor){orderFor=want;order=all.slice().sort($('sort').value==='most'?(a,b)=>b.c.left-a.c.left||cmp(a,b):cmp).map(a=>a.x.id);tall.clear()}
+ const list=all.filter(a=>a.x.l.toLowerCase().includes(f)).sort((a,b)=>order.indexOf(a.x.id)-order.indexOf(b.x.id));
  const tot=all.reduce((t,a)=>t+a.c.left,0),on=all.filter(a=>a.c.left).length;
  $('sum').textContent=!all.length?'No students yet. Press Add students to begin.':many(all.length,'student')+'. '+(tot?min(tot)+' to make up in total, for '+many(on,'student')+'.':'Nothing to make up.')+(f?' Showing '+list.length+' that match.':'');
  const act=document.activeElement,id=act&&$('list').contains(act)?act.id:'',sel=id&&act.tagName==='INPUT'?[act.selectionStart,act.selectionEnd]:null;
- $('list').replaceChildren(...list.map(a=>row(a.x,a.c)));
+ for(const e of $('list').children)if(!e.querySelector('.sub'))tall.set(e.dataset.id,e.offsetHeight);
+ $('list').replaceChildren(...list.map(a=>{const e=row(a.x,a.c);e.dataset.id=a.x.id;if(tall.has(a.x.id))e.style.minHeight=tall.get(a.x.id)+'px';return e}));
  if(id){const b=$(id);if(b&&!b.disabled){b.focus({preventScroll:true});if(sel)b.setSelectionRange(...sel)}else{const st=id.replace(/^.*-/,''),m=$('more-'+st);if(m)m.focus({preventScroll:true})}}
  $('copyall').disabled=!all.length;
  $('reasons').replaceChildren(...REASONS.map(r=>el('label',{className:'tick'},el('input',{type:'checkbox',id:'c-'+r[0],checked:s.count[r[0]],onchange:e=>{const v=e.target.checked;change(S=>{S.count[r[0]]=v});$('c-'+r[0]).focus()}}),r[1])));
@@ -217,9 +220,9 @@ function paint(){
  $('warn').textContent=unsaved?'This browser is not saving your entries. Save a backup file now, before you close this page.':broken?'Some saved entries could not be read, so totals may be wrong. Restore your last backup (see Backup below).':'';$('warn').hidden=!$('warn').textContent;$('dmg').hidden=!broken;
  if(logId)paintLog()}
 /* ---- one student's log ---- */
-function showLog(id){logId=id;open=null;hideForm();paint();$('log').hidden=false;$('logh').focus();$('log').scrollIntoView({block:'start'})}
-function hideLog(){logId=null;$('log').hidden=true}
-const planText=st=>st.k==='range'?min(st.total)+' from '+nice(st.start)+' to '+nice(st.end):st.n+' x '+st.m+' min a '+st.k+' from '+nice(snap(st.k,st.start))+st.ch.slice().sort((a,b)=>a.f<b.f?-1:1).map(p=>'; '+p.n+' x '+p.m+' min from '+nice(snap(st.k,p.f))).join('');
+function showLog(id){logId=id;open=null;hideForm();paint();$('log').hidden=false;document.body.classList.add('onelog');$('logh').focus();$('log').scrollIntoView({block:'start'})}
+function hideLog(){logId=null;$('log').hidden=true;document.body.classList.remove('onelog')}
+const planText=st=>st.k==='range'?min(st.total)+' from '+nice(st.start)+' to '+nice(st.end):st.n+' x '+st.m+' min a '+st.k+' from '+nice(snap(st.k,st.start))+st.ch.slice().sort((a,b)=>a.f<b.f?-1:1).map(p=>'; '+p.n+' x '+p.m+' min from '+nice(snap(st.k,p.f))).join('')+(st.end?'; until '+nice(st.end):'');
 function logRows(st){const c=calc(s,st,today()),h=[st.k==='week'?'Week of':st.k==='month'?'Month':'Dates','Plan','Given','Missed, doesn\u2019t count','Short'];
  const name=p=>st.k==='month'?new Date(num(p.a)*DAY).toLocaleDateString('en-US',{timeZone:'UTC',month:'long',year:'numeric'}):st.k==='range'?nice(p.a)+' to '+nice(plus(p.b,-1))+(p.over?'':', '+p.past+' of '+p.all+' school weeks over'):nice(p.a);
  return{c,h,rows:c.per.map(p=>[name(p)+(p.done?'':' (not over yet)')+(p.done&&p.plan&&!p.n?' (nothing logged)':''),p.plan,p.given,p.skip,p.done?p.short:'\u2013'])}}
@@ -228,16 +231,16 @@ function entries(c){return c.recs.slice().sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0)}
 function paintLog(){const st=byId(logId);if(!st){hideLog();return}const{c,h,rows}=logRows(st),tr=(a,t)=>el('tr',{},...a.map((x,i)=>el(t,{className:i?'r':'',textContent:typeof x==='number'?x.toLocaleString('en-US'):x})));
  $('logh').textContent=st.l+': '+(c.left?min(c.left)+' to make up':'nothing to make up');$('logp').textContent='Plan: '+planText(st)+'. As of '+nice(today())+'.';$('logs').textContent=sumText(st,c);
  $('logt').replaceChildren(tr(h,'th'),...rows.map(r=>tr(r,'td')));if(!rows.length)$('logt').replaceChildren(el('tr',{},el('td',{textContent:'Counting has not started yet.'})));
- const e=entries(c);$('loge').replaceChildren(...(e.length?[el('tr',{},...['Date','Entry','Minutes'].map((x,i)=>el('th',{textContent:x,className:i===2?'r':''}))),...e.map(r=>el('tr',{},el('td',{textContent:nice(r.d,1)}),el('td',{textContent:(r.t==='done'?'Given':r.t==='makeup'?'Make-up':'Missed: '+RN[r.r]+(s.count[r.r]?'':' (doesn\u2019t count)'))+(r.d<c.from||st.k==='range'&&r.d>st.end&&r.t!=='makeup'?' (outside the plan dates, not counted)':'')}),el('td',{className:'r',textContent:r.m})))]:[el('tr',{},el('td',{textContent:'No entries yet.'}))]));
+ const e=entries(c);$('loge').replaceChildren(...(e.length?[el('tr',{},...['Date','Entry','Minutes'].map((x,i)=>el('th',{textContent:x,className:i===2?'r':''}))),...e.map(r=>el('tr',{},el('td',{textContent:nice(r.d,1)}),el('td',{textContent:(r.t==='done'?'Given':r.t==='makeup'?'Make-up':'Missed: '+RN[r.r]+(s.count[r.r]?'':' (doesn\u2019t count)'))+(r.d<c.from||r.d>=limit(st)&&r.t!=='makeup'?' (outside the plan dates, not counted)':'')}),el('td',{className:'r',textContent:r.m})))]:[el('tr',{},el('td',{textContent:'No entries yet.'}))]));
  $('logn').textContent='Missed sessions set to not count: '+(REASONS.filter(r=>!s.count[r[0]]).map(r=>r[1]).join(', ')||'none')+'. A personal counting aid, not an official record.'}
 // Cells a spreadsheet would change into a date or a formula are marked as text.
-const cell=x=>typeof x==='number'?String(x):/^[\s"]*[=+\-@\uff1d\uff0b\uff0d\uff20]|^[\d\s.,:\/\-]*\d[\d\s.,:\/\-]*$|^\d+e\d+$|^(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*[\s\-]?\d+$|^\d+[\s\-]?(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*$|^(true|false)$/i.test(x)?"'"+x:/["\t\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x;
+const cell=x=>typeof x==='number'?String(x):/^[\s"]*[=+\-@\uff1d\uff0b\uff0d\uff20]|^[\d\s.,:\/\-]*\d[\d\s.,:\/\-]*$|^\d+(\.\d+)?e[+\-]?\d+$|^[\d.,]+\s?%$|^\d+\s?[ap]m?$|^(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*[\s\-]?\d+$|^\d+[\s\-]?(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*$|^(true|false)$/i.test(x)?"'"+x:/["\t\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x;
 async function copy(t){$('out').hidden=true;try{await navigator.clipboard.writeText(t);say('Copied. Paste into Excel or Google Sheets.')}catch(e){$('out').value=t;$('out').hidden=false;$('out').focus();$('out').select();say('Copying was blocked. Copy the text in the box by hand.')}}
 const lineUp=a=>a.map(r=>r.map(cell).join('\t')).join('\n');
 /* ---- add and edit ---- */
 let ed=null; // {id|null, ch}
 function hideForm(){ed=null;$('form').hidden=true;$('ferr').hidden=true}
-function kindUI(){const k=$('kind').value,r=k==='range';$('nw').hidden=r;$('tw').hidden=!r;$('ew').hidden=!r;$('chw').hidden=r||!ed||!ed.id;$('fnl').textContent='Sessions a '+(r?'week':k);
+function kindUI(){const k=$('kind').value,r=k==='range';$('nw').hidden=r;$('tw').hidden=!r;$('fel').textContent=r?'Until':'Last day, if the plan has ended';$('chw').hidden=r||!ed||!ed.id;$('fall').hidden=$('chw').hidden;$('fnl').textContent='Sessions a '+(r?'week':k);
  $('cnl').textContent='Sessions a '+(r?'week':k);const d=$('fs').value;$('fnote').textContent=okDate(d)&&!r?'Counting starts '+nice(snap(k,d),1)+', the start of that '+k+', with the full '+k+'\u2019s minutes.':r?'Past weeks in these dates count too. Log what you gave, or start from today with what is left.':''}
 function changes(){$('chl').replaceChildren(...ed.ch.slice().sort((a,b)=>a.f<b.f?-1:1).map(p=>el('li',{},p.n+' x '+p.m+' min from '+nice(snap($('kind').value,p.f))+' ',el('button',{textContent:'Remove','aria-label':'Remove the change from '+nice(p.f),onclick:()=>{ed.ch=ed.ch.filter(x=>x!==p);changes();$('cn').focus()}}))))}
 function edit(id){hideLog();sync();const st=id?byId(id):null;if(id&&!st)return;ed={id,ch:st?st.ch.map(p=>({...p})):[]};open=null;
@@ -253,12 +256,12 @@ function saveForm(){
  const low=L.map(x=>x.toLowerCase()),dup=L.find((x,i)=>low.indexOf(low[i])!==i||s.st.some(y=>y!==old&&y.l.toLowerCase()===low[i]));if(dup)return bad('\u201c'+dup+'\u201d is used twice. Every label must be different.','labs');
  const n=whole($('fn').value,1,99),m=whole($('fm').value,1,600),t=whole($('ft').value,1,99999),o=$('fo').value.trim()===''?0:whole($('fo').value,0,99999),a=$('fs').value,z=$('fe').value;
  if(!r&&!n)return bad('Sessions must be a whole number from 1 to 99.','fn');if(r&&!t)return bad('Total minutes must be a whole number from 1 to 99,999.','ft');if(!m)return bad('Minutes each session must be a whole number from 1 to 600.','fm');
- if(!okDate(a))return bad('Choose the date to count from.','fs');if(num(a)<num(today())-1100)return bad('Count from a date in the last three years.','fs');if(r&&!okDate(z))return bad('Choose the last day.','fe');if(r&&z<a)return bad('The last day is before the first day.','fe');if(r&&num(z)-num(a)>800)return bad('That is more than two years.','fe');if(o===null)return bad('Minutes already to make up must be a whole number, 0 or more.','fo');
+ if(!okDate(a))return bad('Choose the date to count from.','fs');if(num(a)<num(today())-1100)return bad('Count from a date in the last three years.','fs');if(!r&&z&&!okDate(z))return bad('Choose the last day, or empty the box.','fe');if(r&&!okDate(z))return bad('Choose the last day.','fe');if(z&&z<a)return bad('The last day is before the first day.','fe');if(r&&num(z)-num(a)>800)return bad('That is more than two years.','fe');if(o===null)return bad('Minutes already to make up must be a whole number, 0 or more.','fo');
  if($('chw').hidden===false&&($('cn').value||$('cm').value||$('cf').value))return bad('Press Add this change first, or empty those boxes.','chadd');
  const early=ed.ch.find(p=>snap(k,p.f)<=snap(k,a));if(early)return bad('The change from '+nice(early.f)+' is not after the start. Remove it or move the start.','fs');
- const mk=(l,id)=>r?{id,l,k,start:a,end:z,total:t,m,open:o,ch:[]}:{id,l,k,start:a,n,m,open:o,ch:ed.ch},id=ed.id,add=L.map(l=>mk(l,id||newId())),was=old&&JSON.parse(JSON.stringify(old));
+ const mk=(l,id)=>r?{id,l,k,start:a,end:z,total:t,m,open:o,ch:[]}:{id,l,k,start:a,end:z,n,m,open:o,ch:ed.ch},id=ed.id,add=L.map(l=>mk(l,id||newId())),was=old&&JSON.parse(JSON.stringify(old)),before=old?calc(s,old,today()).left:0;
  change(S=>{if(id){const i=S.st.findIndex(x=>x.id===id);if(i>=0)S.st[i]=add[0]}else S.st.push(...add)});hideForm();
- if(id){const lost=calc(s,add[0],today()).recs.filter(e=>e.d<(r?a:snap(k,a))||r&&e.d>z&&e.t!=='makeup').length;say(add[0].l+' saved.'+(lost?' '+many(lost,'entry').replace('entrys','entries')+' now outside the plan dates and not counted.':''),()=>{change(S=>{const i=S.st.findIndex(x=>x.id===id);if(i>=0&&!S.st.some(x=>x.id!==id&&x.l.toLowerCase()===was.l.toLowerCase()))S.st[i]=was});say('Undone.')})}
+ if(id){const now=calc(s,add[0],today()),lost=now.recs.filter(e=>e.d<now.from||e.d>=limit(add[0])&&e.t!=='makeup').length;say(add[0].l+' saved.'+(now.left!==before?' To make up went from '+before+' to '+min(now.left)+'.':'')+(lost?' '+many(lost,'entry').replace('entrys','entries')+' now outside the plan dates and not counted.':''),()=>{change(S=>{const i=S.st.findIndex(x=>x.id===id);if(i>=0&&!S.st.some(x=>x.id!==id&&x.l.toLowerCase()===was.l.toLowerCase()))S.st[i]=was});say('Undone.')})}
  else say(L.length===1?L[0]+' added.':L.length+' students added.',()=>{const ids=new Set(add.map(x=>x.id));if(s.rec.some(e=>ids.has(e.s))){say('Entries were logged since. Delete the student instead.');return}change(S=>{S.st=S.st.filter(x=>!ids.has(x.id))});say('Undone.')});
  $('add').focus()}
 $('fsave').onclick=saveForm;$('fcancel').onclick=()=>{hideForm();$('add').focus()};$('add').onclick=()=>edit(null);
@@ -271,14 +274,17 @@ $('lprint').onclick=()=>print();$('ledit').onclick=()=>edit(logId);$('lclose').o
 $('lcopy').onclick=()=>{const st=byId(logId);if(!st)return;const{c,h,rows}=logRows(st);copy(lineUp([[st.l,'As of '+nice(today())],['Plan',planText(st)],['Total',sumText(st,c)],[],h,...rows,[],['Date','Entry','Reason','Minutes'],...entries(c).map(r=>[nice(r.d),r.t==='done'?'Given':r.t==='makeup'?'Make-up':'Missed',r.r?RN[r.r]:'',r.m])]))};
 $('copyall').onclick=()=>{sync();const n=today();copy(lineUp([['Label','To make up (min)','Plan','Finished with nothing logged'],...s.st.slice().sort((a,b)=>a.l.localeCompare(b.l,'en',{numeric:true})).map(x=>{const c=calc(s,x,n);return[x.l,c.left,planText(x),c.quiet]})]))};
 /* ---- day, search, rules ---- */
-const go=d=>{day=d>today()?today():d;open=null;sync();paint()};
-$('prev').onclick=()=>go(plus(day,-1));$('next').onclick=()=>go(plus(day,1));$('today').onclick=()=>go(today());$('day').onchange=()=>{const v=$('day').value;if(okDate(v)){if(v>today())say('That day has not come yet.');go(v)}};$('day').onblur=()=>paint();
+const go=d=>{day=d>today()?today():d;$('day').value=day;open=null;sync();paint()};
+$('prev').onclick=()=>go(plus(day,-1));$('next').onclick=()=>go(plus(day,1));$('today').onclick=()=>go(today());
+// The box is never rewritten while someone types in it. Leaving it with a day that can't be used puts the old day back, and the press that left it does nothing.
+$('day').onchange=()=>{const v=$('day').value;if(okDate(v)&&v<=today()&&v!==day){day=v;open=null;sync();paint()}};
+$('day').onblur=()=>{const v=$('day').value;if(v===day)return;say((okDate(v)&&v>today()?'That day has not come yet.':'That is not a full date.')+' Still on '+nice(day,1)+'.');$('day').value=day;hold=true;holdAt=performance.now()};
 $('find').oninput=()=>{open=null;paint()};$('sort').onchange=()=>paint();$('undo').onclick=()=>{const f=undoF;undoF=null;$('undo').hidden=true;if(f){sync();f()}};
 $('offadd').onclick=()=>{const v=$('off').value;if(!okDate(v)){say('Choose a day first.');$('off').focus();return}const w=monday(v);if(s.off.includes(w)){say('That week is already on the list.');return}change(S=>{S.off=[...new Set([...S.off,w])].sort()});$('off').value='';say('No school in the week of '+nice(w)+'.',()=>{change(S=>{S.off=S.off.filter(x=>x!==w)});say('Undone.')})};
 /* ---- backup ---- */
 function backup(){sync();const d=today(),o={...s,backup:d,app:'Wansan Minutes Left'},u=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/json'})),a=el('a',{href:u,download:'minutes-left-backup-'+d+'.json'});a.click();setTimeout(()=>URL.revokeObjectURL(u),9e3);change(S=>{S.backup=d});say('Backup made. Check that the file is in your downloads.')}
 $('bsave').onclick=$('nagb').onclick=backup;let got=null;
-const mend=()=>{broken=false;try{localStorage.removeItem(KEY+'-damaged')}catch(e){}};$('dmgok').onclick=twice($('dmgok'),()=>{mend();paint();$('bsave').focus()});
+const mend=()=>{broken=false;try{localStorage.removeItem(KEY+'-damaged')}catch(e){}};$('dmgok').onclick=twice($('dmgok'),()=>{mend();change(()=>{});$('bsave').focus()});
 const size=x=>many(x.st.length,'student')+' and '+(x.rec.length===1?'1 entry':x.rec.length.toLocaleString('en-US')+' entries');
 $('bfile').onchange=async e=>{const f=e.target.files[0];got=null;$('bask').hidden=true;if(!f)return;let r=null;try{r=f.size<2e7?clean(JSON.parse(await f.text())):null}catch(x){}e.target.value='';
  if(!r||!r.c.st.length){say('That is not a Minutes Left backup file. Nothing was changed.');return}if(r.drop){say('That backup file is damaged. Nothing was changed.');return}
