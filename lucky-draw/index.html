@@ -55,6 +55,8 @@ label{display:block;font-weight:600;margin:12px 0 4px}
 input[type=text],textarea{width:100%;padding:10px 12px;border:0;border-radius:8px;background:var(--paper);color:var(--ink);font-size:16px}
 textarea{resize:vertical}
 input[type=file]{width:100%;min-height:44px}
+.tick{display:flex;gap:12px;align-items:center;min-height:44px}
+.tick input{flex:none;width:24px;height:24px;margin:0;accent-color:var(--gold)}
 .n{font-size:15px;margin:6px 0;color:#ffdfe0;overflow-wrap:anywhere}
 ol{margin:0;padding:0;list-style:none}
 li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #7d2430;overflow-wrap:anywhere}
@@ -67,7 +69,7 @@ li span:last-child{flex:2;color:var(--gold);text-align:right}
 .row button{background:var(--red)}
 </style>
 <section id="panel"><div>
-<div><h2>Guests</h2><label for="names">One name or ticket number per line</label><textarea id="names" rows="11"></textarea><p class="n" id="cnt"></p><p class="n strong" id="gone" hidden></p><p class="n strong" id="sample"></p><p class="n">Names stay on this computer: nothing is uploaded. iPhones and iPads can clear the list if you do not open this page for about a week, so check it on the day.</p></div>
+<div><h2>Guests</h2><label for="names">One name or ticket number per line</label><textarea id="names" rows="11"></textarea><p class="n" id="cnt"></p><p class="n strong" id="nonum" hidden></p><p class="n strong" id="gone" hidden></p><p class="n strong" id="sample"></p><label class="tick"><input type="checkbox" id="tk"><span>The number at the end of each line is how many tickets that person has</span></label><p class="n">Such as Ana 8, or two columns copied from Excel: name, then number. When someone wins, all their tickets leave the draw. Meant for free draws, such as reward points. A paid raffle may need a licence.</p><p class="n" id="tklock" hidden>To change this box, first undo or clear the draws.</p><p class="n">Names stay on this computer: nothing is uploaded. iPhones and iPads can clear the list if you do not open this page for about a week, so check it on the day.</p></div>
 <div><h2>Prizes</h2><label for="prizes">One per line, drawn from the top. Add a small x3 for three winners.</label><textarea id="prizes" rows="6"></textarea><p class="n" id="pcnt"></p><p class="n strong" id="capx" hidden></p><p class="n strong" id="psample"></p><p class="n">You can edit this during the event. If you rename a prize that was already won, it goes back in the draw.</p>
 <label for="title">Event title</label><input type="text" id="title" maxlength="80"><label for="file">Event logo</label><input type="file" id="file" accept="image/png,image/jpeg,image/webp">
 <div class="row"><button id="nologo">Remove logo</button></div></div>
@@ -84,16 +86,22 @@ const many=(n,w)=>n+' '+w+(n===1?'':'s'),short=t=>t.length>30?t.slice(0,29)+'\u2
 const lines=t=>t.split(/\r\n?|\n/).map(x=>x.replace(/[\u200b\ufeff]/g,'').replace(/\s+/g,' ').trim()).filter(Boolean);
 // Two names are the same guest when they differ only in capitals or spaces.
 const id=t=>t.normalize('NFC').replace(/[\u200b\u200e\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g,'').replace(/\s+/g,' ').trim().toLowerCase();
-const guests=()=>[...new Map(lines(s.names).reverse().map(g=>[id(g),g])).values()].reverse();
+// With the tickets box ticked, "Ana 8" and "Ana x8" are Ana with 8 tickets. The box has its own key, so a tab of an older version can't wipe it.
+const TK=KEY+'-tickets',NUM=/^(.*?\S)\s+(?:[x\u00d7]\s*)?(\d{1,4})$/i;let tk=false,tkHeld=false;
+const entry=g=>{const m=tk&&g.match(NUM);return m?{n:m[1],c:+m[2]}:{n:g,c:1,plain:true}};
+const guests=()=>[...new Map(lines(s.names).reverse().map(entry).map(g=>[id(g.n),g])).values()].reverse();
+const tickets=a=>a.reduce((t,g)=>t+g.c,0);
+// One of the tickets is picked, and its owner is returned.
+const owner=(a,k)=>a.find(g=>(k-=g.c)<0);
 // "Rice cooker x3" is three prizes. A capital X belongs to the name, as in "Proton X70", and the page says so.
 const QTY=/^(.*\S)\s+[x\u00d7]\s*(\d{1,3})$/,CAPX=/^(.*\S)\s+X(\s*\d{1,3})$/;
 const slots=()=>lines(s.prizes).flatMap(p=>{const m=p.match(QTY);return m?Array(+m[2]).fill(m[1]):[p]});
-const pool=()=>{const out=new Set(s.log.map(w=>id(w.name)));return guests().filter(g=>!out.has(id(g)))};
+const pool=()=>{const out=new Set(s.log.map(w=>id(w.name)));return guests().filter(g=>g.c&&!out.has(id(g.n)))};
 const won=()=>s.log.filter(w=>!w.absent),last=()=>s.log[s.log.length-1];
 // Prizes still to draw: matched by name, so removing a drawn prize from the list never skips another one.
 // A prize won as "Rice cooker X3" still counts after the host corrects that line to "Rice cooker x3".
 const togo=()=>{const all=slots(),on=new Set(all.map(id)),used=new Map();for(const w of won()){const c=w.prize.match(CAPX),k=c&&!on.has(id(w.prize))&&on.has(id(c[1]))?id(c[1]):id(w.prize);used.set(k,(used.get(k)||0)+1)}return all.filter(p=>{const n=used.get(id(p))||0;if(n)used.set(id(p),n-1);return !n})};
-// Every remaining guest has exactly the same chance (no modulo bias).
+// Every remaining guest, or ticket, has exactly the same chance (no modulo bias).
 function pick(n){const lim=Math.floor(2**32/n)*n,a=new Uint32Array(1);do crypto.getRandomValues(a);while(a[0]>=lim);return a[0]%n}
 // The page may be open twice. Every change starts from the newest saved draw, so one tab can't undo the other's.
 function load(){if(unsaved)return false;try{
@@ -104,7 +112,8 @@ function load(){if(unsaved)return false;try{
  // Older versions also read a capital X as a count. If such a prize was already drawn, keep that reading.
  if(o.v!==2)n.prizes=n.prizes.split('\n').map(p=>{const m=p.trim().match(CAPX);return m&&n.log.some(w=>id(w.prize)===id(m[1]))?m[1]+' x'+m[2].trim():p}).join('\n');
  s=n;return true}catch(e){return false}}
-function sync(){if(!load())return;disarm();for(const k of FIELDS)if($(k).value!==s[k]&&!(document.activeElement===$(k)&&document.hasFocus()))$(k).value=s[k];paint()}
+function loadTk(){if(tkHeld)return false;try{const v=localStorage.getItem(TK);if(v!=='1'&&v!=='0'||tk===(v==='1'))return false;tk=v==='1';return true}catch(e){return false}}
+function sync(){const a=loadTk();if(!load()&&!a)return;disarm();for(const k of FIELDS)if($(k).value!==s[k]&&!(document.activeElement===$(k)&&document.hasFocus()))$(k).value=s[k];paint()}
 function warn(t){$('warn').textContent=t;$('warn').hidden=!t}
 function save(){const put=o=>{const raw=JSON.stringify(o);localStorage.setItem(KEY,raw);seen=raw;unsaved=false};
  try{put(s);keepLogo=false;warn('');return}catch(e){}
@@ -119,13 +128,18 @@ function fit(e){const b=e.parentElement,c=getComputedStyle(b),h=b.clientHeight-p
 function show(t,w){$('name').textContent=t;fit($('name'));$('ticket').className=w?'won':''}
 function prize(t){$('prize').textContent=t;fit($('prize'))}
 // Sample lines left between the host's own lines would be drawn like real ones, so name them.
-function samples(k,note,all){const b=new Set(lines(base[k]).map(id)),left=lines(s[k]).filter(x=>b.has(id(x)));$(note).hidden=!left.length;$(note).textContent=s[k]===base[k]?all:'Still here from our samples: '+left.slice(0,3).map(short).join(', ')+(left.length>3?' and '+(left.length-3)+' more':'')+'. Delete what is not yours.'}
+function samples(k,note,all){const b=new Set(lines(base[k]).map(id)),left=lines(s[k]).filter(x=>b.has(id(k==='names'?entry(x).n:x)));$(note).hidden=!left.length;$(note).textContent=s[k]===base[k]?all:'Still here from our samples: '+left.slice(0,3).map(short).join(', ')+(left.length>3?' and '+(left.length-3)+' more':'')+'. Delete what is not yours.'}
 const off=(b,v)=>b.setAttribute('aria-disabled',v?'true':'false');
 function paint(){
- const p=pool(),all=slots(),t=togo(),g=guests(),l=last(),dup=lines(s.names).length-g.length,on=new Set(g.map(id)),gone=s.log.filter(w=>!on.has(id(w.name))).map(w=>w.name);
+ const p=pool(),all=slots(),t=togo(),g=guests(),l=last(),dup=lines(s.names).length-g.length,on=new Set(g.map(x=>id(x.n))),gone=s.log.filter(w=>!on.has(id(w.name))).map(w=>w.name);
  $('ttl').textContent=s.title||'Lucky Draw';$('logo').hidden=!s.logo;if(s.logo){if($('logo').src!==s.logo)$('logo').src=s.logo}else $('logo').removeAttribute('src');
- $('left').textContent=many(p.length,'guest')+' left in the draw, '+many(t.length,'prize')+' to go';
- $('cnt').textContent=many(g.length,'guest')+(dup?', '+many(dup,'repeated line')+' ignored. Two people with the same name? Add a table or ticket number.':'');
+ $('left').textContent=many(p.length,'guest')+(tk?' ('+many(tickets(p),'ticket')+')':'')+' left in the draw, '+many(t.length,'prize')+' to go';
+ const zero=g.filter(x=>!x.c).length,plain=tk?g.filter(x=>x.plain).map(x=>x.n):[],most=g.reduce((a,x)=>x.c>a.c?x:a,{c:0}),all1=lines(s.names);
+ $('cnt').textContent=(tk?many(g.length,'guest')+', '+many(tickets(g),'ticket')+(most.c>1?'. Most: '+short(most.n)+' with '+most.c:'')+(zero?'. With 0 tickets, not in the draw: '+zero:'')+(dup?'. '+many(dup,'repeated line')+' ignored: only the first line of a name counts. Two people with the same name? Add a class or table before the number':'')+'.'
+  :many(g.length,'guest')+(dup?', '+many(dup,'repeated line')+' ignored. Two people with the same name? Add a table or ticket number.':''));
+ $('nonum').hidden=!(plain.length||!tk&&all1.length>1&&all1.every(x=>NUM.test(x)));
+ $('nonum').textContent=plain.length?'No number found, so 1 ticket each: '+plain.slice(0,3).map(short).join(', ')+(plain.length>3?' and '+(plain.length-3)+' more':'')+'.':'Every line ends in a number. It is read as part of the name. If it is a number of tickets, tick the box below.';
+ $('tk').checked=tk;$('tk').disabled=busy||!!l;$('tklock').hidden=!l;
  $('gone').hidden=!gone.length;$('gone').textContent=gone.length?'Already drawn, but not on this list now: '+gone.slice(0,5).map(short).join(', ')+(gone.length>5?' and '+(gone.length-5)+' more':'')+'. If you only corrected the spelling, that guest could win again. Left over from a test? Press Clear all winners.':'';
  const more=lines(s.prizes).map(x=>x.match(QTY)).filter(m=>m&&+m[2]>1).sort((a,b)=>b[2]-a[2]),caps=lines(s.prizes).filter(x=>CAPX.test(x));
  $('pcnt').textContent='This list has '+many(all.length,'prize')+' in total'+(more.length?', with '+more.slice(0,5).map(m=>+m[2]+' of '+short(m[1])).join(', ')+(more.length>5?' and '+(more.length-5)+' more like this':''):'')+'.';
@@ -143,13 +157,13 @@ function draw(want){
  busy=true;say('');$('live').textContent='';$('ticket').className='';paint();prize(pz);
  const end=performance.now()+(matchMedia('(prefers-reduced-motion:reduce)').matches?0:3600);
  (function spin(){const left=end-performance.now();
-  if(left>0){show(p[Math.floor(Math.random()*p.length)]);setTimeout(spin,left>1500?60:60+(1500-left)/5);return}
+  if(left>0){show(owner(p,Math.floor(Math.random()*tickets(p))).n);setTimeout(spin,left>1500?60:60+(1500-left)/5);return}
   // The winner is picked here, from the newest list, so another tab can't give the same guest or prize twice.
   sync();busy=false;pressed=performance.now();const q=pool(),l=last();
   // After "Not here" the same prize goes to someone else, even if it was renamed or removed from the list since.
   const real=want&&l&&l.absent&&l.prize===want?want:togo().find(x=>id(x)===id(pz));
   if(!q.length||!real){paint();say('The list changed during the draw. Nobody was picked. Draw again.');return}
-  const w={name:q[pick(q.length)],prize:real};s.log.push(w);$('ticket').className='';save();paint();$('live').textContent=w.name+' wins '+w.prize})();
+  const w={name:owner(q,pick(tickets(q))).n,prize:real};s.log.push(w);$('ticket').className='';save();paint();$('live').textContent=w.name+' wins '+w.prize})();
 }
 // Buttons. Presses closer than 0.7 seconds count as one, and a held key presses once.
 const STAGE=['draw','absent'];let pressed=-1e9,armed=null;
@@ -177,6 +191,9 @@ press('nologo',()=>{s.logo='';keepLogo=false;$('file').value='';save();paint()})
 press('dl',async()=>{try{const r=await fetch(location.href.split('#')[0]);if(!r.ok)throw 0;const u=URL.createObjectURL(new Blob([await r.text()],{type:'text/html'})),a=document.createElement('a');a.href=u;a.download='wansan-lucky-draw.html';a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)}catch(e){$('dl').textContent='Could not save. On a computer, press Ctrl+S.'}});
 document.addEventListener('fullscreenchange',()=>{$('full').textContent=document.fullscreenElement?'Exit full screen':'Full screen'});
 for(const k of FIELDS)$(k).oninput=()=>{const v=$(k).value;disarm();sync();s[k]=v;save();paint()};
+// Locked once someone has been drawn: names are read differently after a change, so a winner could win again.
+$('tk').onclick=e=>{const now=performance.now(),quick=now-pressed<700;pressed=now;if(quick)e.preventDefault()};
+$('tk').onchange=()=>{const v=$('tk').checked;disarm();sync();if(busy||s.log.length){paint();return}tk=v;try{localStorage.setItem(TK,v?'1':'0');tkHeld=false}catch(e){tkHeld=true;noSave()}paint()};
 $('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const k=Math.min(1,600/im.width,300/im.height),c=document.createElement('canvas');c.width=Math.max(1,im.width*k);c.height=Math.max(1,im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);sync();s.logo=c.toDataURL('image/png');save();paint()};im.onerror=()=>say('That picture could not be opened.');im.src=u};
 addEventListener('keydown',e=>{if(e.key!==' '&&e.key!=='Enter')return;const on=e.target.closest?.('button,a');
  if(on){if(e.repeat)e.preventDefault();if(STAGE.includes(on.id)&&!inView(on)){e.preventDefault();if(e.key===' ')scrollBy(0,innerHeight*.85);else on.scrollIntoView({block:'center'})}return}
@@ -189,7 +206,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 addEventListener('storage',sync);addEventListener('pageshow',sync);
 // Refit whenever a box changes size, also when full screen starts without a window resize.
 const boxes=new ResizeObserver(()=>{fit($('name'));fit($('prize'))});boxes.observe($('ticket'));boxes.observe($('pbox'));document.fonts?.ready.then(()=>{fit($('name'));fit($('prize'))});
-load();for(const k of FIELDS)$(k).value=s[k];paint();
+load();loadTk();for(const k of FIELDS)$(k).value=s[k];paint();
 try{localStorage.setItem(KEY+'-test','1');localStorage.removeItem(KEY+'-test')}catch(e){noSave()}
 }
 </script></body></html>
