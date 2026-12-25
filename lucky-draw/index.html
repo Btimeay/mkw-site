@@ -46,7 +46,7 @@ html body #ticket.up #name{color:#ffd98a;text-shadow:0 0 28px rgba(233,162,59,.8
 @keyframes pop{0%{transform:scale(.5)}55%{transform:scale(1.1)}100%{transform:scale(1)}}
 /* The takeover: the prize, then the winner, bursts out over the whole screen. The buttons stay visible and in place.
    Two flashes, half a second apart, then none: the safe limit is three in one second. */
-#big{position:absolute;inset:0;z-index:2;overflow:hidden;pointer-events:none;background:#0d1813;color:#fff6dc;animation:bigin .18s linear}
+#big{position:absolute;inset:var(--y,0px) 0 calc(-1*var(--y,0px));z-index:2;overflow:hidden;pointer-events:none;background:#0d1813;color:#fff6dc;animation:bigin .18s linear}
 #big::before{content:"";position:absolute;left:50%;top:var(--mid,45%);width:150vmax;height:150vmax;margin:-75vmax;background:repeating-conic-gradient(rgba(233,162,59,.42) 0 7deg,transparent 7deg 15deg);-webkit-mask:radial-gradient(closest-side,#000 8%,transparent 86%);mask:radial-gradient(closest-side,#000 8%,transparent 86%);animation:rays 40s linear infinite}
 #big::after{content:"";position:absolute;inset:0;background:#fff0c4;opacity:0;animation:flash 1.1s linear}
 #big.out{opacity:0;transition:opacity .35s}
@@ -72,6 +72,8 @@ html body #ticket.up #name{color:#ffd98a;text-shadow:0 0 28px rgba(233,162,59,.8
 /* A warning stays readable above the takeover, and links hidden under it can't be pressed. */
 #acts,#warn{position:relative;z-index:4}
 #big:not([hidden])~footer{pointer-events:none}
+#big:not([hidden])~footer a{visibility:hidden}
+#big.tight~footer #warn{z-index:auto}
 #party{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 #party i{position:absolute;top:-24px;width:11px;height:18px;border-radius:2px;will-change:transform}
 #acts{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
@@ -185,12 +187,16 @@ function fit(e){const b=e.parentElement,c=getComputedStyle(b),h=b.clientHeight-p
 function show(t,w){$('name').textContent=t;fit($('name'));$('ticket').className=w===true?'won':w||''}
 function prize(t,lit){$('prize').textContent=t;fit($('prize'));$('prize').className=lit?'lit':''}
 const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
-// The takeover covers the stage. The words go where people can see them: in the visible part above the buttons,
-// or below the buttons if the page is scrolled so far that there is more room there.
+// The takeover covers the stage, also when the stage itself is scrolled in full screen. The words go in the biggest free part
+// people can see: above the buttons, or below them, clear of the "not saving" bar. If that leaves too little room, the bar goes
+// under the takeover for these few seconds: the winner's name matters more.
 // k = small label, t = the big words, sub = the line below.
 let bigT=0,bigAt=-1e9;
-function bigFit(){if($('big').hidden)return;const g=$('stage'),q=g.getBoundingClientRect(),a=$('acts').getBoundingClientRect(),from=Math.max(0,q.top),to=Math.min(innerHeight,q.bottom),up=a.top-8-from,down=to-a.bottom-8,low=up<200&&down>up,h=low?down:up;
- if(h<60)return;const top=(low?a.bottom+8:from)-q.top+g.scrollTop,v=$('big').style;v.setProperty('--top',top+'px');v.setProperty('--h',h+'px');v.setProperty('--mid',top+h/2+'px');
+function bigFit(){if($('big').hidden)return;const g=$('stage'),b=$('big'),v=b.style,q=g.getBoundingClientRect(),a=$('acts').getBoundingClientRect(),e0=$('warn').getBoundingClientRect(),from=Math.max(0,q.top),to=Math.min(innerHeight,q.bottom);
+ const up=[from,Math.min(to,a.top-8)],low=a.bottom+8,size=x=>x[1]-x[0],best=l=>l.reduce((m,x)=>size(x)>size(m)?x:m),bar=!$('warn').hidden&&e0.height>0;
+ let at=size(up)>=200?up:best(bar?[up,[low,Math.min(to,e0.top-8)],[Math.max(low,e0.bottom+8),to]]:[up,[low,to]]);const tight=bar&&size(at)<180;if(tight)at=best([up,[low,to]]);
+ b.classList.toggle('tight',tight);v.setProperty('--y',g.scrollTop+'px');const h=size(at),top=at[0]-q.top;if(h<60)return;
+ v.setProperty('--top',top+'px');v.setProperty('--h',h+'px');v.setProperty('--mid',top+h/2+'px');
  // The prize line gets at most a fifth of the height and shrinks until all of it fits. The name takes the rest.
  const e=$('bigs'),max=Math.max(Math.min(44,h*.28),h*.2);e.style.fontSize='';e.style.overflowWrap='normal';let f=parseFloat(getComputedStyle(e).fontSize);
  while((e.offsetHeight>max||e.scrollWidth>e.clientWidth+1)&&f>11){f=Math.max(11,f*.94);if(f<18)e.style.overflowWrap='anywhere';e.style.fontSize=f+'px'}fit($('bign'))}
@@ -285,7 +291,7 @@ if(location.protocol==='file:')$('off').hidden=true;
 // Keep the projector awake while this page is showing.
 const awake=()=>{if(navigator.wakeLock&&document.visibilityState==='visible')navigator.wakeLock.request('screen').catch(()=>{})};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync();awake()});awake();
-let bigR=0;addEventListener('scroll',()=>{if(!bigR&&!$('big').hidden)bigR=requestAnimationFrame(()=>{bigR=0;bigFit()})},{passive:true,capture:true});
+addEventListener('resize',bigFit);let bigR=0;addEventListener('scroll',()=>{if(!bigR&&!$('big').hidden)bigR=requestAnimationFrame(()=>{bigR=0;bigFit()})},{passive:true,capture:true});
 addEventListener('storage',sync);addEventListener('pageshow',sync);
 // Refit whenever a box changes size, also when full screen starts without a window resize.
 const boxes=new ResizeObserver(()=>{fit($('name'));fit($('prize'));bigFit()});boxes.observe($('ticket'));boxes.observe($('pbox'));boxes.observe($('stage'));document.fonts?.ready.then(()=>{fit($('name'));fit($('prize'))});
