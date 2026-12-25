@@ -45,7 +45,7 @@ body{padding-bottom:70px}html{scroll-padding:70px 0 80px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.strip{min-height:52px;align-items:center}.chip button{flex:none}.chip{line-height:1.2}
 .chip{background:var(--tint);border-radius:8px;padding:4px 4px 4px 12px;display:flex;gap:8px;align-items:center}
 .sub{background:var(--tint);border-radius:10px;padding:12px;display:grid;gap:12px}
-@media(max-width:760px){.strip{min-height:68px}.top{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)}.top .wk,.top .acts{grid-column:1/-1}.acts button{flex:1;min-width:0;padding:8px 2px;white-space:nowrap}}
+@media(max-width:900px){.strip{min-height:68px}.top{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)}.top .wk,.top .acts{grid-column:1/-1}.acts button{flex:1;min-width:0;padding:8px 2px;white-space:nowrap}}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:7px 12px 7px 0;border-bottom:1px solid var(--line);vertical-align:top}td.r,th.r{text-align:right}
 ul{margin:0;padding-left:20px}
@@ -259,14 +259,14 @@ function saveForm(){
  const low=L.map(x=>x.toLowerCase()),dup=L.find((x,i)=>low.indexOf(low[i])!==i||s.st.some(y=>y!==old&&y.l.toLowerCase()===low[i]));if(dup)return bad('\u201c'+dup+'\u201d is used twice. Every label must be different.','labs');
  const n=whole($('fn').value,1,99),m=whole($('fm').value,1,600),t=whole($('ft').value,1,99999),o=$('fo').value.trim()===''?0:whole($('fo').value,0,99999),a=$('fs').value,z=$('fe').value;
  if(!r&&!n)return bad('Sessions must be a whole number from 1 to 99.','fn');if(r&&!t)return bad('Total minutes must be a whole number from 1 to 99,999.','ft');if(!m)return bad('Minutes each session must be a whole number from 1 to 600.','fm');
- if(!okDate(a))return bad('Choose the date to count from.','fs');if(num(a)<num(today())-1100)return bad('Count from a date in the last three years.','fs');if(!r&&z&&!okDate(z))return bad('Choose the last day, or empty the box.','fe');if(r&&!okDate(z))return bad('Choose the last day.','fe');if(z&&z<a)return bad('The last day is before the first day.','fe');if(r&&num(z)-num(a)>800)return bad('That is more than two years.','fe');if(o===null)return bad('Minutes already to make up must be a whole number, 0 or more.','fo');
- if($('chw').hidden===false&&($('cn').value||$('cm').value||$('cf').value))return bad('Press Add this change first, or empty those boxes.','chadd');
+ if(!okDate(a))return bad('Choose the date to count from.','fs');if(num(a)<num(today())-1100)return bad('Count from a date in the last three years.','fs');if(!r&&($('fe').validity.badInput||z&&!okDate(z)))return bad('Choose the last day, or empty the box.','fe');if(r&&!okDate(z))return bad('Choose the last day.','fe');if(z&&z<a)return bad('The last day is before the first day.','fe');if(r&&num(z)-num(a)>800)return bad('That is more than two years.','fe');if(o===null)return bad('Minutes already to make up must be a whole number, 0 or more.','fo');
+ if($('chw').hidden===false&&($('cn').value||$('cm').value||$('cf').value||$('cf').validity.badInput))return bad('Press Add this change first, or empty those boxes.','chadd');
  const early=ed.ch.find(p=>snap(k,p.f)<=snap(k,a));if(early)return bad('The change from '+nice(early.f)+' is not after the start. Remove it or move the start.','fs');
  const mk=(l,id)=>r?{id,l,k,start:a,end:z,total:t,m,open:o,ch:[]}:{id,l,k,start:a,end:z,n,m,open:o,ch:ed.ch},id=ed.id,add=L.map(l=>mk(l,id||newId())),was=old&&JSON.parse(JSON.stringify(old)),before=old?calc(s,old,today()).left:0;
  change(S=>{if(id){const i=S.st.findIndex(x=>x.id===id);if(i>=0)S.st[i]=add[0]}else S.st.push(...add)});hideForm();
  if(id){const now=calc(s,add[0],today()),lost=now.recs.filter(e=>e.d<now.from||e.d>=limit(add[0])&&e.t!=='makeup').length;say(add[0].l+' saved.'+(now.left!==before?' To make up went from '+before+' to '+min(now.left)+'.':'')+(lost?' '+many(lost,'entry').replace('entrys','entries')+' now outside the plan dates and not counted.':''),()=>{change(S=>{const i=S.st.findIndex(x=>x.id===id);if(i>=0&&!S.st.some(x=>x.id!==id&&x.l.toLowerCase()===was.l.toLowerCase()))S.st[i]=was});say('Undone.')})}
  else say(L.length===1?L[0]+' added.':L.length+' students added.',()=>{const ids=new Set(add.map(x=>x.id));if(s.rec.some(e=>ids.has(e.s))){say('Entries were logged since. Delete the student instead.');return}change(S=>{S.st=S.st.filter(x=>!ids.has(x.id))});say('Undone.')});
- $('add').focus()}
+ const back=id&&$('more-'+id);if(back){back.focus();back.scrollIntoView({block:'center'})}else $('add').focus()}
 $('fsave').onclick=saveForm;$('fcancel').onclick=()=>{hideForm();$('add').focus()};$('add').onclick=()=>edit(null);
 $('kind').onchange=$('fs').onchange=$('fs').oninput=kindUI;
 $('chadd').onclick=()=>{const n=whole($('cn').value,1,99),m=whole($('cm').value,1,600),f=$('cf').value,k=$('kind').value;$('ferr').hidden=true;if(!n)return bad('Sessions must be a whole number from 1 to 99.','cn');if(!m)return bad('Minutes each must be a whole number from 1 to 600.','cm');if(!okDate(f))return bad('Choose the date of the change.','cf');if(okDate($('fs').value)&&snap(k,f)<=snap(k,$('fs').value))return bad('The change must be in a later '+k+' than the start.','cf');
