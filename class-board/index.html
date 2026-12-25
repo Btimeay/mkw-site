@@ -152,7 +152,7 @@ select{font:inherit;color:inherit;min-height:44px;padding:8px 10px;border:2px so
 <div class="row"><button class="go" id="done">Done</button></div>
 </form></dialog>
 <dialog id="gdlg" aria-labelledby="gT"><p class="warn" role="alert" hidden></p><div id="gwrap"><div class="row"><h2 id="gT">Groups</h2><button id="gClose">Back to the board</button></div>
-<div class="row"><select id="gBy" aria-label="How to make groups"><option value="size">People per group</option><option value="count">Number of groups</option></select><input type="number" id="gNum" min="1" max="100" inputmode="numeric" aria-label="How many"><button class="go" id="gGo">Make groups</button><button id="gAgain" hidden>Shuffle these again</button><label class="chk"><input type="checkbox" id="gMix"> Mix with new partners</label><button id="gForget" hidden>Forget past groups</button></div>
+<div class="row"><select id="gBy" aria-label="How to make groups"><option value="size">People per group</option><option value="count">Number of groups</option></select><input type="number" id="gNum" min="1" max="100" inputmode="numeric" aria-label="How many"><button class="go" id="gGo">Make groups</button><label class="chk"><input type="checkbox" id="gMix"> Mix with new partners</label><button id="gAgain" hidden>Shuffle these again</button><button id="gForget" hidden>Forget past groups</button></div>
 <p class="small" id="gMixHelp" hidden></p>
 <p id="gMsg" role="status"></p><div id="gOut"></div></div></dialog>
 <script>
@@ -184,12 +184,12 @@ readC();
 try{raw=localStorage.getItem(KEY);s=clean(JSON.parse(raw))}catch(e){}
 function cl(){return s.lists[s.cur]}
 /* who was in which group before. It has its own key for the same reason as the circle, and it stays out of the setup file */
-var MKEY=KEY+'-mix',mix={on:false,rounds:[]},mixHeld=false,mixLost=false;
+var MKEY=KEY+'-mix',mix={on:false,rounds:[]},mixHeld=false,mixLost=0;
 function readM(){if(mixHeld)return;var v=null,o=null;try{v=localStorage.getItem(MKEY)}catch(e){return}
  try{o=JSON.parse(v)}catch(e){}
- if(!o||typeof o!=='object'||!Array.isArray(o.rounds)){mixLost=v!==null;o={}}else mixLost=false;
+ if(!o||typeof o!=='object'||!Array.isArray(o.rounds)){if(v!==null)mixLost=1;o={}}
  mix={on:o.on===true,rounds:(o.rounds||[]).filter(Array.isArray).slice(-1500).map(function(r){return r.filter(Array.isArray).map(strs)}).filter(function(r){return r.length})}}
-function writeM(){mixLost=false;try{localStorage.setItem(MKEY,JSON.stringify(mix));mixHeld=false}catch(e){mixHeld=true;warn(true)}}
+function writeM(){try{localStorage.setItem(MKEY,JSON.stringify(mix));mixHeld=false}catch(e){mixHeld=true;warn(true)}}
 readM();
 function clName(i){return s.lists[i].name.trim()||'Class '+(i+1)}
 /* names and picked are repeated at the top so an older offline copy can still read the file */
@@ -323,23 +323,26 @@ function swap(gs,n,cost){
   gs[A[0]][A[1]]=b;gs[B[0]][B[1]]=a;at[a]=B;at[b]=A;c0+=d;
   if(c0<low1-1e-9){low1=c0;best=gs.map(function(q){return q.slice()})}}
  return best}
-/* a past round belongs to a class when at least half of its people are on that list, so renaming a class or changing a few names doesn't lose it */
-function belongs(r,c){var have=new Set(lines(c.names).map(low)),n=0,k=0;r.forEach(function(q){q.forEach(function(x){n++;if(have.has(low(x)))k++})});return n>0&&k*2>=n}
-function past(){return mix.rounds.filter(function(r){return belongs(r,cl())})}
-function same(a,b){return !!a&&!!b&&JSON.stringify(a)===JSON.stringify(b)}
+/* a past round belongs to a class when half of its people are on the list, or half of the list is in it. So renaming a class, changing names or a day with many away doesn't lose it */
+function people(c){return new Set(lines(c.names).map(low))}
+function belongs(r,have){var all=new Set(),k=0;r.forEach(function(q){q.forEach(function(x){all.add(low(x))})});all.forEach(function(x){if(have.has(x))k++});return k>0&&(k*2>=all.size||k*2>=have.size)}
+function past(){var h=people(cl());return mix.rounds.filter(function(r){return belongs(r,h)})}
+/* where the groups on the screen are in the history. Another class with the same people may have made newer ones */
+function here(){var g=JSON.stringify(cl().groups);for(var i=mix.rounds.length-1;i>=0;i--)if(JSON.stringify(mix.rounds[i])===g)return i;return -1}
 /* names of classes that are gone are not kept */
-function tidy(){mix.rounds=mix.rounds.filter(function(r){return s.lists.some(function(c){return belongs(r,c)})})}
-function keep(r){mix.rounds.push(r.map(function(q){return q.slice()}));tidy();var p=past();while(p.length>30)mix.rounds.splice(mix.rounds.indexOf(p.shift()),1);while(mix.rounds.length>1&&JSON.stringify(mix.rounds).length>300000)mix.rounds.shift()}
-function drop(r){mix.rounds.splice(mix.rounds.lastIndexOf(r),1)}
+function tidy(){var h=s.lists.map(people);mix.rounds=mix.rounds.filter(function(r){return h.some(function(x){return belongs(r,x)})})}
+function keep(r){mix.rounds.push(r.map(function(q){return q.slice()}));var p=past();while(p.length>30)mix.rounds.splice(mix.rounds.indexOf(p.shift()),1);
+ var h=new Set();s.lists.forEach(function(c){people(c).forEach(function(x){h.add(x)})});mix.rounds=mix.rounds.filter(function(r){return r.some(function(q){return q.some(function(x){return h.has(low(x))})})});
+ var z=mix.rounds.map(function(r){return JSON.stringify(r).length}),n=z.reduce(function(a,b){return a+b},0),i=0;while(n>1000000)n-=z[i++];mix.rounds.splice(0,i)}
 /* recent partners weigh more than old ones */
 function weights(names){var n=names.length,p=past(),w=new Float64Array(n*n),at=new Map();if(!p.length||n>200)return null;
  names.forEach(function(x,i){x=low(x);if(!at.has(x))at.set(x,[]);at.get(x).push(i)});
  p.forEach(function(r,i){var v=1+3*Math.pow(.6,p.length-1-i);r.forEach(function(q){q=q.map(low);q.forEach(function(x){q.forEach(function(y){if(x!==y)(at.get(x)||[]).forEach(function(a){(at.get(y)||[]).forEach(function(b){w[a*n+b]+=v})})})})})});
  return w}
 /* counted from what is on the screen, so it is right after a reload too */
-function mixMsg(){if(!mix.on)return '';if(mixLost)return 'Past groups could not be read, so this starts from the beginning.';
- var gs=cl().groups,p=past(),met=new Set(),n=0,two=false;if(!gs.length)return '';if(lines(cl().names).length>200)return 'Mixing with new partners works for up to 200 names.';
- if(same(p[p.length-1],gs))p.pop();if(!p.length)return '';
+function mixMsg(){if(mixLost)return 'Past groups could not be read, so mixing starts from the beginning.';if(!mix.on)return '';
+ var gs=cl().groups,i=here(),p=past().filter(function(r){return i<0||mix.rounds.indexOf(r)<i}),met=new Set(),n=0,two=false;if(!gs.length)return '';if(lines(cl().names).length>200)return 'Mixing with new partners works for up to 200 names.';
+ if(!p.length)return '';
  p.forEach(function(r){r.forEach(function(q){q=q.map(low);q.forEach(function(x){q.forEach(function(y){met.add(x+'\n'+y)})})})});
  gs.forEach(function(q){q=q.map(low);if(q.length>1)two=true;q.forEach(function(x,i){for(var j=0;j<i;j++)if(x!==q[j]&&met.has(x+'\n'+q[j]))n++})});
  return !two?'':!n?'No one is with a past partner.':n===1?'1 pair has been together before.':n+' pairs have been together before.'}
@@ -348,25 +351,25 @@ function broken(c){var sets=apartSets(c.apart);return c.groups.some(function(g){
   return sets.some(function(q){var seen=new Map(),hit=0;q.forEach(function(n){var k=(seen.get(n)||0)+1;seen.set(n,k);if((has.get(n)||0)>=k)hit++});return hit>1})})}
 function groupMsg(){return ((broken(cl())?'These groups don\'t follow every rule in Set up. Try more groups, or shuffle again. ':'')+mixMsg()).trim()}
 function paintGroups(){var c=cl();$('gT').textContent=s.lists.length>1||c.name.trim()?'Groups: '+clName(s.cur):'Groups';$('gGo').textContent=!c.groups.length?'Make groups':mix.on?'Next groups':'Shuffle again';$('gAgain').hidden=!mix.on||!c.groups.length;
- $('gMix').checked=mix.on;$('gForget').hidden=!mix.on||!past().length;$('gMixHelp').hidden=!mix.on;$('gMixHelp').textContent='"Next groups" counts the groups on the screen as used. It remembers the last 30 for each class, on this computer only.';
+ $('gMix').checked=mix.on;$('gForget').hidden=!mix.on||!past().length;$('gMixHelp').hidden=!mix.on;$('gMixHelp').textContent='Groups count as used unless you press "Shuffle these again". It knows people by name, so a corrected name counts as a new person. It remembers the last 30 for each class, on this computer only.';
  $('gOut').replaceChildren.apply($('gOut'),c.groups.map(function(q,i){var d=document.createElement('section'),h=document.createElement('h3'),u=document.createElement('ul');h.textContent='Group '+(i+1);q.forEach(function(n){var l=document.createElement('li');l.textContent=n;u.append(l)});d.append(h,u);return d}))}
 function openGroups(){readM();$('gBy').value=s.gby;$('gNum').value=s.gnum;$('gMsg').textContent=groupMsg();paintGroups()}
 $('groups').onclick=function(){openGroups();$('gdlg').showModal()};
 $('gBy').onchange=function(){s.gby=this.value;save()};
 $('gNum').onkeydown=function(e){if(e.key==='Enter'&&!e.repeat)$('gGo').click()};
-var goAt=-1e9;
-function go(next){var t=performance.now();if(t-goAt<600)return;goAt=t;calmForget();var v=Math.round(+$('gNum').value),c=cl(),names=lines(c.names),n=names.length,g;
+var goAt=-1e9,mixAt=-1e9;
+function go(next){var t=performance.now();if(t-goAt<600||t-mixAt<600)return;goAt=t;calmForget();var v=Math.round(+$('gNum').value),c=cl(),names=lines(c.names),n=names.length,g;
  if(!(v>=1&&v<=100)){$('gMsg').textContent=('Type a number from 1 to 100. '+groupMsg()).trim();return}
  s.gnum=v;$('gNum').value=v;
  if(s.gby==='count')g=Math.min(v,n);else{g=Math.min(n,Math.max(1,Math.round(n/v)));if(v>1&&g>1&&Math.floor(n/g)<2)g=Math.max(1,Math.floor(n/2))}
  readM();
- if(mix.on&&c.groups.length){var p=past(),l=p[p.length-1];if(next){if(!same(l,c.groups))keep(c.groups)}else if(same(l,c.groups))drop(l)}
+ if(mix.on&&c.groups.length){var at=here();if(next){if(at<0)keep(c.groups)}else if(at>=0)mix.rounds.splice(at,1)}
  c.groups=makeGroups(names,apartSets(c.apart),g,mix.on?weights(names):null);if(mix.on){keep(c.groups);writeM()}save();paintGroups();
- $('gMsg').textContent=groupMsg()||(s.gby==='count'&&v>n?'There are only '+n+' names, so each has their own group.':'')}
+ $('gMsg').textContent=groupMsg()||(s.gby==='count'&&v>n?'There are only '+n+' names, so each has their own group.':'');if(mix.on)mixLost=0}
 $('gGo').onclick=function(){go(true)};$('gAgain').onclick=function(){go(false)};
-var mixAt=-1e9;$('gMix').onclick=function(e){var n=performance.now();if(n-mixAt<600)e.preventDefault();mixAt=n};
+$('gMix').onclick=function(e){var n=performance.now();if(n-mixAt<600)e.preventDefault();mixAt=n};
 $('gMix').onchange=function(){readM();mix.on=this.checked;writeM();paintGroups();$('gMsg').textContent=groupMsg()};
-var calmForget=twice($('gForget'),'Press again to forget',function(){readM();mix.rounds=mix.rounds.filter(function(r){return !belongs(r,cl())});writeM();paintGroups();$('gMsg').textContent='Past groups of this class are forgotten.';$('gMix').focus()});
+var calmForget=twice($('gForget'),'Press again to forget',function(){readM();var h=people(cl());mix.rounds=mix.rounds.filter(function(r){return !belongs(r,h)});writeM();paintGroups();$('gMsg').textContent=('Past groups of this class are forgotten. '+groupMsg()).trim();$('gMix').focus()});
 function tidyM(){readM();var n=mix.rounds.length;tidy();if(mix.rounds.length!==n)writeM()}
 function syncM(){readM();if($('gdlg').open)openGroups()}
 $('gClose').onclick=function(){$('gdlg').close()};
