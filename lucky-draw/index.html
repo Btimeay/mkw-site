@@ -86,17 +86,29 @@ const many=(n,w)=>n+' '+w+(n===1?'':'s'),short=t=>t.length>30?t.slice(0,29)+'\u2
 const lines=t=>t.split(/\r\n?|\n/).map(x=>x.replace(/[\u200b\ufeff]/g,'').replace(/\s+/g,' ').trim()).filter(Boolean);
 // Two names are the same guest when they differ only in capitals or spaces.
 const id=t=>t.normalize('NFC').replace(/[\u200b\u200e\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g,'').replace(/\s+/g,' ').trim().toLowerCase();
-// With the tickets box ticked, "Ana 8" and "Ana x8" are Ana with 8 tickets. Excel copies 1250 as it looks: 1,250 or 1.250, or with a narrow space. The box has its own key, so a tab of an older version can't wipe it.
-const TK=KEY+'-tickets',NUM=/^(.*?\S)\s+(?:[x\u00d7]\s*)?(\d{1,5}|\d{1,2}[.,]\d{3})$/;let tk=false,tkHeld=false;
-const entry=g=>{const m=tk&&g.match(NUM);return m?{n:m[1].replace(/\s*[,;:]+$/,'')||m[1],c:+m[2].replace(/\D/,'')}:{n:g,c:1,plain:true}};
-const guests=()=>[...new Map(lines(tk?s.names.replace(/(\d)[\u00a0\u202f](?=\d{3}(?!\d))/g,'$1,'):s.names).reverse().map(entry).map(g=>[id(g.n),g])).values()].reverse();
-const tickets=a=>a.reduce((t,g)=>t+g.c,0);
+// With the tickets box ticked, "Ana 8" and "Ana x8" are Ana with 8 tickets. The box has its own key, so a tab of an older version can't wipe it.
+// Lines pasted from Excel have tabs. There the number is only read from the last column in use, so a blank cell never takes the 3 of "Group 3".
+// Excel copies 1250 as it looks: 1,250 or 1.250 or 1 250, and in its money style a 0 is a dash.
+const TK=KEY+'-tickets',NUM=/^(.*?\S)\s+(?:[x\u00d7]\s*)?(\d{1,5}|[1-9]\d?[.,]\d{3})$/,CELL=/^(?:[x\u00d7]\s*)?(\d{1,5}|[1-9]\d?[.,\s]\d{3})$/;let tk=false,tkHeld=false;
+const count=t=>+t.replace(/\D/,''),bare=t=>t.replace(/\s*[,;:\uff0c\u3001\uff1b\uff1a]+$/,'')||t,flat=t=>lines(t)[0]||'';
+// n = the name, c = tickets, raw = the whole line, plain = what to show when no number could be read
+function entries(){
+ if(!tk)return lines(s.names).map(n=>({n,c:1,raw:n}));
+ const rows=s.names.split(/\r\n?|\n/).filter(flat).map(x=>x.split('\t').map(flat));
+ const col=Math.max(1,...rows.map(c=>c.reduce((m,x,i)=>x?i:m,0)));
+ return rows.map(c=>{const raw=c.filter(Boolean).join(' ');
+  if(c.length<2){const m=raw.match(NUM);return m?{n:bare(m[1]),c:count(m[2]),raw}:{n:raw,c:1,raw,plain:raw}}
+  const n=c.slice(0,col).filter(Boolean).join(' '),t=c[col]||'',m=t.match(CELL);
+  if(!n)return{n:raw,c:1,raw,plain:raw};
+  return m?{n,c:count(m[1]),raw}:/^[-\u2013\u2014]$/.test(t)?{n,c:0,raw}:{n,c:1,raw,plain:raw}})}
+const guests=()=>[...new Map(entries().reverse().map(g=>[id(g.n),g])).values()].reverse();
+const tickets=a=>a.reduce((t,g)=>t+g.c,0),tix=a=>{const n=tickets(a);return n.toLocaleString('en')+(n===1?' ticket':' tickets')};
 // One of the tickets is picked, and its owner is returned.
 const owner=(a,k)=>a.find(g=>(k-=g.c)<0);
 // "Rice cooker x3" is three prizes. A capital X belongs to the name, as in "Proton X70", and the page says so.
 const QTY=/^(.*\S)\s+[x\u00d7]\s*(\d{1,3})$/,CAPX=/^(.*\S)\s+X(\s*\d{1,3})$/;
 const slots=()=>lines(s.prizes).flatMap(p=>{const m=p.match(QTY);return m?Array(+m[2]).fill(m[1]):[p]});
-const pool=()=>{const out=new Set(s.log.map(w=>id(w.name)));return guests().filter(g=>g.c&&!out.has(id(g.n)))};
+const pool=()=>{const out=new Set(s.log.map(w=>id(w.name)));return guests().filter(g=>g.c&&!out.has(id(g.n))&&!out.has(id(g.raw)))};
 const won=()=>s.log.filter(w=>!w.absent),last=()=>s.log[s.log.length-1];
 // Prizes still to draw: matched by name, so removing a drawn prize from the list never skips another one.
 // A prize won as "Rice cooker X3" still counts after the host corrects that line to "Rice cooker x3".
@@ -128,14 +140,14 @@ function fit(e){const b=e.parentElement,c=getComputedStyle(b),h=b.clientHeight-p
 function show(t,w){$('name').textContent=t;fit($('name'));$('ticket').className=w?'won':''}
 function prize(t){$('prize').textContent=t;fit($('prize'))}
 // Sample lines left between the host's own lines would be drawn like real ones, so name them.
-function samples(k,note,all){const b=new Set(lines(base[k]).map(id)),left=lines(s[k]).filter(x=>b.has(id(k==='names'?entry(x).n:x)));$(note).hidden=!left.length;$(note).textContent=s[k]===base[k]?all:'Still here from our samples: '+left.slice(0,3).map(short).join(', ')+(left.length>3?' and '+(left.length-3)+' more':'')+'. Delete what is not yours.'}
+function samples(k,note,all){const b=new Set(lines(base[k]).map(id)),left=(k==='names'?entries().map(g=>g.n):lines(s[k])).filter(x=>b.has(id(x)));$(note).hidden=!left.length;$(note).textContent=s[k]===base[k]?all:'Still here from our samples: '+left.slice(0,3).map(short).join(', ')+(left.length>3?' and '+(left.length-3)+' more':'')+'. Delete what is not yours.'}
 const off=(b,v)=>b.setAttribute('aria-disabled',v?'true':'false');
 function paint(){
- const p=pool(),all=slots(),t=togo(),g=guests(),l=last(),dup=lines(s.names).length-g.length,on=new Set(g.map(x=>id(x.n))),gone=s.log.filter(w=>!on.has(id(w.name))).map(w=>w.name);
+ const p=pool(),all=slots(),t=togo(),g=guests(),l=last(),dup=entries().length-g.length,on=new Set(g.flatMap(x=>[id(x.n),id(x.raw)])),gone=s.log.filter(w=>!on.has(id(w.name))).map(w=>w.name);
  $('ttl').textContent=s.title||'Lucky Draw';$('logo').hidden=!s.logo;if(s.logo){if($('logo').src!==s.logo)$('logo').src=s.logo}else $('logo').removeAttribute('src');
- $('left').textContent=many(p.length,'guest')+(tk?' ('+many(tickets(p),'ticket')+')':'')+' left in the draw, '+many(t.length,'prize')+' to go';
- const zero=g.filter(x=>!x.c).length,plain=tk?g.filter(x=>x.plain).map(x=>x.n).sort((a,b)=>/\d\S*$/.test(b)-/\d\S*$/.test(a)):[],most=g.reduce((a,x)=>x.c>a.c?x:a,{c:0}),all1=lines(s.names);
- $('cnt').textContent=(tk?many(g.length,'guest')+', '+many(tickets(g),'ticket')+(most.c>1?'. Most: '+short(most.n)+' with '+most.c:'')+(zero?'. With 0 tickets, not in the draw: '+zero:'')+(dup?'. '+many(dup,'repeated line')+' ignored: only the first line of a name counts. Two people with the same name? Add a class or table before the number':'')+'.'
+ $('left').textContent=many(p.length,'guest')+(tk?' ('+tix(p)+')':'')+' left in the draw, '+many(t.length,'prize')+' to go';
+ const zero=g.filter(x=>!x.c).length,plain=tk?g.filter(x=>x.plain).map(x=>x.plain).sort((a,b)=>/\d\S*$/.test(b)-/\d\S*$/.test(a)):[],most=g.reduce((a,x)=>x.c>a.c?x:a,{c:0}),all1=lines(s.names);
+ $('cnt').textContent=(tk?many(g.length,'guest')+', '+tix(g)+(most.c>1?'. Most: '+short(most.n)+' with '+most.c.toLocaleString('en'):'')+(zero?'. With 0 tickets, not in the draw: '+zero:'')+(dup?'. '+many(dup,'repeated line')+' ignored: only the first line of a name counts. Two people with the same name? Add a class or table before the number':'')+'.'
   :many(g.length,'guest')+(dup?', '+many(dup,'repeated line')+' ignored. Two people with the same name? Add a table or ticket number.':''));
  $('nonum').hidden=!(plain.length||!tk&&all1.length>1&&all1.slice(all1.length>2?1:0).every(x=>NUM.test(x)));
  $('nonum').textContent=plain.length?'No ticket number from 0 to 99,999 at the end, so 1 ticket each: '+plain.slice(0,8).map(short).join(', ')+(plain.length>8?' and '+(plain.length-8)+' more':'')+'. If one is a heading, delete that line.':'These lines end in a number. It is read as part of the name. If it is a number of tickets, tick the box below.';
