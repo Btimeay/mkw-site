@@ -46,6 +46,7 @@ footer a{color:inherit;font-weight:700;padding:10px 0}
 <h1>Door Price</h1>
 <p>Which one costs least once it reaches your door? Type what each place charges.</p>
 <div class="row"><div><label for="mine">My money</label><select id="mine"></select></div><button id="ex">Show an example</button></div>
+<p id="lost" class="err" hidden>Some prices saved earlier could not be read. Check every number here.</p>
 <div id="places"></div>
 <div class="row"><button id="add">Add a place</button><button id="undo" hidden>Undo remove</button><button id="again">Start again</button><span id="msg" class="n" role="status"></span></div>
 <section id="rates" hidden><h2 style="margin-top:20px">Your exchange rates</h2><p class="n">Use the rate your bank or card really charges you.</p><div id="rlist"></div></section>
@@ -73,7 +74,8 @@ var pend=[],seen=JSON.stringify(s),bad=false;
 function clean(o){
  if(!o||typeof o!=='object'||!known(o.mine)||!Array.isArray(o.places))return null;
  var t=function(x,n){if(typeof x==='number')x=String(x);return typeof x==='string'?x.slice(0,n):''},ids={},r={};
- var p=o.places.filter(function(x){return x&&typeof x.id==='string'&&x.id&&!ids[x.id]&&(ids[x.id]=1)}).slice(0,MAX).map(function(x){return {id:x.id,name:t(x.name,40),cur:known(x.cur)?x.cur:o.mine,price:t(x.price,30),extra:t(x.extra,30),feeOn:x.feeOn===true,fee:t(x.fee,30),ex:/^(p|x|px)$/.test(x.ex)?x.ex:''}});
+ var p=o.places.filter(function(x){return x&&typeof x.id==='string'&&x.id&&!ids[x.id]&&(ids[x.id]=1)}).slice(0,MAX).map(function(x){var c=known(x.cur),fee=t(x.fee,30);if(!c||typeof x.feeOn!=='boolean')bad=true;
+  return {id:x.id,name:t(x.name,40),cur:c?x.cur:o.mine,price:c?t(x.price,30):'',extra:c?t(x.extra,30):'',feeOn:typeof x.feeOn==='boolean'?x.feeOn:!!fee,fee:fee,ex:/^(p|x|px)$/.test(x.ex)?x.ex:''}});
  if(!p.length)return null;if(p.length<o.places.length)bad=true;
  if(o.rates&&typeof o.rates==='object')Object.keys(o.rates).forEach(function(k){if(/^[A-Z]{3}>[A-Z]{3}$/.test(k))r[k]=t(o.rates[k],30)});
  return {mine:o.mine,rates:r,places:p}}
@@ -94,7 +96,8 @@ var Big=BigInt,ONE=Big(100000000); /* rates have up to 8 digits after the dot */
 function num(text,digits,sym){
  var t=text.trim(),rate=digits===8,c;if(sym&&t.toLowerCase().indexOf(sym.toLowerCase())===0)t=t.slice(sym.length).trim();
  if(!t)return {v:null};
- if(/^\d{1,3}(\.\d{3})+,\d+$/.test(t))t=t.replace(/\./g,'').replace(',','.');
+ if(/^\d{1,2}(,\d{2})+,\d{3}(\.\d*)?$/.test(t))t=t.replace(/,/g,'');
+ else if(/^\d{1,3}(\.\d{3})+,\d+$/.test(t))t=t.replace(/\./g,'').replace(',','.');
  else if(/^\d{1,3}(\.\d{3}){2,}$/.test(t))t=t.replace(/\./g,'');
  else if((c=/^(\d*)([.,])(\d+)$/.exec(t))){
   var three=c[3].length===3&&/^[1-9]\d{0,2}$/.test(c[1]);
@@ -102,24 +105,26 @@ function num(text,digits,sym){
   if(c[2]===','&&!three)t=c[1]+'.'+c[3]}
  var m=/^(\d+|\d{1,3}(?:,\d{3})+)?(?:\.(\d*))?$/.exec(t);
  if(!m||(!m[1]&&!m[2]))return {err:'type only a number, like '+(rate?'0.028 or 4.20':'264 or 1,250.50')};
- var d=m[2]||'';if(d.length>digits)return {err:'use at most '+digits+' digits after the decimal point. For thousands, type 1250'};
+ var d=m[2]||'';if(d.length>digits)return {err:'use at most '+digits+' digits after the decimal point'+(digits===2?'. For thousands, type 1250':'')};
  var w=(m[1]||'0').replace(/,/g,'').replace(/^0+(?=\d)/,'');if(w.length>10)return {err:'that number is too big'};
  return {v:Big(w+d.padEnd(digits,'0'))}}
 function divr(a,b){return (a*Big(2)+b)/(b*Big(2))}
 function money(v,cur){var n=v<0,t=String(n?-v:v).padStart(3,'0');return (n?'-':'')+SYM[cur]+t.slice(0,-2).replace(/\B(?=(\d{3})+$)/g,',')+'.'+t.slice(-2)}
 function rateOf(cur){return cur===s.mine?{v:ONE}:num(s.rates[cur+'>'+s.mine]||'',8)}
 function both(v,cur){var a=v*ONE/rateOf(cur).v,m=money(v,s.mine);return a>Big(0)?money(a,cur)+' ('+m+')':m}
+/* Shows what a round amount costs, large enough that the answer isn't a row of zeros. */
+function sample(cur,v,mine){var a=Big(10000);while(a<Big('100000000000')&&a*v<Big(1000)*ONE)a*=Big(10);return 'So '+money(a,cur).slice(0,-3)+' costs you '+money(divr(a*v,ONE),mine)+'.'}
 function names(){var a=s.places.map(function(p,i){return p.name.trim()||'Place '+(i+1)}),low=a.map(function(x){return x.toLowerCase()});
  return a.map(function(x,i){return low.indexOf(low[i])!==low.lastIndexOf(low[i])?x+' (number '+(i+1)+')':x})}
-function work(p,name){
- var o={p:p,name:name,errs:[],miss:[]},a=num(p.price,2,SYM[p.cur]),x=num(p.extra,2,SYM[p.cur]),f=p.feeOn?num(p.fee.replace(/%\s*$/,''),2):{v:Big(0)},r=rateOf(p.cur);
+function work(p,name,unit){
+ var o={p:p,name:name,errs:[],miss:[]},a=num(p.price,2,SYM[p.cur]),x=num(p.extra,2,SYM[p.cur]),f=p.feeOn?num(p.fee.replace(/%\s*$/,''),4):{v:Big(0)},r=p.cur===unit?{v:ONE}:rateOf(p.cur);
  if(a.v===Big(0))a={err:'can’t be 0'};
- if(f.v!=null&&f.v>Big(10000))f={err:'can’t be more than 100'};
+ if(f.v!=null&&f.v>Big(1000000))f={err:'can’t be more than 100'};
  if(r.v===Big(0))r={err:'can’t be 0'};
  if(a.err)o.errs.push('Item price: '+a.err);if(x.err)o.errs.push('Postage + fees + tax: '+x.err);if(f.err)o.errs.push('Fee %: '+f.err);
  if(a.err||a.v==null)return o;
  o.ok=true;o.price=a.v;
- o.fee=f.v!=null?divr(a.v*f.v,Big(10000)):null;
+ o.fee=f.v!=null?divr(a.v*f.v,Big(1000000)):null;
  if(x.v==null)o.miss.push('postage, fees and tax');if(o.fee==null)o.miss.push('the % fee');
  o.sum=a.v+(x.v||Big(0))+(o.fee||Big(0));
  if(r.v==null)o.rate=false;else{o.rate=true;o.min=divr(o.sum*r.v,ONE)}
@@ -139,7 +144,7 @@ function draw(){
   box('extra','Postage + fees + tax',30,true,'Blank = not known, 0 = none');
   if(p.feeOn)box('fee','Extra fee, % of item price',30,true,'Blank = not known');
   var o=el('div');o.id='o-'+p.id;f.append(o);
-  var r=el('div',null,'row'),b=el('button',p.feeOn?'Remove % fee':'Add a % fee');b.id='pc-'+p.id;b.onclick=function(e){if(!once(e))return;var on=!p.feeOn;commit(function(o){var q=find(o,p.id);if(q){q.feeOn=on;q.fee=''}});draw();var t=$((on?'fee-':'pc-')+p.id);if(t)t.focus()};r.append(b);
+  var r=el('div',null,'row'),b=el('button',p.feeOn?'Remove % fee':'Add a % fee');b.id='pc-'+p.id;b.onclick=function(e){if(!once(e))return;var on=!p.feeOn;commit(function(o){var q=find(o,p.id);if(q)q.feeOn=on});draw();var t=$((on?'fee-':'pc-')+p.id);if(t)t.focus()};r.append(b);
   if(s.places.length>1){var x=el('button','Remove');x.setAttribute('aria-label','Remove place '+(i+1));x.onclick=function(e){if(!once(e))return;var q=find(s,p.id);if(!q)return;gone.push({at:i,p:JSON.parse(JSON.stringify(q))});commit(function(o){if(o.places.length>1)o.places=o.places.filter(function(y){return y.id!==p.id})});draw();($('undo').hidden?$('add'):$('undo')).focus()};r.append(x)}
   f.append(r);return f}));
  rates();results();
@@ -148,26 +153,30 @@ function codes(c){c.append.apply(c,Object.keys(SYM).map(function(k){var o=el('op
 function rates(){
  var need=[];s.places.forEach(function(p){if(p.cur!==s.mine&&need.indexOf(p.cur)<0)need.push(p.cur)});
  var sig=s.mine+need.join();$('rates').hidden=!need.length;
+ var act=document.activeElement,keep=$('rlist').contains(act)?act.id:'',at0=keep?act.selectionStart:0;
  if($('rlist').dataset.sig!==sig){$('rlist').dataset.sig=sig;
   $('rlist').replaceChildren.apply($('rlist'),need.map(function(cur){var mine=s.mine,k=cur+'>'+mine,d=el('div'),w=el('div',null,'rate'),l=el('label','1 '+cur+' ='),n=el('input');n.id='rate-'+cur;l.htmlFor=n.id;n.inputMode='decimal';n.maxLength=30;n.autocomplete='off';
    n.oninput=function(){var v=n.value;commit(function(o){o.rates[k]=v});results()};var e=el('div',null,'n');e.id='re-'+cur;n.setAttribute('aria-describedby',e.id);w.append(l,n,el('span',mine));d.append(w,e);return d}))}
- need.forEach(function(cur){var n=$('rate-'+cur),v=s.rates[cur+'>'+s.mine]||'';if(n.value!==v){var f=n===document.activeElement?n.selectionStart:null;n.value=v;if(f!=null)n.setSelectionRange(f,f)}})}
+ need.forEach(function(cur){var n=$('rate-'+cur),v=s.rates[cur+'>'+s.mine]||'';if(n.value!==v){var f=n===document.activeElement?n.selectionStart:null;n.value=v;if(f!=null)n.setSelectionRange(f,f)}});
+ if(keep&&$(keep)&&$(keep)!==document.activeElement){$(keep).focus({preventScroll:true});$(keep).setSelectionRange(at0,at0)}}
 function results(){
- var nm=names(),W=s.places.map(function(p,i){return work(p,nm[i])}),mine=s.mine;
+ var nm=names(),mine=s.mine,W=s.places.map(function(p,i){return work(p,nm[i],mine)}),had=W.filter(function(o){return o.ok}),unit=mine;
+ /* Every price is in the same other money and there is no rate: compare in that money. */
+ if(had.length&&had.every(function(o){return !o.rate&&o.p.cur===had[0].p.cur})){unit=had[0].p.cur;W=s.places.map(function(p,i){return work(p,nm[i],unit)})}
  s.places.forEach(function(p){if(p.cur===mine)return;var e=$('re-'+p.cur);if(!e)return;var r=rateOf(p.cur);e.className=r.err||r.v===Big(0)?'err':'n';
-  e.textContent=r.err?'Rate: '+r.err:r.v===Big(0)?'The rate can’t be 0':r.v==null?'Type the rate to compare '+p.cur+' prices':'So '+SYM[p.cur]+'100 costs you '+money(divr(Big(10000)*r.v,ONE),mine)+'. If that looks wrong, the rate may be the other way round.'});
+  e.textContent=r.err?'Rate: '+r.err:r.v===Big(0)?'The rate can’t be 0':r.v==null?'Type the rate to see '+p.cur+' prices in '+mine:sample(p.cur,r.v,mine)+' If that looks wrong, the rate may be the other way round.'});
  W.forEach(function(o){var d=$('o-'+o.p.id);if(!d)return;var a=[];
   o.errs.forEach(function(x){a.push(el('p',x,'err'))});
   if(o.ok){var c=o.p.cur,plus=o.miss.length?' + '+o.miss.join(' + '):'';
    if(o.p.feeOn&&o.fee!=null)a.push(el('p','Fee: '+money(o.fee,c),'n'));
-   a.push(el('p','Total: '+(c===mine?money(o.sum,c):o.rate?money(o.min,mine)+' ('+money(o.sum,c)+')':money(o.sum,c)+', needs your rate')+plus))}
+   a.push(el('p','Total: '+(c===unit?money(o.sum,c):o.rate?money(o.min,mine)+' ('+money(o.sum,c)+')':money(o.sum,c)+', needs your rate')+plus))}
   if(o.p.ex)a.push(el('p','Still made up: '+(o.p.ex==='px'?'item price and postage + fees + tax':o.p.ex==='p'?'item price':'postage + fees + tax'),'n'));
   d.replaceChildren.apply(d,a)});
- answer(W);
+ answer(W,unit);
  $('add').hidden=s.places.length>=MAX;$('undo').hidden=!gone.length||s.places.length>=MAX;
- $('ex').hidden=s.places.some(function(p){return p.price||p.extra||p.name||p.fee})}
-function answer(W){
- var mine=s.mine,ok=W.filter(function(o){return o.ok}),known=ok.filter(function(o){return o.total!=null}).sort(function(a,b){return a.total<b.total?-1:a.total>b.total?1:0}),rest=ok.filter(function(o){return o.total==null}),out=[];
+ $('ex').hidden=s.places.some(function(p){return p.price||p.extra||p.name||p.feeOn&&p.fee})}
+function answer(W,mine){
+ var ok=W.filter(function(o){return o.ok}),known=ok.filter(function(o){return o.total!=null}).sort(function(a,b){return a.total<b.total?-1:a.total>b.total?1:0}),rest=ok.filter(function(o){return o.total==null}),out=[];
  function list(a){return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1]}
  function ask(o){return (o.rate?[]:['your '+o.p.cur+' rate']).concat(o.miss)}
  if(ok.length<2)out.push(el('h2','Type an item price for at least two places'));
@@ -180,7 +189,7 @@ function answer(W){
   else{out.push(el('h2','Lowest total: '+who+', '+money(low,mine)));if(known[1])out.push(el('p',money(known[1].total-low,mine)+' less than '+known[1].name+'.'))}
   rest.filter(function(o){return risk.indexOf(o)<0}).forEach(function(o){out.push(el('p',o.name+' can’t be lower: it is already '+money(o.min,mine)+' before '+list(o.miss)+'.'))});
   if(known.length>1){var l=el('ol');known.forEach(function(o){l.append(el('li',o.name+': '+money(o.total,mine)))});out.push(l)}}
- var no=W.filter(function(o){return !o.ok&&(o.errs.length||o.p.name.trim()||o.p.extra.trim()||o.p.fee.trim())});
+ var no=W.filter(function(o){return !o.ok&&(o.errs.length||o.p.name.trim()||o.p.extra.trim()||o.p.feeOn&&o.p.fee.trim())});
  if(no.length)out.push(el('p','Not compared, needs an item price: '+list(no.map(function(o){return o.name}))+'.','err'));
  if(W.some(function(o){return o.ok&&o.p.ex}))out.push(el('p','Some of these are still made-up example prices.','n'));
  $('ans').replaceChildren.apply($('ans'),out)}
@@ -194,9 +203,9 @@ $('add').onclick=function(e){if(!once(e))return;var n=place(s.mine);commit(funct
 $('undo').onclick=function(e){if(!once(e)||!gone.length)return;var g=gone.pop();commit(function(o){if(o.places.length<MAX&&!find(o,g.p.id))o.places.splice(Math.min(g.at,o.places.length),0,JSON.parse(JSON.stringify(g.p)))});draw();var t=$('name-'+g.p.id);if(t)t.focus()};
 $('again').onclick=function(e){if(e.detail>1)return;var gap=performance.now()-armed;if(gap<700)return;
  if(gap>5000){calm();armed=performance.now();$('again').textContent='Press again to clear';$('msg').textContent='This clears every place. Your rates stay.';at=setTimeout(calm,5000);return}
- calm();var n=[place(s.mine),place(s.mine)];gone=[];commit(function(o){o.places=JSON.parse(JSON.stringify(n))});draw();$('msg').textContent='Cleared.'};
-$('ex').onclick=function(e){if(!once(e))return;var m=s.mine,v=[['Online shop','336.45','0'],['Overseas auction','221.29','90.85'],['Second-hand seller','264','']].map(function(a){var p=place(m);p.name=a[0];p.price=a[1];p.extra=a[2];p.ex=a[2]?'px':'p';return p});
- commit(function(o){if(!o.places.some(function(p){return p.price||p.extra||p.name||p.fee}))o.places=JSON.parse(JSON.stringify(v))});draw()};
+ calm();bad=false;$('lost').hidden=true;var n=[place(s.mine),place(s.mine)];gone=[];commit(function(o){o.places=JSON.parse(JSON.stringify(n))});draw();$('msg').textContent='Cleared.'};
+$('ex').onclick=function(e){if(!once(e))return;var m=s.mine,v=[['Example shop','336.45','0'],['Example overseas auction','221.29','90.85'],['Example second-hand seller','264','']].map(function(a){var p=place(m);p.name=a[0];p.price=a[1];p.extra=a[2];p.ex=a[2]?'px':'p';return p});
+ commit(function(o){if(!o.places.some(function(p){return p.price||p.extra||p.name||p.feeOn&&p.fee}))o.places=JSON.parse(JSON.stringify(v))});draw()};
 codes($('mine'));
 /* Prices already typed keep their own money. Only empty places follow. */
 $('mine').onchange=function(){var v=this.value,was=s.mine;commit(function(o){o.mine=v;o.places.forEach(function(p){if(p.cur===was&&!p.price&&!p.extra)p.cur=v})});draw()};
@@ -205,7 +214,7 @@ $('dl').onclick=function(e){e.preventDefault();if(!once(e))return;var a0=this;fe
 window.addEventListener('storage',sync);window.addEventListener('pageshow',sync);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')sync()});
 try{var o0=read();if(o0){s=o0;seen=JSON.stringify(o0)}}catch(e){}
 draw();
-if(bad)$('msg').textContent='Some prices saved earlier could not be read. Check what is here.';
+$('lost').hidden=!bad;
 try{localStorage.setItem(KEY+'-test','1');localStorage.removeItem(KEY+'-test')}catch(e){warn('This browser can’t save here. Your prices will be gone if you close this page.')}
 })();
 </script>
