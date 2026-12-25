@@ -109,7 +109,8 @@ select{font:inherit;color:inherit;min-height:44px;padding:8px 10px;border:2px so
 #gMsg{margin:0;font-weight:700}
 #picker>.row:first-child{flex-wrap:nowrap}#picker h2,#awayB{flex:none}#cls{min-width:0}
 /* the button is taller than the heading beside it, but must not make the card taller */
-#awayB{margin:-11px 0 -11px auto}#cls:not([hidden])+#awayB{margin-left:0}
+#awayB{margin:-11px 0 -11px auto;padding-inline:11px}#cls:not([hidden])+#awayB{margin-left:0}
+@media(max-width:560px){#picker>.row:first-child{flex-wrap:wrap}#cls:not([hidden])+#awayB{margin:0 0 0 auto}}
 #aIn{display:grid;gap:14px;padding:clamp(14px,2vw,28px)}
 #aIn h2{font-size:26px;overflow-wrap:anywhere}
 #aIn p{margin:0}
@@ -162,7 +163,7 @@ select{font:inherit;color:inherit;min-height:44px;padding:8px 10px;border:2px so
 <dialog id="gdlg" aria-labelledby="gT"><p class="warn" role="alert" hidden></p><div id="gwrap"><div class="row"><h2 id="gT">Groups</h2><button id="gClose">Back to the board</button></div>
 <div class="row"><select id="gBy" aria-label="How to make groups"><option value="size">People per group</option><option value="count">Number of groups</option></select><input type="number" id="gNum" min="1" max="100" inputmode="numeric" aria-label="How many"><button class="go" id="gGo">Make groups</button></div>
 <p id="gMsg" role="status"></p><div id="gOut"></div></div></dialog>
-<dialog id="adlg" aria-labelledby="aT"><p class="warn" role="alert" hidden></p><div id="aIn"><h2 id="aT">Who is away today?</h2><p class="small">Tick them, and Pick and Make groups leave them out today. The ticks clear by themselves tomorrow. The board shows how many are away, never who, but this window shows on the projector too.</p><p class="small" id="aSame" hidden>Some people have the same name. Add a letter in Set up, such as Ana B, so you tick the right one.</p><div id="aList"></div><div class="row"><button class="go" id="aDone">Back to the board</button><p class="small" id="aCount" role="status"></p></div></div></dialog>
+<dialog id="adlg" aria-labelledby="aT"><p class="warn" role="alert" hidden></p><div id="aIn"><h2 id="aT">Who is away today?</h2><p class="small">Tick them, and Pick and Make groups leave them out today. The ticks clear by themselves tomorrow. The board shows how many are away, never who, but this window shows on the projector too.</p><p class="small" id="aSame" hidden>Some people have the same name. Add a letter in Set up, such as Ana B, then tick again.</p><div id="aList"></div><div class="row"><button class="go" id="aDone">Back to the board</button><p class="small" id="aCount" role="status"></p></div></div></dialog>
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)},KEY='wansan-class-board-1';
@@ -196,11 +197,11 @@ function day(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+
 function readA(){var v=null;if(!awHeld){aw={d:day(),a:[]};try{v=localStorage.getItem(AKEY);if(v){v=JSON.parse(v);if(v&&v.d===day()&&Array.isArray(v.a))aw.a=v.a.map(strs);else localStorage.removeItem(AKEY)}}catch(e){}}
  if(aw.d!==day())aw={d:day(),a:[]};
  /* classes are added at the end. Fewer classes than lists: an older tab removed one, and nobody knows which */
- if(aw.a.length>s.lists.length)aw.a=[];while(aw.a.length<s.lists.length)aw.a.push([])}
+ if(aw.a.length>s.lists.length){aw.a=[];if(!dirty&&!awHeld)try{localStorage.removeItem(AKEY)}catch(e){}}while(aw.a.length<s.lists.length)aw.a.push([])}
 function localHas(){try{return localStorage.getItem(AKEY)!==null}catch(e){return awHeld}}
-function putA(){try{localStorage.setItem(AKEY,JSON.stringify(aw));awHeld=false}catch(e){awHeld=true;warn(true)}}
-/* every name with its number among the same names, so two people called Ana can be told apart */
-function people(){var seen=new Map(),a=aw.a[s.cur]||[];return lines(cl().names).map(function(n){var k=(seen.get(n)||0)+1;seen.set(n,k);return {n:n,id:n+'\n'+k,away:a.indexOf(n+'\n'+k)>=0}})}
+function putA(){try{localStorage.setItem(AKEY,JSON.stringify(aw));awHeld=false;if(!dirty&&!stuck&&!circHeld)warn(false)}catch(e){awHeld=true;warn(true)}}
+/* a tick is for the name, its number among the same names, and how many there are: with one Ana more or less nobody knows which was meant, so it no longer counts */
+function people(){var all=new Map(),seen=new Map(),a=aw.a[s.cur]||[],ns=lines(cl().names);ns.forEach(function(n){all.set(n,(all.get(n)||0)+1)});return ns.map(function(n){var k=(seen.get(n)||0)+1,id=n+'\n'+k+'\n'+all.get(n);seen.set(n,k);return {n:n,id:id,two:all.get(n)>1,away:a.indexOf(id)>=0}})}
 function here(){return people().filter(function(p){return !p.away}).map(function(p){return p.n})}
 function cl(){return s.lists[s.cur]}
 function clName(i){return s.lists[i].name.trim()||'Class '+(i+1)}
@@ -347,7 +348,7 @@ $('gClose').onclick=function(){$('gdlg').close()};
 /* who is away today */
 function paintA(){var ps=people(),box=$('aList'),ls=box.children,n=ps.filter(function(p){return p.away}).length;
  $('aT').textContent='Who is away today?'+(s.lists.length>1||cl().name.trim()?' '+clName(s.cur):'');$('aCount').textContent=ps.length?(n?n+' away, '+(ps.length-n)+' here':'Everyone is here'):'Add names in Set up.';
- $('aSame').hidden=!ps.some(function(p){return /\n(?!1$)\d+$/.test(p.id)});
+ $('aSame').hidden=!ps.some(function(p){return p.two});
  /* the boxes stay in place while the names are the same, so the keyboard stays where it was */
  if(ls.length!==ps.length||ps.some(function(p,i){return ls[i].dataset.id!==p.id}))box.replaceChildren.apply(box,ps.map(function(p){var l=document.createElement('label'),c=document.createElement('input'),t=document.createElement('span'),at=-1e9;l.className='chk';l.dataset.id=p.id;c.type='checkbox';t.textContent=p.n;l.append(c,t);
   c.onclick=function(e){var m=performance.now();if(m-at<600)e.preventDefault();at=m};
@@ -355,7 +356,7 @@ function paintA(){var ps=people(),box=$('aList'),ls=box.children,n=ps.filter(fun
  ps.forEach(function(p,i){ls[i].firstChild.checked=p.away})}
 function mark(id,on){sync();readA();var a=aw.a[s.cur]=aw.a[s.cur].filter(function(x){return x!==id});if(on)a.push(id);putA();showA()}
 function showA(){paintNames();if($('adlg').open)paintA();if($('gdlg').open)$('gMsg').textContent=groupMsg()}
-function syncA(){readA();showA()}
+function syncA(){sync();readA();showA()}
 $('awayB').onclick=function(){syncA();paintA();$('adlg').showModal()};
 $('aDone').onclick=function(){$('adlg').close()};
 
