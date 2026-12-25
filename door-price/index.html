@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free true cost comparison, postage and fees included - Wansan Door Price</title>
+<meta name="description" content="Compare up to five shops or sellers with postage, fees and tax included, in different currencies. It tells you which total is lowest, or exactly what to find out first. Free, no account.">
+<meta name="theme-color" content="#1f332b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231f332b'/%3E%3Cpath d='M10 26V7h12v19M7 26h18M18 17h1' fill='none' stroke='%23e9a23b' stroke-width='3'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#faf9f6;--card:#fff;--ink:#1e211e;--muted:#5c615b;--pine:#1f332b;--line:#8a8a80;--bad:#a73628;--good:#e6efe9}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+main{max-width:760px;margin:auto;padding:16px 16px 48px}
+h1{margin:0;font-size:30px;line-height:1.1}
+h2{margin:0 0 6px;font-size:22px;line-height:1.25}
+p{margin:6px 0}
+.n{color:var(--muted);font-size:15px}
+.err{color:var(--bad);font-weight:700;font-size:15px}
+label{display:block;font-weight:700;font-size:15px;margin:0 0 4px}
+input,select,button{font:inherit;color:inherit;min-height:46px;border-radius:8px}
+input,select{width:100%;padding:8px 10px;border:1.5px solid var(--line);background:#fff}
+input::placeholder{color:var(--muted);opacity:1}
+button{padding:8px 16px;border:1.5px solid var(--pine);background:#fff;font-weight:700;cursor:pointer;touch-action:manipulation}
+button.go{background:var(--pine);color:#fff}
+:focus-visible{outline:3px solid #b85437;outline-offset:2px}
+fieldset{margin:14px 0 0;padding:14px;border:1.5px solid #d6d1c6;border-radius:12px;background:var(--card)}
+legend{font-weight:700;padding:0 6px}
+.g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end}
+.g .w{grid-column:1/-1}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.rate{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.rate label{margin:0;font-size:17px}.rate input{width:130px}
+#ans{margin-top:18px;padding:16px;border-radius:12px;background:var(--good);border:2px solid var(--pine)}
+#ans ol{margin:10px 0 0;padding-left:24px}
+#warn{position:sticky;top:0;z-index:2;margin:0;padding:10px 16px;background:var(--bad);color:#fff;font-weight:700}
+footer{margin-top:32px;padding-top:14px;border-top:1px solid #d6d1c6;font-size:15px;display:flex;flex-wrap:wrap;gap:8px 24px}
+footer a{color:inherit;font-weight:700;padding:10px 0}
+</style>
+</head>
+<body>
+<p id="warn" role="alert" hidden></p>
+<main>
+<h1>Door Price</h1>
+<p>Which one costs least once it reaches your door? Type what each place charges.</p>
+<div class="row"><div><label for="mine">My money</label><select id="mine"></select></div><button id="ex">Show an example</button></div>
+<div id="places"></div>
+<div class="row"><button id="add">Add a place</button><button id="undo" hidden>Undo remove</button><button id="again">Start again</button><span id="msg" class="n" role="status"></span></div>
+<section id="rates" hidden><h2 style="margin-top:20px">Your exchange rates</h2><p class="n">Use the rate your bank or card really charges you.</p><div id="rlist"></div></section>
+<section id="ans" role="status"></section>
+<p class="n">Only the numbers you type are compared. Condition, delivery time and returns are up to you. Buying from another country? Ask about import tax and the courier’s handling charge first.</p>
+<footer><span>Free from <a href="https://btimeay.github.io/mkw-site/">Wansan <span lang="zh">完善</span></a></span><a href="#" id="dl">Save this page as one file, to use offline on a computer</a><span>Your prices stay on this device. Nothing is uploaded.</span></footer>
+</main>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},KEY='wansan-door-price-1',MAX=5;
+var SYM={MYR:'RM',SGD:'S$',USD:'US$',GBP:'£',EUR:'€',AUD:'A$',CAD:'C$',NZD:'NZ$',JPY:'JP¥',CNY:'CN¥',KRW:'₩',TWD:'NT$',HKD:'HK$',THB:'฿',IDR:'Rp',PHP:'₱',INR:'₹'};
+function el(t,x,c){var e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e}
+function guess(){var z='';try{z=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
+ var m={'Asia/Kuala_Lumpur':'MYR','Asia/Kuching':'MYR','Asia/Singapore':'SGD','Europe/London':'GBP','Pacific/Auckland':'NZD','Asia/Tokyo':'JPY','Asia/Seoul':'KRW','Asia/Taipei':'TWD','Asia/Hong_Kong':'HKD','Asia/Shanghai':'CNY','Asia/Bangkok':'THB','Asia/Jakarta':'IDR','Asia/Manila':'PHP','Asia/Kolkata':'INR','Asia/Calcutta':'INR','America/Toronto':'CAD','America/Vancouver':'CAD','Europe/Berlin':'EUR','Europe/Paris':'EUR','Europe/Madrid':'EUR','Europe/Rome':'EUR','Europe/Amsterdam':'EUR','Europe/Dublin':'EUR'};
+ return m[z]||(/^Australia\//.test(z)?'AUD':'USD')}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function place(cur){return {id:uid(),name:'',cur:cur,price:'',extra:'',feeOn:false,fee:'',ex:false}}
+function fresh(cur,rates){return {mine:cur,rates:rates||{},places:[place(cur),place(cur)]}}
+
+/* ---- saving. Each change starts from the newest save on this device and touches only its own field, so two open tabs keep both people's typing. */
+/* Fixed names for the first two places: two tabs opened before anything is saved then mean the same boxes. */
+var s=fresh(guess());s.places[0].id='a';s.places[1].id='b';
+var pend=[],bad=false;
+function clean(o){
+ if(!o||typeof o!=='object'||!SYM[o.mine]||!Array.isArray(o.places))return null;
+ var t=function(x,n){return typeof x==='string'?x.slice(0,n):''},ids={},r={};
+ var p=o.places.filter(function(x){return x&&typeof x.id==='string'&&x.id&&!ids[x.id]&&(ids[x.id]=1)}).slice(0,MAX).map(function(x){return {id:x.id,name:t(x.name,40),cur:SYM[x.cur]?x.cur:o.mine,price:t(x.price,16),extra:t(x.extra,16),feeOn:x.feeOn===true,fee:t(x.fee,8),ex:x.ex===true}});
+ if(!p.length)return null;
+ if(o.rates&&typeof o.rates==='object')Object.keys(o.rates).forEach(function(k){if(/^[A-Z]{3}>[A-Z]{3}$/.test(k))r[k]=t(o.rates[k],16)});
+ return {mine:o.mine,rates:r,places:p}}
+function read(){var raw=localStorage.getItem(KEY);if(!raw)return null;var o=null;try{o=clean(JSON.parse(raw))}catch(e){}if(!o)bad=true;return o}
+function find(o,id){return o.places.filter(function(p){return p.id===id})[0]}
+/* f changes a state and must be safe to run twice */
+function commit(f){pend.push(f);var base=null;try{base=read()}catch(e){}
+ if(base){s=base;pend.forEach(function(g){g(s)})}else f(s);
+ try{localStorage.setItem(KEY,JSON.stringify(s));pend=[];$('warn').hidden=true}catch(e){$('warn').textContent='Not saved on this device. Your prices will be gone if you close this page.';$('warn').hidden=false}}
+function sync(){if(pend.length)return;var o=null;try{o=read()}catch(e){}if(o&&JSON.stringify(o)!==JSON.stringify(s)){s=o;draw()}}
+
+/* ---- numbers. Whole cents in BigInt, so nothing drifts. */
+var Big=BigInt,ONE=Big(100000000); /* rates have up to 8 digits after the dot */
+/* '' = not known (null). Returns {v} or {err}. places: digits after the dot. */
+function num(text,digits,sym){
+ var t=text.trim();if(sym&&t.toLowerCase().indexOf(sym.toLowerCase())===0)t=t.slice(sym.length).trim();
+ if(!t)return {v:null};
+ if(/^\d+,\d{1,2}$/.test(t))return {err:'use a dot for cents, like 12.50'};
+ var m=/^(\d+|\d{1,3}(?:,\d{3})+)?(?:\.(\d*))?$/.exec(t);
+ if(!m||(!m[1]&&!m[2]))return {err:'type only a number, like 264 or 1,250.50'};
+ var d=m[2]||'';if(d.length>digits)return {err:'use at most '+digits+' digits after the dot'};
+ var w=(m[1]||'0').replace(/,/g,'').replace(/^0+(?=\d)/,'');if(w.length>10)return {err:'that number is too big'};
+ return {v:Big(w+d.padEnd(digits,'0'))}}
+function divr(a,b){return (a*Big(2)+b)/(b*Big(2))}
+function money(v,cur){var n=v<0,t=String(n?-v:v).padStart(3,'0');return (n?'-':'')+SYM[cur]+t.slice(0,-2).replace(/\B(?=(\d{3})+$)/g,',')+'.'+t.slice(-2)}
+function rateOf(cur){return cur===s.mine?{v:ONE}:num(s.rates[cur+'>'+s.mine]||'',8)}
+function names(){var a=s.places.map(function(p,i){return p.name.trim()||'Place '+(i+1)}),low=a.map(function(x){return x.toLowerCase()});
+ return a.map(function(x,i){return low.indexOf(low[i])!==low.lastIndexOf(low[i])?x+' (number '+(i+1)+')':x})}
+function work(p,name){
+ var o={p:p,name:name,errs:[],miss:[]},a=num(p.price,2,SYM[p.cur]),x=num(p.extra,2,SYM[p.cur]),f=p.feeOn?num(p.fee.replace(/%\s*$/,''),2):{v:Big(0)},r=rateOf(p.cur);
+ if(a.v===Big(0))a={err:'can’t be 0'};
+ if(f.v!=null&&f.v>Big(10000))f={err:'can’t be more than 100'};
+ if(r.v===Big(0))r={err:'can’t be 0'};
+ if(a.err)o.errs.push('Item price: '+a.err);if(x.err)o.errs.push('Postage + fees + tax: '+x.err);if(f.err)o.errs.push('Fee %: '+f.err);
+ if(a.err||a.v==null)return o;
+ o.ok=true;o.price=a.v;
+ o.fee=f.v!=null?divr(a.v*f.v,Big(10000)):null;
+ if(x.v==null)o.miss.push('postage, fees and tax');if(o.fee==null)o.miss.push('the % fee');
+ o.sum=a.v+(x.v||Big(0))+(o.fee||Big(0));
+ if(r.v==null)o.rate=false;else{o.rate=true;o.min=divr(o.sum*r.v,ONE)}
+ o.total=o.rate&&!o.miss.length?o.min:null;return o}
+
+/* ---- the screen */
+function draw(){
+ var act=document.activeElement,keep=act&&act.id&&$('places').contains(act)?act.id:'';
+ $('mine').value=s.mine;
+ $('places').replaceChildren.apply($('places'),s.places.map(function(p,i){
+  var f=el('fieldset'),g=el('div',null,'g');f.append(el('legend','Place '+(i+1)),g);
+  function box(k,text,max,wide,ph){var d=el('div',null,wide?'w':''),l=el('label',text),n=el('input');n.id=k+'-'+p.id;l.htmlFor=n.id;n.maxLength=max;n.autocomplete='off';n.value=p[k];if(k!=='name')n.inputMode='decimal';if(ph)n.placeholder=ph;n.setAttribute('aria-describedby','o-'+p.id);
+   n.oninput=function(){var v=n.value;commit(function(o){var q=find(o,p.id);if(q){q[k]=v;if(k!=='name')q.ex=false}});results()};d.append(l,n);g.append(d)}
+  box('name','Shop or seller (optional)',40,true);
+  var d=el('div'),l=el('label','Priced in'),c=el('select');c.id='cur-'+p.id;l.htmlFor=c.id;codes(c);c.value=p.cur;c.onchange=function(){var v=c.value;commit(function(o){var q=find(o,p.id);if(q)q.cur=v});rates();results()};d.append(l,c);g.append(d);
+  box('price','Item price',16);
+  box('extra','Postage + fees + tax',16,true,'Blank = not known, 0 = none');
+  if(p.feeOn)box('fee','Extra fee, % of item price',8,true,'Blank = not known');
+  var o=el('div');o.id='o-'+p.id;f.append(o);
+  var r=el('div',null,'row'),b=el('button',p.feeOn?'Remove % fee':'Add a % fee');b.id='pc-'+p.id;b.onclick=function(e){if(!once(e))return;var on=!p.feeOn;commit(function(o){var q=find(o,p.id);if(q){q.feeOn=on}});draw();var t=$((on?'fee-':'pc-')+p.id);if(t)t.focus()};r.append(b);
+  if(s.places.length>1){var x=el('button','Remove');x.setAttribute('aria-label','Remove place '+(i+1));x.onclick=function(e){if(!once(e))return;var q=find(s,p.id);if(!q)return;gone.push({at:i,p:JSON.parse(JSON.stringify(q))});commit(function(o){if(o.places.length>1)o.places=o.places.filter(function(y){return y.id!==p.id})});draw();($('undo').hidden?$('add'):$('undo')).focus()};r.append(x)}
+  f.append(r);return f}));
+ rates();results();
+ if(keep&&$(keep))$(keep).focus()}
+function codes(c){c.append.apply(c,Object.keys(SYM).map(function(k){var o=el('option',k);o.value=k;return o}))}
+function rates(){
+ var need=[];s.places.forEach(function(p){if(p.cur!==s.mine&&need.indexOf(p.cur)<0)need.push(p.cur)});
+ var sig=s.mine+need.join();$('rates').hidden=!need.length;
+ if($('rlist').dataset.sig!==sig){$('rlist').dataset.sig=sig;
+  $('rlist').replaceChildren.apply($('rlist'),need.map(function(cur){var mine=s.mine,k=cur+'>'+mine,d=el('div'),w=el('div',null,'rate'),l=el('label','1 '+cur+' ='),n=el('input');n.id='rate-'+cur;l.htmlFor=n.id;n.inputMode='decimal';n.maxLength=16;n.autocomplete='off';
+   n.oninput=function(){var v=n.value;commit(function(o){o.rates[k]=v});results()};var e=el('div',null,'n');e.id='re-'+cur;n.setAttribute('aria-describedby',e.id);w.append(l,n,el('span',mine));d.append(w,e);return d}))}
+ need.forEach(function(cur){var n=$('rate-'+cur),v=s.rates[cur+'>'+s.mine]||'';if(n!==document.activeElement||!n.value)n.value=v})}
+function results(){
+ var nm=names(),W=s.places.map(function(p,i){return work(p,nm[i])}),mine=s.mine;
+ s.places.forEach(function(p){if(p.cur===mine)return;var e=$('re-'+p.cur);if(!e)return;var r=rateOf(p.cur);e.className=r.err||r.v===Big(0)?'err':'n';
+  e.textContent=r.err?'Rate: '+r.err:r.v===Big(0)?'The rate can’t be 0':r.v==null?'Type the rate to compare '+p.cur+' prices':'So '+SYM[p.cur]+'100 costs you '+money(divr(Big(10000)*r.v,ONE),mine)+'. If that looks wrong, the rate may be the other way round.'});
+ W.forEach(function(o){var d=$('o-'+o.p.id);if(!d)return;var a=[];
+  o.errs.forEach(function(x){a.push(el('p',x,'err'))});
+  if(o.ok){var c=o.p.cur,plus=o.miss.length?' + '+o.miss.join(' + '):'';
+   if(o.p.feeOn&&o.fee!=null)a.push(el('p','Fee: '+money(o.fee,c),'n'));
+   a.push(el('p','Total: '+(c===mine?money(o.sum,c):o.rate?money(o.min,mine)+' ('+money(o.sum,c)+')':money(o.sum,c)+', needs your rate')+plus))}
+  if(o.p.ex)a.push(el('p','Made-up example price','n'));
+  d.replaceChildren.apply(d,a)});
+ answer(W);
+ $('add').hidden=s.places.length>=MAX;$('undo').hidden=!gone.length||s.places.length>=MAX;
+ $('ex').hidden=s.places.some(function(p){return p.price||p.extra||p.name||p.fee})}
+function answer(W){
+ var mine=s.mine,ok=W.filter(function(o){return o.ok}),known=ok.filter(function(o){return o.total!=null}).sort(function(a,b){return a.total<b.total?-1:a.total>b.total?1:0}),rest=ok.filter(function(o){return o.total==null}),out=[];
+ function list(a){return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1]}
+ function ask(o){return (o.rate?[]:['your '+o.p.cur+' rate']).concat(o.miss)}
+ if(ok.length<2)out.push(el('h2','Type an item price for at least two places'));
+ else if(!known.length){out.push(el('h2','Can’t say yet'));rest.forEach(function(o){out.push(el('p',o.name+': find out '+list(ask(o))+'.'))})}
+ else{
+  var low=known[0].total,win=known.filter(function(o){return o.total===low}),risk=rest.filter(function(o){return !o.rate||o.min<low}),who=list(win.map(function(o){return o.name}));
+  if(risk.length){out.push(el('h2','Can’t say yet'));out.push(el('p','Lowest full total so far: '+who+', '+money(low,mine)+'.'));
+   risk.forEach(function(o){out.push(el('p',o.rate?o.name+' beats it only if what’s missing ('+list(o.miss)+') comes to less than '+(o.p.cur===mine?'':'about ')+money(low-o.min,mine)+'.':o.name+': find out '+list(ask(o))+'.'))})}
+  else if(win.length>1)out.push(el('h2','Same total: '+who+', '+money(low,mine)));
+  else{out.push(el('h2','Lowest total: '+who+', '+money(low,mine)));if(known[1])out.push(el('p',money(known[1].total-low,mine)+' less than '+known[1].name+'.'))}
+  rest.filter(function(o){return risk.indexOf(o)<0}).forEach(function(o){out.push(el('p',o.name+' can’t be lower: it is already '+money(o.min,mine)+' before '+list(o.miss)+'.'))});
+  if(known.length>1){var l=el('ol');known.forEach(function(o){l.append(el('li',o.name+': '+money(o.total,mine)))});out.push(l)}}
+ var no=W.filter(function(o){return !o.ok&&(o.errs.length||o.p.name.trim()||o.p.extra.trim())});
+ if(no.length)out.push(el('p','Not compared, needs an item price: '+list(no.map(function(o){return o.name}))+'.','err'));
+ if(W.some(function(o){return o.ok&&o.p.ex}))out.push(el('p','Made-up example prices are still in here.','n'));
+ $('ans').replaceChildren.apply($('ans'),out)}
+
+/* ---- buttons */
+var last=-1e9,gone=[],armed=-1e9,at;
+function once(e){var t=performance.now();if(e.detail>1||t-last<400)return false;last=t;calm();return true}
+document.addEventListener('keydown',function(e){if(e.repeat&&(e.key==='Enter'||e.key===' ')&&e.target.closest('button,a'))e.preventDefault()},true);
+function calm(){armed=-1e9;clearTimeout(at);$('msg').textContent='';$('again').textContent='Start again'}
+$('add').onclick=function(e){if(!once(e))return;var n=place(s.mine);commit(function(o){if(o.places.length<MAX&&!find(o,n.id))o.places.push(JSON.parse(JSON.stringify(n)))});draw();var t=$('name-'+n.id);if(t)t.focus()};
+$('undo').onclick=function(e){if(!once(e)||!gone.length)return;var g=gone.pop();commit(function(o){if(o.places.length<MAX&&!find(o,g.p.id))o.places.splice(Math.min(g.at,o.places.length),0,JSON.parse(JSON.stringify(g.p)))});draw();var t=$('name-'+g.p.id);if(t)t.focus()};
+$('again').onclick=function(e){if(e.detail>1)return;var gap=performance.now()-armed;if(gap<700)return;
+ if(gap>5000){calm();armed=performance.now();$('again').textContent='Press again to clear';$('msg').textContent='This clears every place. Your rates stay.';at=setTimeout(calm,5000);return}
+ calm();var n=[place(s.mine),place(s.mine)];gone=[];commit(function(o){o.places=JSON.parse(JSON.stringify(n))});draw();$('msg').textContent='Cleared.'};
+$('ex').onclick=function(e){if(!once(e))return;var m=s.mine,v=[['Online shop','336.45','0'],['Overseas auction','221.29','90.85'],['Second-hand seller','264','']].map(function(a){var p=place(m);p.name=a[0];p.price=a[1];p.extra=a[2];p.ex=true;return p});
+ commit(function(o){if(!o.places.some(function(p){return p.price||p.extra||p.name||p.fee}))o.places=JSON.parse(JSON.stringify(v))});draw()};
+codes($('mine'));
+/* Prices already typed keep their own money. Only empty places follow. */
+$('mine').onchange=function(){var v=this.value,was=s.mine;commit(function(o){o.mine=v;o.places.forEach(function(p){if(p.cur===was&&!p.price&&!p.extra)p.cur=v})});draw()};
+if(location.protocol==='file:')$('dl').hidden=true;
+$('dl').onclick=function(e){e.preventDefault();var a0=this;fetch(location.href.split('#')[0]).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){var u=URL.createObjectURL(new Blob([t],{type:'text/html'})),a=document.createElement('a');a.href=u;a.download='wansan-door-price.html';a.click();setTimeout(function(){URL.revokeObjectURL(u)},5000)}).catch(function(){a0.textContent='Could not save. On a computer, press Ctrl+S instead.'})};
+window.addEventListener('storage',sync);window.addEventListener('pageshow',sync);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')sync()});
+try{var o0=read();if(o0)s=o0}catch(e){}
+draw();
+if(bad)$('msg').textContent='Prices saved earlier could not be read, so this starts empty.';
+try{localStorage.setItem(KEY+'-test','1');localStorage.removeItem(KEY+'-test')}catch(e){$('warn').textContent='This browser can’t save here. Your prices will be gone if you close this page.';$('warn').hidden=false}
+})();
+</script>
+</body>
+</html>
