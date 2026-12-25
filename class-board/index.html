@@ -107,6 +107,14 @@ select{font:inherit;color:inherit;min-height:44px;padding:8px 10px;border:2px so
 #gOut ul{margin:0;padding:0;list-style:none;font-weight:700;font-size:clamp(19px,1.8vw,32px);line-height:1.3;overflow-wrap:anywhere}
 #gOut li{padding:.12em 0 .12em .8em;text-indent:-.8em}
 #gMsg{margin:0;font-weight:700}
+#picker>.row:first-child{flex-wrap:nowrap}#picker h2,#awayB{flex:none}#cls{min-width:0}
+/* the button is taller than the heading beside it, but must not make the card taller */
+#awayB{margin:-11px 0 -11px auto}#cls:not([hidden])+#awayB{margin-left:0}
+#aIn{display:grid;gap:14px;padding:clamp(14px,2vw,28px)}
+#aIn h2{font-size:26px;overflow-wrap:anywhere}
+#aIn p{margin:0}
+#aList{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:2px 16px}
+#aList span{min-width:0;overflow-wrap:anywhere}#aList input{flex:none}
 @media(max-width:480px){.slot{grid-template-columns:minmax(0,1fr)}.slot .two{grid-row:3;justify-self:start}}
 </style>
 <style>:root{--sign:#faf9f6;--ink:#1e211e;--card:#ffffff;--soft:#555a53;--stop:#b9382c;--ok:#2a6f4e;--pine:#1f332b;--pine-deep:#172721;--accent:#b85437;--amber:#e9a23b;--tint:#f1efe9;--line:#d6d1c6;--sans:"Plus Jakarta Sans","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;--big:"DM Serif Display","Noto Serif TC","WB","Segoe UI",Georgia,serif;--mono:"JetBrains Mono","WB",ui-monospace,SFMono-Regular,monospace}body{background:var(--sign);color:var(--ink);font-family:var(--sans)}h1,h2{font-family:var(--big);font-weight:400;letter-spacing:-.01em}button{background:var(--tint);border:1px solid var(--line);border-radius:8px;color:var(--ink);font-family:var(--sans)}button:hover{background:#e5e1d7}button.go{background:var(--accent);color:#fff;border-color:var(--accent)}button.go:hover{background:#ab4d32}:focus-visible{outline:3px solid var(--pine);outline-offset:2px}.top :focus-visible,#timer :focus-visible{outline-color:var(--amber)}#timer.done :focus-visible{outline-color:#fff}.top{background:var(--pine);color:#faf9f6;border-bottom:0}.top a{color:var(--amber)}.top .brand{display:inline-flex;align-items:baseline;gap:6px;font-family:"DM Serif Display","Noto Serif TC",serif;font-size:21px;font-weight:400;color:#faf9f6;text-decoration:none;letter-spacing:.01em}.top .brand span[lang="zh"]{color:var(--amber);font-family:"Noto Serif TC",serif}.top h1{font-family:var(--sans);font-weight:600;color:rgba(250,249,246,.86)}.top button{background:rgba(255,255,255,.1);color:#faf9f6;border:1px solid rgba(255,255,255,.22)}.top button:hover{background:rgba(255,255,255,.2)}#clock{font-family:var(--mono);font-weight:700;color:var(--amber)}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 2px rgba(31,51,43,.04)}#timer{background:var(--pine);color:#faf9f6;border-color:var(--pine-deep)}#timer h2{color:var(--amber);font-family:var(--sans);font-size:clamp(14px,1.1vw,16px);text-transform:uppercase;letter-spacing:.08em}#left{font-family:var(--mono);font-weight:700;letter-spacing:-.02em}#timer button{background:rgba(255,255,255,.12);color:#faf9f6;border:1px solid rgba(255,255,255,.22)}#timer button:hover{background:rgba(255,255,255,.2)}#timer button.go{background:var(--accent);color:#fff;border-color:var(--accent)}#timer button.go:hover{background:#ab4d32}#timer input{background:#fff;color:var(--ink);border-color:var(--line)}#timer.done{background:var(--stop);color:#fff;border-color:#962a20}#timer.done h2{color:#fde68a}#timer .small{color:#faf9f6}#timer.done button,#timer.done input{background:var(--tint);color:var(--ink)}#timer.done input{background:#fff}#timer.done button:hover{background:#e5e1d7}#timer.done button.go{background:var(--pine);color:#fff;border-color:rgba(255,255,255,.5)}#timer.done button.go:hover{background:var(--pine-deep)}#meter{background:var(--tint);border:1px solid var(--line)}#limit{background:var(--pine)}#state{font-family:var(--big);font-weight:400}#levels button{background:var(--tint);border:1px solid var(--line);color:var(--ink);font-family:var(--sans);font-weight:700}#levels button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:none}#who{font-family:var(--big);font-weight:400}input[type=text],input[type=time],input[type=number],textarea,select{border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}input[type=checkbox],input[type=range]{accent-color:var(--pine)}.slot{background:var(--tint);border:1px solid var(--line);border-radius:10px}.days button{border:1px solid var(--line);box-shadow:none}.days button[aria-pressed=true]{background:var(--pine);color:#faf9f6;border-color:var(--pine)}dialog{border:1px solid var(--line);border-radius:14px;background:var(--card)}dialog::backdrop{background:rgba(23,39,33,.65)}#gdlg{background:var(--sign)}#gOut section{border:1px solid var(--line)}footer{background:var(--tint);border-top:1px solid var(--line);color:var(--ink);gap:10px 24px}footer a{color:var(--pine)}@media(min-width:861px) and (max-height:800px){:fullscreen .top{padding-block:4px}:fullscreen main{padding-block:8px;gap:8px}:fullscreen .card{padding-block:8px;gap:5px}:fullscreen main #left{font-size:min(12vw,18vh)}}.ws-bridge{width:100%;margin-top:6px;padding:12px 16px;background:var(--sign);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;font-size:14px;line-height:1.45;color:var(--ink)}.ws-bridge p{margin:0;flex:1 1 320px}.ws-bridge-links{display:flex;flex-wrap:wrap;gap:8px}.ws-bridge a{display:inline-flex;align-items:center;min-height:36px;padding:6px 14px;border-radius:8px;text-decoration:none;font-weight:700;font-size:13.5px;border:1px solid var(--line);background:#fff;color:#1f332b}.ws-bridge a.ws-pro{background:var(--pine);color:#faf9f6;border-color:var(--pine)}.ws-bridge a.ws-pro:hover{background:var(--pine-deep)}.ws-bridge a:hover{border-color:var(--pine)}
@@ -134,7 +142,7 @@ select{font:inherit;color:inherit;min-height:44px;padding:8px 10px;border:2px so
 <section class="card" id="noise"><div class="row"><h2>Noise</h2><div id="state" aria-live="polite">Off</div><button class="go" id="mic">Start listening</button></div><div id="meter" aria-hidden="true"><div id="fill"></div><div id="limit"></div></div>
 <p class="small" id="micMsg">Uses this computer's microphone. Sound is never recorded or sent anywhere.</p></section>
 <section class="card" id="voice"><h2>Voices</h2><div id="levels"><button>Silent</button><button>Whisper</button><button>Partner</button><button>Group</button></div></section>
-<section class="card" id="picker"><div class="row"><h2>Pick a name</h2><select id="cls" aria-label="Class" hidden></select></div><div id="who" aria-live="polite"></div><div class="row"><button class="go" id="pick">Pick</button><button id="again">Start over</button><button id="groups">Make groups</button><p class="small" id="count"></p></div></section>
+<section class="card" id="picker"><div class="row"><h2>Pick a name</h2><select id="cls" aria-label="Class" hidden></select><button id="awayB">Who's away</button></div><div id="who" aria-live="polite"></div><div class="row"><button class="go" id="pick">Pick</button><button id="again">Start over</button><button id="groups">Make groups</button><p class="small" id="count"></p></div></section>
 </main>
 <footer><span>Free from <a href="https://btimeay.github.io/mkw-site/">Wansan <span lang="zh">完善</span></a></span><a href="#" id="dl">Save this page as one file, to use offline</a><span>Your names and messages stay on this computer.</span><div class="ws-bridge"><p>Running a school hall or assembly too? Get <strong>Wansan Countdown</strong> for Windows &mdash; big full-screen timer, no browser bars, works offline. Free to try &middot; USD 10 one-time Pro (up to 3 PCs) &middot; 7-day refund.</p><div class="ws-bridge-links"><a href="https://github.com/Btimeay/mkw-countdown/releases/latest">Download Free</a><a class="ws-pro" href="https://weemeng.gumroad.com/l/teuff">Buy Pro &middot; USD 10</a></div></div></footer>
 <dialog id="dlg" aria-labelledby="dlgT"><p class="warn" role="alert" hidden></p><form method="dialog" id="setup">
@@ -154,6 +162,7 @@ select{font:inherit;color:inherit;min-height:44px;padding:8px 10px;border:2px so
 <dialog id="gdlg" aria-labelledby="gT"><p class="warn" role="alert" hidden></p><div id="gwrap"><div class="row"><h2 id="gT">Groups</h2><button id="gClose">Back to the board</button></div>
 <div class="row"><select id="gBy" aria-label="How to make groups"><option value="size">People per group</option><option value="count">Number of groups</option></select><input type="number" id="gNum" min="1" max="100" inputmode="numeric" aria-label="How many"><button class="go" id="gGo">Make groups</button></div>
 <p id="gMsg" role="status"></p><div id="gOut"></div></div></dialog>
+<dialog id="adlg" aria-labelledby="aT"><p class="warn" role="alert" hidden></p><div id="aIn"><h2 id="aT">Who is away today?</h2><p class="small">Tick them, and Pick and Make groups leave them out today. The ticks clear by themselves tomorrow. The board shows how many are away, never who, but this window shows on the projector too.</p><p class="small" id="aSame" hidden>Some people have the same name. Add a letter in Set up, such as Ana B, so you tick the right one.</p><div id="aList"></div><div class="row"><button class="go" id="aDone">Back to the board</button><p class="small" id="aCount" role="status"></p></div></div></dialog>
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)},KEY='wansan-class-board-1';
@@ -181,12 +190,24 @@ var CKEY=KEY+'-circle',circ=false,circHeld=false;
 function readC(){if(circHeld)return;try{var v=localStorage.getItem(CKEY);if(v==='1'||v==='0')circ=v==='1'}catch(e){}}
 readC();
 try{raw=localStorage.getItem(KEY);s=clean(JSON.parse(raw))}catch(e){}
+/* who is away today: its own key, one list per class in the same order, only good for the day in it. Not in the setup file */
+var AKEY=KEY+'-away',aw={d:'',a:[]},awHeld=false;
+function day(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function readA(){var v=null;if(!awHeld){aw={d:day(),a:[]};try{v=localStorage.getItem(AKEY);if(v){v=JSON.parse(v);if(v&&v.d===day()&&Array.isArray(v.a))aw.a=v.a.map(strs);else localStorage.removeItem(AKEY)}}catch(e){}}
+ if(aw.d!==day())aw={d:day(),a:[]};
+ /* classes are added at the end. Fewer classes than lists: an older tab removed one, and nobody knows which */
+ if(aw.a.length>s.lists.length)aw.a=[];while(aw.a.length<s.lists.length)aw.a.push([])}
+function localHas(){try{return localStorage.getItem(AKEY)!==null}catch(e){return awHeld}}
+function putA(){try{localStorage.setItem(AKEY,JSON.stringify(aw));awHeld=false}catch(e){awHeld=true;warn(true)}}
+/* every name with its number among the same names, so two people called Ana can be told apart */
+function people(){var seen=new Map(),a=aw.a[s.cur]||[];return lines(cl().names).map(function(n){var k=(seen.get(n)||0)+1;seen.set(n,k);return {n:n,id:n+'\n'+k,away:a.indexOf(n+'\n'+k)>=0}})}
+function here(){return people().filter(function(p){return !p.away}).map(function(p){return p.n})}
 function cl(){return s.lists[s.cur]}
 function clName(i){return s.lists[i].name.trim()||'Class '+(i+1)}
 /* names and picked are repeated at the top so an older offline copy can still read the file */
 function out(){return Object.assign({},s,{names:cl().names,picked:cl().picked})}
 function warn(on){document.querySelectorAll('.warn').forEach(function(w){if(w.hidden!==on)return;w.textContent=on?'Not saved. This browser is blocking storage or it is full, so your changes will be lost when this page closes. Use Set up, then Save setup to a file.':'';w.hidden=!on})}
-function save(){try{var j=JSON.stringify(out());localStorage.setItem(KEY,j);if(circHeld){localStorage.setItem(CKEY,circ?'1':'0');circHeld=false}raw=j;dirty=stuck=false;warn(false)}catch(e){dirty=true;warn(true)}}
+function save(){try{var j=JSON.stringify(out());localStorage.setItem(KEY,j);if(circHeld){localStorage.setItem(CKEY,circ?'1':'0');circHeld=false}if(awHeld){localStorage.setItem(AKEY,JSON.stringify(aw));awHeld=false}raw=j;dirty=stuck=false;warn(false)}catch(e){dirty=true;warn(true)}}
 function lines(t){return String(t||'').split(/\r?\n/).map(function(x){return x.trim()}).filter(Boolean)}
 function hm(d){return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
 function nice(t){var p=t.split(':'),d=new Date();d.setHours(+p[0],+p[1],0,0);return d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}
@@ -196,7 +217,7 @@ function calm(f,ms){var t=-1e9;return function(e){var n=performance.now();if(n-t
 /* a held key must not press a button again and again */
 document.addEventListener('keydown',function(e){if(e.repeat&&(e.key==='Enter'||e.key===' ')&&e.target.tagName==='BUTTON')e.preventDefault()});
 /* the second tap of a double tap that closed a window must not press what was under it */
-var shut=-1e9;['dlg','gdlg'].forEach(function(i){$(i).addEventListener('close',function(){shut=performance.now()})});
+var shut=-1e9;['dlg','gdlg','adlg'].forEach(function(i){$(i).addEventListener('close',function(){shut=performance.now()})});
 document.addEventListener('click',function(e){if(e.isTrusted&&performance.now()-shut<500){e.preventDefault();e.stopImmediatePropagation()}},true);
 /* anything that can't be undone needs a second press, 0.7 to 5 seconds after the first */
 function twice(b,ask,f){var t=0,w=0;function off(){t=0;clearTimeout(w);b.classList.remove('armed')}
@@ -215,13 +236,13 @@ function paintNow(){
  $('nowTitle').textContent=title;$('nowText').replaceChildren.apply($('nowText'),lines(text).map(function(l){var li=document.createElement('li');li.textContent=l;return li}));
  $('nextUp').textContent=nx;$('nextUp').hidden=!nx;
 }
-function clock(){$('clock').textContent=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});paintNow()}
+function clock(){$('clock').textContent=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});paintNow();if(aw.d!==day())syncA()}
 
 /* timer */
 /* T holds the time left at the moment "at". It is written only when something changes, so other tabs and a reload can work out the rest */
 var T={left:s.mins*60000,run:false,held:false,at:Date.now()},TKEY=KEY+'-timer',MAXT=10800000,ac=null,loud=false,iHold=false,muteAt=0;
 function remain(){return T.run&&!T.held?Math.max(0,T.left-Math.max(0,Date.now()-T.at)):T.left}
-function put(l,run,held){T={left:l,run:run,held:!!held,at:Date.now()};try{localStorage.setItem(TKEY,JSON.stringify(T));if(!dirty&&!stuck)warn(false)}catch(e){warn(true)}}
+function put(l,run,held){T={left:l,run:run,held:!!held,at:Date.now()};try{localStorage.setItem(TKEY,JSON.stringify(T));if(!dirty&&!stuck&&!awHeld)warn(false)}catch(e){warn(true)}}
 function readT(r){try{var k=JSON.parse(r),gone=Date.now()-k.at;if(typeof k.left==='number'&&k.left>=0&&k.left<=MAXT&&gone>-2000&&gone<MAXT)return {left:k.left,run:k.run===true,held:k.run===true&&k.held===true,at:k.at}}catch(e){}return null}
 try{var k0=readT(localStorage.getItem(TKEY));if(k0&&(k0.run||k0.left>0)){T=k0;if(T.held)put(T.left,true);else if(T.run&&!remain())put(0,false)}}catch(e){}
 function audio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume().catch(function(){})}catch(e){}return ac}
@@ -276,8 +297,8 @@ lv.forEach(function(b,i){b.onclick=function(){s.level=i;save();paintLv()}});
 
 /* names */
 function roll(n){var lim=Math.floor(4294967296/n)*n,a=new Uint32Array(1);do crypto.getRandomValues(a);while(a[0]>=lim);return a[0]%n}
-function pool(){var used=cl().picked.slice();return lines(cl().names).filter(function(n){var i=used.indexOf(n);if(i<0)return true;used.splice(i,1);return false})}
-function paintNames(){var all=lines(cl().names).length,p=pool().length;$('pick').disabled=!p;$('again').disabled=!cl().picked.length;$('groups').disabled=all<2;$('count').textContent=all?p+' of '+all+' not picked yet':'Add names in Set up.';if(!all)$('who').textContent=''}
+function pool(){var used=cl().picked.slice();return here().filter(function(n){var i=used.indexOf(n);if(i<0)return true;used.splice(i,1);return false})}
+function paintNames(){var all=lines(cl().names).length,h=here().length,p=pool().length;$('pick').disabled=!p;$('again').disabled=!cl().picked.length;$('groups').disabled=h<2;$('awayB').disabled=!all;$('count').textContent=all?p+' of '+h+' not picked yet'+(h<all?', '+(all-h)+' away':''):'Add names in Set up.';if(!all)$('who').textContent=''}
 function options(el){el.replaceChildren.apply(el,s.lists.map(function(x,i){var o=document.createElement('option');o.value=i;o.textContent=clName(i);return o}));el.value=s.cur}
 function paintCls(){options($('cls'));options($('fCls'));$('cls').hidden=s.lists.length<2;$('delCls').disabled=s.lists.length<2;$('addCls').disabled=s.lists.length>=50}
 function useCls(i){calmAgain();calmDel();s.cur=i;$('who').textContent='';save();paintCls();paintNames()}
@@ -303,20 +324,40 @@ function makeGroups(names,sets,g){
 /* looked up again each time the groups are shown, so the warning is still there after closing the window or a reload */
 function broken(c){var sets=apartSets(c.apart);return c.groups.some(function(g){var has=new Map();g.forEach(function(n){n=low(n);has.set(n,(has.get(n)||0)+1)});
   return sets.some(function(q){var seen=new Map(),hit=0;q.forEach(function(n){var k=(seen.get(n)||0)+1;seen.set(n,k);if((has.get(n)||0)>=k)hit++});return hit>1})})}
-function groupMsg(){return broken(cl())?'These groups don\'t follow every rule in Set up. Try more groups, or shuffle again.':''}
+function groupMsg(){return [broken(cl())?'These groups don\'t follow every rule in Set up. Try more groups, or shuffle again.':'',stale()].filter(Boolean).join(' ')}
+/* groups made before someone was ticked or unticked, or on another day */
+function stale(){var c=cl(),left=new Map(),extra=0,miss=0;if(!c.groups.length)return '';here().forEach(function(n){left.set(n,(left.get(n)||0)+1)});
+ c.groups.forEach(function(g){g.forEach(function(n){var k=left.get(n)||0;if(k)left.set(n,k-1);else extra++})});left.forEach(function(k){miss+=k});
+ return extra&&miss?'Who is away has changed since these groups were made. Shuffle again.':extra?'Someone in these groups is marked away today. Shuffle again to leave them out.':miss?'Someone who is here today isn\'t in these groups. Shuffle again to add them.':''}
 function paintGroups(){var c=cl();$('gT').textContent=s.lists.length>1||c.name.trim()?'Groups: '+clName(s.cur):'Groups';$('gGo').textContent=c.groups.length?'Shuffle again':'Make groups';
  $('gOut').replaceChildren.apply($('gOut'),c.groups.map(function(q,i){var d=document.createElement('section'),h=document.createElement('h3'),u=document.createElement('ul');h.textContent='Group '+(i+1);q.forEach(function(n){var l=document.createElement('li');l.textContent=n;u.append(l)});d.append(h,u);return d}))}
 function openGroups(){$('gBy').value=s.gby;$('gNum').value=s.gnum;$('gMsg').textContent=groupMsg();paintGroups()}
 $('groups').onclick=function(){openGroups();$('gdlg').showModal()};
 $('gBy').onchange=function(){s.gby=this.value;save()};
 $('gNum').onkeydown=function(e){if(e.key==='Enter'&&!e.repeat)$('gGo').click()};
-$('gGo').onclick=calm(function(){var v=Math.round(+$('gNum').value),c=cl(),names=lines(c.names),n=names.length,g;
+$('gGo').onclick=calm(function(){var v=Math.round(+$('gNum').value),c=cl(),names=here(),n=names.length,g;
+ if(n<2){$('gMsg').textContent='Fewer than 2 people are here today.';return}
  if(!(v>=1&&v<=100)){$('gMsg').textContent=('Type a number from 1 to 100. '+groupMsg()).trim();return}
  s.gnum=v;$('gNum').value=v;
  if(s.gby==='count')g=Math.min(v,n);else{g=Math.min(n,Math.max(1,Math.round(n/v)));if(v>1&&g>1&&Math.floor(n/g)<2)g=Math.max(1,Math.floor(n/2))}
  c.groups=makeGroups(names,apartSets(c.apart),g);save();paintGroups();
- $('gMsg').textContent=groupMsg()||(s.gby==='count'&&v>n?'There are only '+n+' names, so each has their own group.':'')});
+ $('gMsg').textContent=groupMsg()||(s.gby==='count'&&v>n?'There are only '+n+(n<lines(c.names).length?' people here today':' names')+', so each has their own group.':'')});
 $('gClose').onclick=function(){$('gdlg').close()};
+
+/* who is away today */
+function paintA(){var ps=people(),box=$('aList'),ls=box.children,n=ps.filter(function(p){return p.away}).length;
+ $('aT').textContent='Who is away today?'+(s.lists.length>1||cl().name.trim()?' '+clName(s.cur):'');$('aCount').textContent=ps.length?(n?n+' away, '+(ps.length-n)+' here':'Everyone is here'):'Add names in Set up.';
+ $('aSame').hidden=!ps.some(function(p){return /\n(?!1$)\d+$/.test(p.id)});
+ /* the boxes stay in place while the names are the same, so the keyboard stays where it was */
+ if(ls.length!==ps.length||ps.some(function(p,i){return ls[i].dataset.id!==p.id}))box.replaceChildren.apply(box,ps.map(function(p){var l=document.createElement('label'),c=document.createElement('input'),t=document.createElement('span'),at=-1e9;l.className='chk';l.dataset.id=p.id;c.type='checkbox';t.textContent=p.n;l.append(c,t);
+  c.onclick=function(e){var m=performance.now();if(m-at<600)e.preventDefault();at=m};
+  c.onchange=function(){mark(p.id,c.checked)};return l}));
+ ps.forEach(function(p,i){ls[i].firstChild.checked=p.away})}
+function mark(id,on){sync();readA();var a=aw.a[s.cur]=aw.a[s.cur].filter(function(x){return x!==id});if(on)a.push(id);putA();showA()}
+function showA(){paintNames();if($('adlg').open)paintA();if($('gdlg').open)$('gMsg').textContent=groupMsg()}
+function syncA(){readA();showA()}
+$('awayB').onclick=function(){syncA();paintA();$('adlg').showModal()};
+$('aDone').onclick=function(){$('adlg').close()};
 
 /* set up */
 function paintShow(){for(var k in PARTS)$(k).hidden=s.hide.indexOf(k)>=0;$('main').classList.toggle('nomsg',s.hide.indexOf('now')>=0);$('limit').style.left='calc('+s.limit+'% - 2px)'}
@@ -345,7 +386,7 @@ function checkApart(){var have=lines(cl().names).map(low),no=[],many=[],twin=[],
  $('apartMsg').textContent=(no.length?'Not in this class, check the spelling: '+no.join(', ')+'. ':'')+(many.length?'More than one in this class, so the rule covers each of them: '+many.join(', ')+'. ':'')+(twin.length?'On one line more times than in this class: '+twin.join(', ')+'. ':'')+(one?'Each line needs at least two names with & between them.':'')}
 $('fCls').onchange=function(){useCls(+this.value);fillCls()};
 $('addCls').onclick=calm(function(){if(s.lists.length>=50)return;s.lists.push(newList(''));useCls(s.lists.length-1);fillCls();$('fCName').focus()});
-var calmDel=twice($('delCls'),'Press again to remove',function(){if(s.lists.length<2)return;s.lists.splice(s.cur,1);useCls(Math.max(0,s.cur-1));fillCls();$('fCls').focus()});
+var calmDel=twice($('delCls'),'Press again to remove',function(){if(s.lists.length<2)return;readA();aw.a.splice(s.cur,1);if(aw.a.some(function(x){return x.length})||localHas())putA();s.lists.splice(s.cur,1);useCls(Math.max(0,s.cur-1));fillCls();$('fCls').focus()});
 $('fCName').oninput=function(){cl().name=this.value;save();paintCls()};
 $('fApart').oninput=function(){cl().apart=this.value;cl().groups=[];save();checkApart()};
 /* rows that did not change stay as they are, so a half-typed time is not lost when another tab saves */
@@ -377,19 +418,19 @@ $('pickFile').onchange=async function(){var f=this.files[0];this.value='';if(!f)
  if(!$('dlg').open)return;
  if(!o||o.app!=='wansan-class-board'||!o.setup||typeof o.setup!=='object'||Array.isArray(o.setup)){dropFile('That is not a Class Board setup file. Nothing was changed.');return}
  dropFile('This replaces everything on this board: classes, names, schedule and instructions.');ready=o.setup;$('useFile').hidden=false;$('useFile').focus()};
-var calmUse=twice($('useFile'),'Press again to replace',function(){if(!ready)return;shut=performance.now();var c1=ready.circle;s=clean(ready);dropFile('');if(typeof c1==='boolean')setC(c1);if(s.hide.indexOf('noise')>=0)micOff();$('who').textContent='';$('mins').value='';setMins(s.mins);fill();repaint();$('loadFile').focus();if(!dirty)$('fileMsg').textContent='Setup loaded.'});
+var calmUse=twice($('useFile'),'Press again to replace',function(){if(!ready)return;shut=performance.now();var c1=ready.circle;s=clean(ready);if(localHas()||awHeld){aw={d:day(),a:[]};putA()}readA();dropFile('');if(typeof c1==='boolean')setC(c1);if(s.hide.indexOf('noise')>=0)micOff();$('who').textContent='';$('mins').value='';setMins(s.mins);fill();repaint();$('loadFile').focus();if(!dirty)$('fileMsg').textContent='Setup loaded.'});
 
 /* the same page in another tab: show its changes here, so an old tab never writes over them */
 function repaint(){paintShow();paintLv();paintCls();paintNames();paintNow()}
 function sync(){if(dirty)return;var r=null,o;try{r=localStorage.getItem(KEY);if(!r||r===raw)return;o=JSON.parse(r)}catch(e){return}
- calmAgain();calmDel();var c0=s.cur,p0=cl().picked.length,f=document.activeElement,o0=s.slots,p;raw=r;s=clean(o);p=cl().picked;
+ calmAgain();calmDel();var c0=s.cur,p0=cl().picked.length,f=document.activeElement,o0=s.slots,p;raw=r;s=clean(o);readA();p=cl().picked;
  if(s.cur!==c0||!p.length)$('who').textContent='';else if(p.length>p0)$('who').textContent=p[p.length-1];
  if(s.hide.indexOf('noise')>=0&&(stream||$('mic').disabled))micOff();
- repaint();if($('dlg').open){fill(o0);if(f&&f.id)f.focus()}if($('gdlg').open)openGroups()}
+ repaint();if($('dlg').open){fill(o0);if(f&&f.id)f.focus()}if($('gdlg').open)openGroups();if($('adlg').open)paintA()}
 function syncT(){var k=null;try{k=readT(localStorage.getItem(TKEY))}catch(e){}if(!k||k.at<T.at)return;var end=T.run&&!T.held?T.at+T.left:0;T=k;if(end&&!T.run&&T.left<=0&&end<=k.at+50)bell(end);paintTimer()}
-window.addEventListener('storage',function(e){if(e.key===KEY)sync();else if(e.key===TKEY)syncT();else if(e.key===CKEY)syncC()});
-['focus','pageshow'].forEach(function(n){window.addEventListener(n,function(){sync();syncT();syncC()})});
-document.addEventListener('visibilitychange',function(){sync();syncT();syncC()});
+window.addEventListener('storage',function(e){if(e.key===KEY)sync();else if(e.key===TKEY)syncT();else if(e.key===CKEY)syncC();else if(e.key===AKEY)syncA()});
+['focus','pageshow'].forEach(function(n){window.addEventListener(n,function(){sync();syncT();syncC();syncA()})});
+document.addEventListener('visibilitychange',function(){sync();syncT();syncC();syncA()});
 
 $('full').hidden=!document.fullscreenEnabled;
 $('full').onclick=function(){var p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(function(){})};
@@ -400,7 +441,7 @@ $('dl').onclick=function(e){e.preventDefault();savePage.call(this)};
 /* keep the projector awake while the page is showing */
 function awake(){if(navigator.wakeLock&&document.visibilityState==='visible')navigator.wakeLock.request('screen').catch(function(){})}
 document.addEventListener('visibilitychange',awake);awake();
-paintShow();paintLv();paintCls();paintNames();paintTimer();clock();
+readA();paintShow();paintLv();paintCls();paintNames();paintTimer();clock();
 /* say at once when this browser can't save, not only after the first change */
 try{localStorage.setItem(KEY+'-try','1');localStorage.removeItem(KEY+'-try')}catch(e){stuck=true;warn(true)}
 setInterval(clock,1000);setInterval(tick,100);setInterval(listen,60);
