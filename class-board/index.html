@@ -233,7 +233,7 @@ $('mic').onclick=calm(async function(){
  try{var c=audio(),got=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});if(me!==micTry){got.getTracks().forEach(function(t){t.stop()});this.disabled=false;return}
   stream=got;  an=c.createAnalyser();an.fftSize=2048;buf=new Float32Array(an.fftSize);src=c.createMediaStreamSource(stream);src.connect(an);stream.getTracks()[0].onended=function(){micOff('The microphone was disconnected.')};
   loud=false;$('state').textContent='Good';$('mic').textContent='Stop listening';$('micMsg').textContent='Sound is never recorded or sent anywhere. Change the limit in Set up.'}
- catch(e){if(me===micTry)micOff(e&&e.name==='NotFoundError'?'No microphone found on this computer.':'The microphone is blocked. Allow it in the browser\'s address bar, then try again.')}
+ catch(e){if(me===micTry){var w=e&&e.name;micOff(w==='NotFoundError'?'No microphone found on this computer.':w==='NotAllowedError'||w==='SecurityError'?'The microphone is blocked. Allow it in the browser\'s address bar, then try again.':'The microphone could not start. Another app may be using it. Close that app, then try again.')}}
  this.disabled=false});
 window.addEventListener('pagehide',function(){micOff();tick()});
 
@@ -267,10 +267,14 @@ function makeGroups(names,sets,g){
   for(var i=0;i<g;i++){size.push(Math.floor(n/g)+(i<n%g?1:0));gs.push([])}
   order.forEach(function(p){var room=[],low1=Infinity;gs.forEach(function(q,i){if(q.length>=size[i])return;var c=0;if(foe[p].size)q.forEach(function(o){if(foe[p].has(o))c++});if(c<low1){low1=c;room=[]}if(c===low1)room.push(i)});miss+=low1;gs[room[roll(room.length)]].push(p)});
   if(miss<bad){bad=miss;best=gs}}while(bad&&Date.now()<until);
- return {groups:best.map(function(q){return shuffle(q).map(function(i){return names[i]})}),bad:bad}}
+ return best.map(function(q){return shuffle(q).map(function(i){return names[i]})})}
+/* looked up again each time the groups are shown, so the warning is still there after closing the window or a reload */
+function broken(c){var sets=apartSets(c.apart);return c.groups.some(function(g){var has=new Map();g.forEach(function(n){n=low(n);has.set(n,(has.get(n)||0)+1)});
+  return sets.some(function(q){var seen=new Map(),hit=0;q.forEach(function(n){var k=(seen.get(n)||0)+1;seen.set(n,k);if((has.get(n)||0)>=k)hit++});return hit>1})})}
+function groupMsg(){return broken(cl())?'These groups don\'t follow every rule in Set up. Try more groups, or shuffle again.':''}
 function paintGroups(){var c=cl();$('gT').textContent=s.lists.length>1||c.name.trim()?'Groups: '+clName(s.cur):'Groups';$('gGo').textContent=c.groups.length?'Shuffle again':'Make groups';
  $('gOut').replaceChildren.apply($('gOut'),c.groups.map(function(q,i){var d=document.createElement('section'),h=document.createElement('h3'),u=document.createElement('ul');h.textContent='Group '+(i+1);q.forEach(function(n){var l=document.createElement('li');l.textContent=n;u.append(l)});d.append(h,u);return d}))}
-function openGroups(){$('gBy').value=s.gby;$('gNum').value=s.gnum;$('gMsg').textContent='';paintGroups()}
+function openGroups(){$('gBy').value=s.gby;$('gNum').value=s.gnum;$('gMsg').textContent=groupMsg();paintGroups()}
 $('groups').onclick=function(){openGroups();$('gdlg').showModal()};
 $('gBy').onchange=function(){s.gby=this.value;save()};
 $('gNum').onkeydown=function(e){if(e.key==='Enter'&&!e.repeat)$('gGo').click()};
@@ -278,8 +282,8 @@ $('gGo').onclick=calm(function(){var v=Math.round(+$('gNum').value),c=cl(),names
  if(!(v>=1&&v<=100)){$('gMsg').textContent='Type a number from 1 to 100.';return}
  s.gnum=v;$('gNum').value=v;
  if(s.gby==='count')g=Math.min(v,n);else{g=Math.min(n,Math.max(1,Math.round(n/v)));if(v>1&&g>1&&Math.floor(n/g)<2)g=Math.max(1,Math.floor(n/2))}
- var r=makeGroups(names,apartSets(c.apart),g);c.groups=r.groups;save();paintGroups();
- $('gMsg').textContent=r.bad?'These groups don\'t follow every rule in Set up. Try more groups, or shuffle again.':s.gby==='count'&&v>n?'There are only '+n+' names, so each has their own group.':''});
+ c.groups=makeGroups(names,apartSets(c.apart),g);save();paintGroups();
+ $('gMsg').textContent=groupMsg()||(s.gby==='count'&&v>n?'There are only '+n+' names, so each has their own group.':'')});
 $('gClose').onclick=function(){$('gdlg').close()};
 
 /* set up */
@@ -329,7 +333,7 @@ $('fNames').oninput=function(){cl().names=this.value;cl().groups=[];save();paint
 $('dlg').addEventListener('close',function(){s.lists.forEach(function(c){var l=lines(c.names);c.picked=c.picked.filter(function(n){return l.indexOf(n)>=0})});if(lines(cl().names).indexOf($('who').textContent)<0)$('who').textContent='';dropFile('');save();paintNames()});
 $('fLimit').oninput=function(){s.limit=+this.value;save();paintShow()};
 $('fHold').onchange=function(){s.hold=this.checked;save()};
-$('saveFile').onclick=function(){var u=URL.createObjectURL(new Blob([JSON.stringify({app:'wansan-class-board',setup:out()},null,1)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='class-board-setup.json';a.click();setTimeout(function(){URL.revokeObjectURL(u)},5000);$('fileMsg').textContent='Saved to your downloads as class-board-setup.json.'};
+$('saveFile').onclick=calm(function(){var u=URL.createObjectURL(new Blob([JSON.stringify({app:'wansan-class-board',setup:out()},null,1)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='class-board-setup.json';a.click();setTimeout(function(){URL.revokeObjectURL(u)},5000);$('fileMsg').textContent='Saved to your downloads as class-board-setup.json.'});
 var ready=null;
 function dropFile(m){calmUse();ready=null;$('useFile').hidden=true;$('fileMsg').textContent=m}
 $('loadFile').onclick=function(){$('pickFile').click()};
@@ -355,11 +359,14 @@ $('full').hidden=!document.fullscreenEnabled;
 $('full').onclick=function(){var p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(function(){})};
 document.addEventListener('fullscreenchange',function(){$('full').textContent=document.fullscreenElement?'Exit full screen':'Full screen'});
 if(location.protocol==='file:')$('dl').hidden=true;
-$('dl').onclick=async function(e){e.preventDefault();try{var r=await fetch(location.href.split('#')[0]);if(!r.ok)throw 0;var u=URL.createObjectURL(new Blob([await r.text()],{type:'text/html'})),a=document.createElement('a');a.href=u;a.download='wansan-class-board.html';a.click();setTimeout(function(){URL.revokeObjectURL(u)},5000)}catch(x){this.textContent='Could not save. Use your browser\'s own Save page instead.'}};
+var savePage=calm(async function(){try{var r=await fetch(location.href.split('#')[0]);if(!r.ok)throw 0;var u=URL.createObjectURL(new Blob([await r.text()],{type:'text/html'})),a=document.createElement('a');a.href=u;a.download='wansan-class-board.html';a.click();setTimeout(function(){URL.revokeObjectURL(u)},5000)}catch(x){this.textContent='Could not save. Use your browser\'s own Save page instead.'}});
+$('dl').onclick=function(e){e.preventDefault();savePage.call(this)};
 /* keep the projector awake while the page is showing */
 function awake(){if(navigator.wakeLock&&document.visibilityState==='visible')navigator.wakeLock.request('screen').catch(function(){})}
 document.addEventListener('visibilitychange',awake);awake();
 paintShow();paintLv();paintCls();paintNames();paintTimer();clock();
+/* say at once when this browser can't save, not only after the first change */
+try{localStorage.setItem(KEY+'-try','1');localStorage.removeItem(KEY+'-try')}catch(e){warn(true)}
 setInterval(clock,1000);setInterval(tick,100);setInterval(listen,60);
 /* browsers slow a page down when its tab is hidden, but not a worker, so the bell stays on time */
 try{var wu=URL.createObjectURL(new Blob(['setInterval(function(){postMessage(0)},200)'],{type:'text/javascript'})),wk=new Worker(wu);wk.onmessage=function(){if(document.hidden){tick();listen()}};wk.onerror=function(e){e.preventDefault()}}catch(e){}
