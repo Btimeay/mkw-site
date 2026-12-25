@@ -28,8 +28,22 @@ header h1{font-size:clamp(24px,4vw,52px);overflow-wrap:anywhere}
 #prize{width:100%;font-size:clamp(20px,3vw,40px);line-height:1.2;font-weight:700;color:var(--gold)}
 #ticket{width:min(1080px,100%);height:clamp(180px,34vh,380px);display:grid;place-items:center;padding:24px clamp(28px,6vw,80px);background:radial-gradient(circle at 0 50%,transparent 21px,var(--paper) 22px) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,transparent 21px,var(--paper) 22px) right/51% 100% no-repeat;color:var(--ink);filter:drop-shadow(0 14px 0 var(--deep));margin-bottom:14px}
 #name{font:900 clamp(32px,8vw,112px)/1.05 "Arial Black","Segoe UI Black",Impact,system-ui,sans-serif;width:100%}
-#ticket.won #name{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
-@keyframes pop{from{transform:scale(.7)}}
+/* The show: a new prize gets its own moment on the card, and the winner zooms up and glows.
+   The glow is slow on purpose (under one pulse a second): fast flashing on a big screen can cause seizures. */
+#stage,#ticket{position:relative}
+#ticket::after{content:"";position:absolute;inset:-4px;border-radius:inherit;pointer-events:none;opacity:0;box-shadow:0 0 0 6px #ffd98a,0 0 54px 16px #e9a23b}
+#ticket.won::after{opacity:.75;animation:glow 1.3s ease-in-out 6}
+#ticket.up::after{opacity:.75;animation:glow 1.3s ease-in-out infinite}
+html body #ticket.up{background:#172721}
+html body #ticket.up #name{color:#ffd98a;text-shadow:0 0 28px rgba(233,162,59,.8);animation:arrive .7s cubic-bezier(.2,1.4,.4,1)}
+#ticket.spin #name{transform:scale(.74)}
+#ticket.won #name{text-shadow:0 0 26px rgba(233,162,59,.75);animation:pop .8s cubic-bezier(.2,.8,.3,1)}
+#prize.lit{text-shadow:0 0 22px rgba(233,162,59,.9)}
+@keyframes glow{0%,100%{opacity:.35}50%{opacity:1}}
+@keyframes arrive{from{transform:scale(.3) rotate(-4deg);opacity:0}}
+@keyframes pop{0%{transform:scale(.5)}55%{transform:scale(1.1)}100%{transform:scale(1)}}
+#party{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#party i{position:absolute;top:-24px;width:11px;height:18px;border-radius:2px;will-change:transform}
 #acts{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
 #draw{background:var(--gold);color:var(--ink);font-size:22px;font-weight:800;min-height:60px;padding:10px 44px}
 #note{min-height:72px;margin:0;font-weight:600}
@@ -45,6 +59,7 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:cen
 <header><img id="logo" alt="Event logo" hidden><h1 id="ttl">Annual Dinner Lucky Draw</h1></header>
 <div id="mid"><div id="pbox"><div id="prize"></div></div><div id="ticket"><div id="name">Ready</div></div>
 <div id="acts"><button id="draw">Draw winner</button><button id="absent">Not here, draw again</button><button id="full">Full screen</button></div><p id="note"></p><p class="sr" id="live" role="status"></p></div>
+<div id="party" aria-hidden="true"></div>
 <footer><p id="warn" role="alert" hidden></p><span id="left"></span><span>Free from <a href="https://btimeay.github.io/mkw-site/" style="color:inherit">Wansan <span lang="zh">完善</span></a></span><div class="wansan-bridge"><span>Make the whole event look sharp — start dinner night with <strong>Wansan Countdown</strong> &amp; run sponsor messages on <strong>LED Scroller</strong>. Free to try · Pro is USD 10 once for each app (up to 3 PCs).</span><div class="wansan-bridge-actions"><a class="wb-try" href="https://btimeay.github.io/mkw-site/#apps">Try Both Free</a><a class="wb-pro" href="https://weemeng.gumroad.com/l/teuff">Countdown Pro · USD 10</a></div></div></footer>
 </section>
 <style>
@@ -137,8 +152,13 @@ function say(t){$('msg').textContent=t;$('note').textContent=t}
 function fit(e){const b=e.parentElement,c=getComputedStyle(b),h=b.clientHeight-parseFloat(c.paddingTop)-parseFloat(c.paddingBottom);e.style.fontSize='';e.style.overflowWrap='normal';
  let f=parseFloat(getComputedStyle(e).fontSize);const over=()=>e.offsetHeight>h||e.scrollWidth>e.clientWidth+1;
  while(over()&&f>12){f=Math.max(12,f*.92);if(f<22)e.style.overflowWrap='anywhere';e.style.fontSize=f+'px'}}
-function show(t,w){$('name').textContent=t;fit($('name'));$('ticket').className=w?'won':''}
-function prize(t){$('prize').textContent=t;fit($('prize'))}
+function show(t,w){$('name').textContent=t;fit($('name'));$('ticket').className=w===true?'won':w||''}
+function prize(t,lit){$('prize').textContent=t;fit($('prize'));$('prize').className=lit?'lit':''}
+const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+// Confetti for a new winner. It cleans itself up and never catches a click.
+function party(){const box=$('party');box.replaceChildren();if(calm()||!box.animate)return;const h=box.clientHeight+60;
+ for(let i=0;i<70;i++){const c=document.createElement('i');c.style.left=Math.random()*100+'%';c.style.background=['#e9a23b','#ffd98a','#b85437','#faf9f6'][i%4];box.append(c);
+  c.animate([{transform:'none'},{transform:`translate(${Math.random()*160-80}px,${h}px) rotate(${Math.random()*1400-700}deg)`}],{duration:2200+Math.random()*1600,delay:Math.random()*700,easing:'cubic-bezier(.3,.2,.7,1)',fill:'both'}).onfinish=()=>c.remove()}}
 // Sample lines left between the host's own lines would be drawn like real ones, so name them.
 function samples(k,note,all){const b=new Set(lines(base[k]).map(id)),left=(k==='names'?entries().map(g=>g.n):lines(s[k])).filter(x=>b.has(id(x)));$(note).hidden=!left.length;$(note).textContent=s[k]===base[k]?all:'Still here from our samples: '+left.slice(0,3).map(short).join(', ')+(left.length>3?' and '+(left.length-3)+' more':'')+'. Delete what is not yours.'}
 const off=(b,v)=>b.setAttribute('aria-disabled',v?'true':'false');
@@ -161,21 +181,24 @@ function paint(){
  $('none').hidden=!!l;$('wins').replaceChildren(...s.log.map(w=>{const i=document.createElement('li'),a=document.createElement('span'),b=document.createElement('span');a.textContent=w.name;b.textContent=w.absent?'Not here':w.prize;i.append(a,b);return i}).reverse());
  if(busy)return;
  // The big screen always shows the last draw, so a reload or a second tab shows the same winner.
- if(l&&!l.absent){if($('name').textContent!==l.name||$('ticket').className!=='won')show(l.name,true);prize(l.prize)}
+ if(l&&!l.absent){if($('name').textContent!==l.name||$('ticket').className!=='won')show(l.name,true);prize(l.prize,true)}
  else{show('Ready');prize(!g.length?'Add guest names to start':!all.length?'Add prizes to start':!t.length?'All prizes drawn':!p.length?'No guests left in the draw':'Next prize: '+t[0])}
 }
 function draw(want){
  const p=pool(),pz=want||togo()[0];if(busy||!p.length||!pz)return;
- busy=true;say('');$('live').textContent='';$('ticket').className='';paint();prize(pz);
- const end=performance.now()+(matchMedia('(prefers-reduced-motion:reduce)').matches?0:3600);
- (function spin(){const left=end-performance.now();
-  if(left>0){show(owner(p,Math.floor(Math.random()*tickets(p))).n);setTimeout(spin,left>1500?60:60+(1500-left)/5);return}
+ busy=true;say('');$('live').textContent='';$('ticket').className='';$('party').replaceChildren();
+ // A prize that differs from the last one drawn is shown on the card first. The second and third rice cooker go straight to the names.
+ const l0=last(),fresh=!calm()&&!want&&(!l0||id(l0.prize)!==id(pz));paint();let end;
+ const go=()=>{prize(pz,true);end=performance.now()+(calm()?0:3600);spin()};
+ if(fresh){prize('Next prize');show(pz,'up');$('live').textContent='Next prize: '+pz;setTimeout(go,2200)}else go();
+ function spin(){const left=end-performance.now();
+  if(left>0){show(owner(p,Math.floor(Math.random()*tickets(p))).n,'spin');setTimeout(spin,left>1500?60:60+(1500-left)/5);return}
   // The winner is picked here, from the newest list, so another tab can't give the same guest or prize twice.
   sync();busy=false;pressed=performance.now();const q=pool(),l=last();
   // After "Not here" the same prize goes to someone else, even if it was renamed or removed from the list since.
   const real=want&&l&&l.absent&&l.prize===want?want:togo().find(x=>id(x)===id(pz));
   if(!q.length||!real){paint();say('The list changed during the draw. Nobody was picked. Draw again.');return}
-  const w={name:owner(q,pick(tickets(q))).n,prize:real};s.log.push(w);$('ticket').className='';save();paint();$('live').textContent=w.name+' wins '+w.prize})();
+  const w={name:owner(q,pick(tickets(q))).n,prize:real};s.log.push(w);$('ticket').className='';save();paint();party();$('live').textContent=w.name+' wins '+w.prize}
 }
 // Buttons. Presses closer than 0.7 seconds count as one, and a held key presses once.
 const STAGE=['draw','absent'];let pressed=-1e9,armed=null;
