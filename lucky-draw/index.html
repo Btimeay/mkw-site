@@ -54,7 +54,7 @@ html body #ticket.up #name{color:#ffd98a;text-shadow:0 0 28px rgba(233,162,59,.8
 #bigk{justify-self:center;align-self:start;background:#e9a23b;color:#172721;font-weight:900;font-size:clamp(20px,3.4vw,54px);line-height:1.2;padding:.2em .9em;border-radius:99px;animation:slam .45s .1s cubic-bezier(.2,1.6,.4,1) both}
 #bigw{display:grid;place-items:center;padding:0 5%;position:relative}
 #bign{width:100%;font:900 clamp(56px,19vw,330px)/1.02 "Arial Black","Segoe UI Black",Impact,system-ui,sans-serif;text-shadow:0 .03em 0 #b8741a,0 .06em 0 #7a4a0c,0 0 .35em rgba(255,190,70,.9);animation:burst .75s cubic-bezier(.16,.9,.3,1) both,beat 1.2s .8s ease-in-out infinite}
-#bigs{font-weight:800;font-size:clamp(18px,3.2vw,50px);line-height:1.2;max-height:2.4em;overflow:hidden;overflow-wrap:anywhere;color:#ffd98a;text-shadow:0 0 8px #0d1813,0 0 16px #0d1813}
+#bigs{font-weight:800;font-size:clamp(18px,3.2vw,50px);line-height:1.2;color:#ffd98a;text-shadow:0 0 8px #0d1813,0 0 16px #0d1813}
 #bigw i{position:absolute;color:#fff0c4;font:normal clamp(20px,4vw,64px)/1 "Segoe UI Symbol",system-ui,sans-serif;animation:twinkle 1.4s ease-in-out infinite both}
 .ring{position:absolute;left:50%;top:50%;width:40vmax;height:40vmax;margin:-20vmax;border:1.4vmax solid #ffd98a;border-radius:50%;opacity:0;animation:ring .9s ease-out}
 .ring+.ring{animation-delay:.25s}
@@ -66,7 +66,9 @@ html body #ticket.up #name{color:#ffd98a;text-shadow:0 0 28px rgba(233,162,59,.8
 @keyframes slam{from{transform:translateY(-120%) scale(2);opacity:0}}
 @keyframes twinkle{0%,100%{transform:scale(0) rotate(-40deg);opacity:0}50%{transform:scale(1) rotate(20deg);opacity:1}}
 @keyframes ring{0%{transform:scale(.05);opacity:1}100%{transform:scale(3);opacity:0}}
-#acts{position:relative;z-index:4}
+/* A warning stays readable above the takeover, and links hidden under it can't be pressed. */
+#acts,#warn{position:relative;z-index:4}
+#big:not([hidden])~footer{pointer-events:none}
 #party{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 #party i{position:absolute;top:-24px;width:11px;height:18px;border-radius:2px;will-change:transform}
 #acts{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
@@ -182,7 +184,10 @@ function prize(t,lit){$('prize').textContent=t;fit($('prize'));$('prize').classN
 const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 // The takeover fills the screen down to the buttons. k = small label, t = the big words, sub = the line below.
 let bigT=0;
-function bigFit(){if($('big').hidden)return;const h=Math.max(150,$('acts').getBoundingClientRect().top-$('stage').getBoundingClientRect().top-8);$('big').style.setProperty('--h',h+'px');$('big').style.setProperty('--mid',h/2+'px');fit($('bign'))}
+function bigFit(){if($('big').hidden)return;const h=Math.max(150,$('acts').getBoundingClientRect().top-$('stage').getBoundingClientRect().top-8);$('big').style.setProperty('--h',h+'px');$('big').style.setProperty('--mid',h/2+'px');
+ // The prize line gets at most a fifth of the height and shrinks until all of it fits. The name takes the rest.
+ const e=$('bigs'),max=Math.max(44,h*.2);e.style.fontSize='';e.style.overflowWrap='normal';let f=parseFloat(getComputedStyle(e).fontSize);
+ while((e.offsetHeight>max||e.scrollWidth>e.clientWidth+1)&&f>11){f=Math.max(11,f*.94);if(f<18)e.style.overflowWrap='anywhere';e.style.fontSize=f+'px'}fit($('bign'))}
 function big(k,t,sub,ms){clearTimeout(bigT);const b=$('big'),w=$('bigw');b.hidden=true;b.className='';$('bigk').textContent=k;$('bign').textContent=t;$('bigs').textContent=sub||'';
  w.querySelectorAll('i,.ring').forEach(x=>x.remove());
  if(!calm()){for(let i=0;i<2;i++){const r=document.createElement('div');r.className='ring';w.prepend(r)}
@@ -244,7 +249,7 @@ function press(i,f,ask){const b=$(i);b.onclick=e=>{
  // A key press on Draw or Not here only counts while that button can be seen (e.detail is 0 for keys).
  if(!e.detail&&STAGE.includes(i)&&!inView(b))return;
  const now=performance.now(),quick=now-pressed<700;pressed=now;if(quick){if(armed&&armed.b!==b)disarm();return}
- sync();if(b.getAttribute('aria-disabled')==='true'){disarm();return}
+ sync();if(b.getAttribute('aria-disabled')==='true'){disarm();if(!busy)bigOff();return}
  if(ask&&(!armed||armed.b!==b)){disarm();if(!busy)bigOff();const r=b.getBoundingClientRect();b.style.width=r.width+'px';b.style.height=r.height+'px';armed={b,t:b.textContent,timer:setTimeout(disarm,5000)};b.textContent='Press again';say(ask());return}
  disarm();f()}}
 press('draw',()=>draw());
