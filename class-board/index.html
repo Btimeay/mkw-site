@@ -299,7 +299,7 @@ lv.forEach(function(b,i){b.onclick=function(){s.level=i;save();paintLv()}});
 /* names */
 function roll(n){var lim=Math.floor(4294967296/n)*n,a=new Uint32Array(1);do crypto.getRandomValues(a);while(a[0]>=lim);return a[0]%n}
 function pool(){var used=cl().picked.slice();return here().filter(function(n){var i=used.indexOf(n);if(i<0)return true;used.splice(i,1);return false})}
-function paintNames(){var all=lines(cl().names).length,h=here().length,p=pool().length;$('pick').disabled=!p;$('again').disabled=!cl().picked.length;$('groups').disabled=h<2;$('awayB').disabled=!all;$('count').textContent=all?p+' of '+h+' not picked yet'+(h<all?', '+(all-h)+' away':''):'Add names in Set up.';if(!all)$('who').textContent=''}
+function paintNames(){var all=lines(cl().names).length,h=here().length,p=pool().length;$('pick').disabled=!p;$('again').disabled=!cl().picked.length;$('groups').disabled=h<2&&!cl().groups.length;$('awayB').disabled=!all;$('count').textContent=all?p+' of '+h+' not picked yet'+(h<all?', '+(all-h)+' away':''):'Add names in Set up.';if(!all)$('who').textContent=''}
 function options(el){el.replaceChildren.apply(el,s.lists.map(function(x,i){var o=document.createElement('option');o.value=i;o.textContent=clName(i);return o}));el.value=s.cur}
 function paintCls(){options($('cls'));options($('fCls'));$('cls').hidden=s.lists.length<2;$('delCls').disabled=s.lists.length<2;$('addCls').disabled=s.lists.length>=50}
 function useCls(i){calmAgain();calmDel();s.cur=i;$('who').textContent='';save();paintCls();paintNames()}
@@ -337,7 +337,7 @@ $('groups').onclick=function(){openGroups();$('gdlg').showModal()};
 $('gBy').onchange=function(){s.gby=this.value;save()};
 $('gNum').onkeydown=function(e){if(e.key==='Enter'&&!e.repeat)$('gGo').click()};
 $('gGo').onclick=calm(function(){var v=Math.round(+$('gNum').value),c=cl(),names=here(),n=names.length,g;
- if(n<2){$('gMsg').textContent='Fewer than 2 people are here today.';return}
+ if(n<2){$('gMsg').textContent=('Fewer than 2 people are here today, so there are no new groups. '+groupMsg()).trim();return}
  if(!(v>=1&&v<=100)){$('gMsg').textContent=('Type a number from 1 to 100. '+groupMsg()).trim();return}
  s.gnum=v;$('gNum').value=v;
  if(s.gby==='count')g=Math.min(v,n);else{g=Math.min(n,Math.max(1,Math.round(n/v)));if(v>1&&g>1&&Math.floor(n/g)<2)g=Math.max(1,Math.floor(n/2))}
@@ -357,7 +357,8 @@ function paintA(){var ps=people(),box=$('aList'),ls=box.children,n=ps.filter(fun
 function mark(id,on){sync();readA();var a=aw.a[s.cur]=aw.a[s.cur].filter(function(x){return x!==id});if(on)a.push(id);putA();showA()}
 function showA(){paintNames();if($('adlg').open)paintA();if($('gdlg').open)$('gMsg').textContent=groupMsg()}
 function syncA(){sync();readA();showA()}
-$('awayB').onclick=function(){syncA();paintA();$('adlg').showModal()};
+/* the second tap of a double tap must not tick the name that appears under the finger */
+$('awayB').onclick=function(){syncA();paintA();$('adlg').showModal();shut=performance.now()};
 $('aDone').onclick=function(){$('adlg').close()};
 
 /* set up */
@@ -386,7 +387,7 @@ function checkApart(){var have=lines(cl().names).map(low),no=[],many=[],twin=[],
  apartSets(cl().apart).forEach(function(q){if(q.length<2)one=true;q.forEach(function(n){var h=times(have,n),l=!h?no:h>1?many:null;if(l&&l.indexOf(n)<0)l.push(n);if(h&&times(q,n)>h&&twin.indexOf(n)<0)twin.push(n)})});
  $('apartMsg').textContent=(no.length?'Not in this class, check the spelling: '+no.join(', ')+'. ':'')+(many.length?'More than one in this class, so the rule covers each of them: '+many.join(', ')+'. ':'')+(twin.length?'On one line more times than in this class: '+twin.join(', ')+'. ':'')+(one?'Each line needs at least two names with & between them.':'')}
 $('fCls').onchange=function(){useCls(+this.value);fillCls()};
-$('addCls').onclick=calm(function(){if(s.lists.length>=50)return;s.lists.push(newList(''));useCls(s.lists.length-1);fillCls();$('fCName').focus()});
+$('addCls').onclick=calm(function(){if(s.lists.length>=50)return;s.lists.push(newList(''));useCls(s.lists.length-1);if(localHas()){readA();putA()}fillCls();$('fCName').focus()});
 var calmDel=twice($('delCls'),'Press again to remove',function(){if(s.lists.length<2)return;readA();aw.a.splice(s.cur,1);if(aw.a.some(function(x){return x.length})||localHas())putA();s.lists.splice(s.cur,1);useCls(Math.max(0,s.cur-1));fillCls();$('fCls').focus()});
 $('fCName').oninput=function(){cl().name=this.value;save();paintCls()};
 $('fApart').oninput=function(){cl().apart=this.value;cl().groups=[];save();checkApart()};
