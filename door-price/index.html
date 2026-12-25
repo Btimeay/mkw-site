@@ -63,7 +63,7 @@ function guess(){var z='';try{z=Intl.DateTimeFormat().resolvedOptions().timeZone
  var m={'Asia/Kuala_Lumpur':'MYR','Asia/Kuching':'MYR','Asia/Singapore':'SGD','Europe/London':'GBP','Pacific/Auckland':'NZD','Asia/Tokyo':'JPY','Asia/Seoul':'KRW','Asia/Taipei':'TWD','Asia/Hong_Kong':'HKD','Asia/Shanghai':'CNY','Asia/Bangkok':'THB','Asia/Jakarta':'IDR','Asia/Manila':'PHP','Asia/Kolkata':'INR','Asia/Calcutta':'INR','America/Toronto':'CAD','America/Vancouver':'CAD','Europe/Berlin':'EUR','Europe/Paris':'EUR','Europe/Madrid':'EUR','Europe/Rome':'EUR','Europe/Amsterdam':'EUR','Europe/Dublin':'EUR'};
  return m[z]||(/^Australia\//.test(z)?'AUD':'USD')}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
-function place(cur){return {id:uid(),name:'',cur:cur,price:'',extra:'',feeOn:false,fee:'',ex:false}}
+function place(cur){return {id:uid(),name:'',cur:cur,price:'',extra:'',feeOn:false,fee:'',ex:''}}
 function fresh(cur,rates){return {mine:cur,rates:rates||{},places:[place(cur),place(cur)]}}
 
 /* ---- saving. Each change starts from the newest save on this device and touches only its own field, so two open tabs keep both people's typing. */
@@ -72,9 +72,9 @@ var s=fresh(guess());s.places[0].id='a';s.places[1].id='b';
 var pend=[],seen=JSON.stringify(s),bad=false;
 function clean(o){
  if(!o||typeof o!=='object'||!known(o.mine)||!Array.isArray(o.places))return null;
- var t=function(x,n){return typeof x==='string'?x.slice(0,n):''},ids={},r={};
- var p=o.places.filter(function(x){return x&&typeof x.id==='string'&&x.id&&!ids[x.id]&&(ids[x.id]=1)}).slice(0,MAX).map(function(x){return {id:x.id,name:t(x.name,40),cur:known(x.cur)?x.cur:o.mine,price:t(x.price,30),extra:t(x.extra,30),feeOn:x.feeOn===true,fee:t(x.fee,30),ex:x.ex===true}});
- if(!p.length)return null;
+ var t=function(x,n){if(typeof x==='number')x=String(x);return typeof x==='string'?x.slice(0,n):''},ids={},r={};
+ var p=o.places.filter(function(x){return x&&typeof x.id==='string'&&x.id&&!ids[x.id]&&(ids[x.id]=1)}).slice(0,MAX).map(function(x){return {id:x.id,name:t(x.name,40),cur:known(x.cur)?x.cur:o.mine,price:t(x.price,30),extra:t(x.extra,30),feeOn:x.feeOn===true,fee:t(x.fee,30),ex:/^(p|x|px)$/.test(x.ex)?x.ex:''}});
+ if(!p.length)return null;if(p.length<o.places.length)bad=true;
  if(o.rates&&typeof o.rates==='object')Object.keys(o.rates).forEach(function(k){if(/^[A-Z]{3}>[A-Z]{3}$/.test(k))r[k]=t(o.rates[k],30)});
  return {mine:o.mine,rates:r,places:p}}
 function read(){var raw=localStorage.getItem(KEY);if(!raw)return null;var o=null;try{o=clean(JSON.parse(raw))}catch(e){}if(!o)bad=true;return o}
@@ -89,19 +89,26 @@ function sync(){if(pend.length)return;var o=null;try{o=read()}catch(e){}if(o&&JS
 
 /* ---- numbers. Whole cents in BigInt, so nothing drifts. */
 var Big=BigInt,ONE=Big(100000000); /* rates have up to 8 digits after the dot */
-/* '' = not known (null). Returns {v} or {err}. places: digits after the dot. */
+/* Reads typed numbers: '' = not known (null). Returns {v} in the smallest unit, or {err}. digits: how many may follow the decimal point.
+   Many phones only offer a comma, so 12,50 and 0,028 are decimals. 1,250 is a thousand in a price, but could be either in a rate, so there we ask. */
 function num(text,digits,sym){
- var t=text.trim();if(sym&&t.toLowerCase().indexOf(sym.toLowerCase())===0)t=t.slice(sym.length).trim();
+ var t=text.trim(),rate=digits===8,c;if(sym&&t.toLowerCase().indexOf(sym.toLowerCase())===0)t=t.slice(sym.length).trim();
  if(!t)return {v:null};
- if(/^\d*,\d{1,2}$|^0+,\d+$/.test(t)||(digits===8&&/,/.test(t)))return {err:'use a dot, not a comma, like '+(digits===8?'0.028 or 4.20':'12.50')};
+ if(/^\d{1,3}(\.\d{3})+,\d+$/.test(t))t=t.replace(/\./g,'').replace(',','.');
+ else if(/^\d{1,3}(\.\d{3}){2,}$/.test(t))t=t.replace(/\./g,'');
+ else if((c=/^(\d*)([.,])(\d+)$/.exec(t))){
+  var three=c[3].length===3&&/^[1-9]\d{0,2}$/.test(c[1]);
+  if(rate&&three&&(c[2]===','||s.mine==='IDR'||s.mine==='KRW'))return {err:'not clear. Type '+c[1]+c[3]+' for thousands, or '+t+'0 for a decimal'};
+  if(c[2]===','&&!three)t=c[1]+'.'+c[3]}
  var m=/^(\d+|\d{1,3}(?:,\d{3})+)?(?:\.(\d*))?$/.exec(t);
- if(!m||(!m[1]&&!m[2]))return {err:'type only a number, like 264 or 1,250.50'};
- var d=m[2]||'';if(d.length>digits)return {err:'use at most '+digits+' digits after the dot'};
+ if(!m||(!m[1]&&!m[2]))return {err:'type only a number, like '+(rate?'0.028 or 4.20':'264 or 1,250.50')};
+ var d=m[2]||'';if(d.length>digits)return {err:'use at most '+digits+' digits after the decimal point. For thousands, type 1250'};
  var w=(m[1]||'0').replace(/,/g,'').replace(/^0+(?=\d)/,'');if(w.length>10)return {err:'that number is too big'};
  return {v:Big(w+d.padEnd(digits,'0'))}}
 function divr(a,b){return (a*Big(2)+b)/(b*Big(2))}
 function money(v,cur){var n=v<0,t=String(n?-v:v).padStart(3,'0');return (n?'-':'')+SYM[cur]+t.slice(0,-2).replace(/\B(?=(\d{3})+$)/g,',')+'.'+t.slice(-2)}
 function rateOf(cur){return cur===s.mine?{v:ONE}:num(s.rates[cur+'>'+s.mine]||'',8)}
+function both(v,cur){var a=v*ONE/rateOf(cur).v,m=money(v,s.mine);return a>Big(0)?money(a,cur)+' ('+m+')':m}
 function names(){var a=s.places.map(function(p,i){return p.name.trim()||'Place '+(i+1)}),low=a.map(function(x){return x.toLowerCase()});
  return a.map(function(x,i){return low.indexOf(low[i])!==low.lastIndexOf(low[i])?x+' (number '+(i+1)+')':x})}
 function work(p,name){
@@ -125,14 +132,14 @@ function draw(){
  $('places').replaceChildren.apply($('places'),s.places.map(function(p,i){
   var f=el('fieldset'),g=el('div',null,'g');f.append(el('legend','Place '+(i+1)),g);
   function box(k,text,max,wide,ph){var d=el('div',null,wide?'w':''),l=el('label',text),n=el('input');n.id=k+'-'+p.id;l.htmlFor=n.id;n.maxLength=max;n.autocomplete='off';n.value=p[k];if(k!=='name')n.inputMode='decimal';if(ph)n.placeholder=ph;n.setAttribute('aria-describedby','o-'+p.id);
-   n.oninput=function(){var v=n.value;commit(function(o){var q=find(o,p.id);if(q){q[k]=v;if(k!=='name')q.ex=false}});results()};d.append(l,n);g.append(d)}
+   n.oninput=function(){var v=n.value;commit(function(o){var q=find(o,p.id);if(q){q[k]=v;q.ex=q.ex.replace(k==='price'?'p':k==='extra'?'x':'-','')}});results()};d.append(l,n);g.append(d)}
   box('name','Shop or seller (optional)',40,true);
   var d=el('div'),l=el('label','Priced in'),c=el('select');c.id='cur-'+p.id;l.htmlFor=c.id;codes(c);c.value=p.cur;c.onchange=function(){var v=c.value;commit(function(o){var q=find(o,p.id);if(q)q.cur=v});rates();results()};d.append(l,c);g.append(d);
   box('price','Item price',30);
   box('extra','Postage + fees + tax',30,true,'Blank = not known, 0 = none');
   if(p.feeOn)box('fee','Extra fee, % of item price',30,true,'Blank = not known');
   var o=el('div');o.id='o-'+p.id;f.append(o);
-  var r=el('div',null,'row'),b=el('button',p.feeOn?'Remove % fee':'Add a % fee');b.id='pc-'+p.id;b.onclick=function(e){if(!once(e))return;var on=!p.feeOn;commit(function(o){var q=find(o,p.id);if(q){q.feeOn=on}});draw();var t=$((on?'fee-':'pc-')+p.id);if(t)t.focus()};r.append(b);
+  var r=el('div',null,'row'),b=el('button',p.feeOn?'Remove % fee':'Add a % fee');b.id='pc-'+p.id;b.onclick=function(e){if(!once(e))return;var on=!p.feeOn;commit(function(o){var q=find(o,p.id);if(q){q.feeOn=on;q.fee=''}});draw();var t=$((on?'fee-':'pc-')+p.id);if(t)t.focus()};r.append(b);
   if(s.places.length>1){var x=el('button','Remove');x.setAttribute('aria-label','Remove place '+(i+1));x.onclick=function(e){if(!once(e))return;var q=find(s,p.id);if(!q)return;gone.push({at:i,p:JSON.parse(JSON.stringify(q))});commit(function(o){if(o.places.length>1)o.places=o.places.filter(function(y){return y.id!==p.id})});draw();($('undo').hidden?$('add'):$('undo')).focus()};r.append(x)}
   f.append(r);return f}));
  rates();results();
@@ -154,7 +161,7 @@ function results(){
   if(o.ok){var c=o.p.cur,plus=o.miss.length?' + '+o.miss.join(' + '):'';
    if(o.p.feeOn&&o.fee!=null)a.push(el('p','Fee: '+money(o.fee,c),'n'));
    a.push(el('p','Total: '+(c===mine?money(o.sum,c):o.rate?money(o.min,mine)+' ('+money(o.sum,c)+')':money(o.sum,c)+', needs your rate')+plus))}
-  if(o.p.ex)a.push(el('p','Made-up example price','n'));
+  if(o.p.ex)a.push(el('p','Still made up: '+(o.p.ex==='px'?'item price and postage + fees + tax':o.p.ex==='p'?'item price':'postage + fees + tax'),'n'));
   d.replaceChildren.apply(d,a)});
  answer(W);
  $('add').hidden=s.places.length>=MAX;$('undo').hidden=!gone.length||s.places.length>=MAX;
@@ -168,14 +175,14 @@ function answer(W){
  else{
   var low=known[0].total,win=known.filter(function(o){return o.total===low}),risk=rest.filter(function(o){return !o.rate||o.min<low}),who=list(win.map(function(o){return o.name}));
   if(risk.length){out.push(el('h2','Can’t say yet'));out.push(el('p','Lowest full total so far: '+who+', '+money(low,mine)+'.'));
-   risk.forEach(function(o){out.push(el('p',o.rate?o.name+' beats it only if what’s missing ('+list(o.miss)+') comes to less than '+(o.p.cur===mine?money(low-o.min,mine):'about '+money((low-o.min)*ONE/rateOf(o.p.cur).v,o.p.cur)+' ('+money(low-o.min,mine)+')')+'.':o.name+': find out '+list(ask(o))+'.'))})}
+   risk.forEach(function(o){out.push(el('p',o.rate?o.name+' beats it only if what’s missing ('+list(o.miss)+') comes to less than '+(o.p.cur===mine?money(low-o.min,mine):'about '+both(low-o.min,o.p.cur))+'.':o.name+': find out '+list(ask(o))+'.'))})}
   else if(win.length>1)out.push(el('h2','Same total: '+who+', '+money(low,mine)));
   else{out.push(el('h2','Lowest total: '+who+', '+money(low,mine)));if(known[1])out.push(el('p',money(known[1].total-low,mine)+' less than '+known[1].name+'.'))}
   rest.filter(function(o){return risk.indexOf(o)<0}).forEach(function(o){out.push(el('p',o.name+' can’t be lower: it is already '+money(o.min,mine)+' before '+list(o.miss)+'.'))});
   if(known.length>1){var l=el('ol');known.forEach(function(o){l.append(el('li',o.name+': '+money(o.total,mine)))});out.push(l)}}
  var no=W.filter(function(o){return !o.ok&&(o.errs.length||o.p.name.trim()||o.p.extra.trim()||o.p.fee.trim())});
  if(no.length)out.push(el('p','Not compared, needs an item price: '+list(no.map(function(o){return o.name}))+'.','err'));
- if(W.some(function(o){return o.ok&&o.p.ex}))out.push(el('p','Made-up example prices are still in here.','n'));
+ if(W.some(function(o){return o.ok&&o.p.ex}))out.push(el('p','Some of these are still made-up example prices.','n'));
  $('ans').replaceChildren.apply($('ans'),out)}
 
 /* ---- buttons */
@@ -188,17 +195,17 @@ $('undo').onclick=function(e){if(!once(e)||!gone.length)return;var g=gone.pop();
 $('again').onclick=function(e){if(e.detail>1)return;var gap=performance.now()-armed;if(gap<700)return;
  if(gap>5000){calm();armed=performance.now();$('again').textContent='Press again to clear';$('msg').textContent='This clears every place. Your rates stay.';at=setTimeout(calm,5000);return}
  calm();var n=[place(s.mine),place(s.mine)];gone=[];commit(function(o){o.places=JSON.parse(JSON.stringify(n))});draw();$('msg').textContent='Cleared.'};
-$('ex').onclick=function(e){if(!once(e))return;var m=s.mine,v=[['Online shop','336.45','0'],['Overseas auction','221.29','90.85'],['Second-hand seller','264','']].map(function(a){var p=place(m);p.name=a[0];p.price=a[1];p.extra=a[2];p.ex=true;return p});
+$('ex').onclick=function(e){if(!once(e))return;var m=s.mine,v=[['Online shop','336.45','0'],['Overseas auction','221.29','90.85'],['Second-hand seller','264','']].map(function(a){var p=place(m);p.name=a[0];p.price=a[1];p.extra=a[2];p.ex=a[2]?'px':'p';return p});
  commit(function(o){if(!o.places.some(function(p){return p.price||p.extra||p.name||p.fee}))o.places=JSON.parse(JSON.stringify(v))});draw()};
 codes($('mine'));
 /* Prices already typed keep their own money. Only empty places follow. */
 $('mine').onchange=function(){var v=this.value,was=s.mine;commit(function(o){o.mine=v;o.places.forEach(function(p){if(p.cur===was&&!p.price&&!p.extra)p.cur=v})});draw()};
 if(location.protocol==='file:')$('dl').hidden=true;
-$('dl').onclick=function(e){e.preventDefault();var a0=this;fetch(location.href.split('#')[0]).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){var u=URL.createObjectURL(new Blob([t],{type:'text/html'})),a=document.createElement('a');a.href=u;a.download='wansan-door-price.html';a.click();setTimeout(function(){URL.revokeObjectURL(u)},5000)}).catch(function(){a0.textContent='Could not save. On a computer, press Ctrl+S instead.'})};
+$('dl').onclick=function(e){e.preventDefault();if(!once(e))return;var a0=this;fetch(location.href.split('#')[0]).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){var u=URL.createObjectURL(new Blob([t],{type:'text/html'})),a=document.createElement('a');a.href=u;a.download='wansan-door-price.html';a.click();setTimeout(function(){URL.revokeObjectURL(u)},5000)}).catch(function(){a0.textContent='Could not save. On a computer, press Ctrl+S instead.'})};
 window.addEventListener('storage',sync);window.addEventListener('pageshow',sync);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')sync()});
 try{var o0=read();if(o0){s=o0;seen=JSON.stringify(o0)}}catch(e){}
 draw();
-if(bad)$('msg').textContent='Prices saved earlier could not be read, so this starts empty.';
+if(bad)$('msg').textContent='Some prices saved earlier could not be read. Check what is here.';
 try{localStorage.setItem(KEY+'-test','1');localStorage.removeItem(KEY+'-test')}catch(e){warn('This browser can’t save here. Your prices will be gone if you close this page.')}
 })();
 </script>
