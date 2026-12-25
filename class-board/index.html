@@ -153,14 +153,14 @@ function clean(o){var c=Object.assign({},base,{slots:[],lists:[newList('')],hide
  [['limit',15,95],['level',0,3],['mins',1,180],['gnum',1,100],['cur',0,c.lists.length-1]].forEach(function(q){var v=o[q[0]];if(typeof v==='number'&&isFinite(v))c[q[0]]=Math.min(q[2],Math.max(q[1],Math.round(v)))});
  return c}
 var s=clean(null);
-var raw=null,dirty=false;
+var raw=null,dirty=false,stuck=false;
 try{raw=localStorage.getItem(KEY);s=clean(JSON.parse(raw))}catch(e){}
 function cl(){return s.lists[s.cur]}
 function clName(i){return s.lists[i].name.trim()||'Class '+(i+1)}
 /* names and picked are repeated at the top so an older offline copy can still read the file */
 function out(){return Object.assign({},s,{names:cl().names,picked:cl().picked})}
 function warn(on){document.querySelectorAll('.warn').forEach(function(w){if(w.hidden!==on)return;w.textContent=on?'Not saved. This browser is blocking storage or it is full, so your changes will be lost when this page closes. Use Set up, then Save setup to a file.':'';w.hidden=!on})}
-function save(){try{var j=JSON.stringify(out());localStorage.setItem(KEY,j);raw=j;dirty=false;warn(false)}catch(e){dirty=true;warn(true)}}
+function save(){try{var j=JSON.stringify(out());localStorage.setItem(KEY,j);raw=j;dirty=stuck=false;warn(false)}catch(e){dirty=true;warn(true)}}
 function lines(t){return String(t||'').split(/\r?\n/).map(function(x){return x.trim()}).filter(Boolean)}
 function hm(d){return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
 function nice(t){var p=t.split(':'),d=new Date();d.setHours(+p[0],+p[1],0,0);return d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}
@@ -195,7 +195,7 @@ function clock(){$('clock').textContent=new Date().toLocaleTimeString([],{hour:'
 /* T holds the time left at the moment "at". It is written only when something changes, so other tabs and a reload can work out the rest */
 var T={left:s.mins*60000,run:false,held:false,at:Date.now()},TKEY=KEY+'-timer',MAXT=10800000,ac=null,loud=false,iHold=false,muteAt=0;
 function remain(){return T.run&&!T.held?Math.max(0,T.left-Math.max(0,Date.now()-T.at)):T.left}
-function put(l,run,held){T={left:l,run:run,held:!!held,at:Date.now()};try{localStorage.setItem(TKEY,JSON.stringify(T));if(!dirty)warn(false)}catch(e){warn(true)}}
+function put(l,run,held){T={left:l,run:run,held:!!held,at:Date.now()};try{localStorage.setItem(TKEY,JSON.stringify(T));if(!dirty&&!stuck)warn(false)}catch(e){warn(true)}}
 function readT(r){try{var k=JSON.parse(r),gone=Date.now()-k.at;if(typeof k.left==='number'&&k.left>=0&&k.left<=MAXT&&gone>-2000&&gone<MAXT)return {left:k.left,run:k.run===true,held:k.run===true&&k.held===true,at:k.at}}catch(e){}return null}
 try{var k0=readT(localStorage.getItem(TKEY));if(k0&&(k0.run||k0.left>0)){T=k0;if(T.held)put(T.left,true);else if(T.run&&!remain())put(0,false)}}catch(e){}
 function audio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume().catch(function(){})}catch(e){}return ac}
@@ -279,7 +279,7 @@ $('groups').onclick=function(){openGroups();$('gdlg').showModal()};
 $('gBy').onchange=function(){s.gby=this.value;save()};
 $('gNum').onkeydown=function(e){if(e.key==='Enter'&&!e.repeat)$('gGo').click()};
 $('gGo').onclick=calm(function(){var v=Math.round(+$('gNum').value),c=cl(),names=lines(c.names),n=names.length,g;
- if(!(v>=1&&v<=100)){$('gMsg').textContent='Type a number from 1 to 100.';return}
+ if(!(v>=1&&v<=100)){$('gMsg').textContent=('Type a number from 1 to 100. '+groupMsg()).trim();return}
  s.gnum=v;$('gNum').value=v;
  if(s.gby==='count')g=Math.min(v,n);else{g=Math.min(n,Math.max(1,Math.round(n/v)));if(v>1&&g>1&&Math.floor(n/g)<2)g=Math.max(1,Math.floor(n/2))}
  c.groups=makeGroups(names,apartSets(c.apart),g);save();paintGroups();
@@ -366,7 +366,7 @@ function awake(){if(navigator.wakeLock&&document.visibilityState==='visible')nav
 document.addEventListener('visibilitychange',awake);awake();
 paintShow();paintLv();paintCls();paintNames();paintTimer();clock();
 /* say at once when this browser can't save, not only after the first change */
-try{localStorage.setItem(KEY+'-try','1');localStorage.removeItem(KEY+'-try')}catch(e){warn(true)}
+try{localStorage.setItem(KEY+'-try','1');localStorage.removeItem(KEY+'-try')}catch(e){stuck=true;warn(true)}
 setInterval(clock,1000);setInterval(tick,100);setInterval(listen,60);
 /* browsers slow a page down when its tab is hidden, but not a worker, so the bell stays on time */
 try{var wu=URL.createObjectURL(new Blob(['setInterval(function(){postMessage(0)},200)'],{type:'text/javascript'})),wk=new Worker(wu);wk.onmessage=function(){if(document.hidden){tick();listen()}};wk.onerror=function(e){e.preventDefault()}}catch(e){}
