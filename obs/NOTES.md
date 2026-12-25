@@ -73,9 +73,13 @@ Messages (one per line, max 1200 characters), logo (optional), logo colour (orig
 - Links use `../index.html` and `obs/index.html` (not `../` / `obs/`) so they also work when opened from disk.
 - No dark mode toggle and no "Show on TV" button: the page follows the shop site look and is not shown on a TV.
 
+## Rest after each round (2026-12-25)
+- `rest` in seconds (0/10/60/300/600, default 0). After one full round the whole strip, black board included, is see-through until the rest is over. Counted by the clock, not by frames, so it also runs while OBS hides the source. The preview caps it at 3 s.
+- A scene switch does not start a round early, on purpose: it would show the ticker at every switch.
+
 ## Ideas (not built)
 - Custom glow strength slider; more bundled fonts.
 - Square dots option (LED Scroller has it).
 - Custom colour picker.
-- Pause between loops, or continuous wrap with no empty gap.
+- Continuous wrap with no empty gap.
 - Live update in OBS without a new file (would need a local server; out of scope).
