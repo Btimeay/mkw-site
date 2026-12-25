@@ -264,7 +264,7 @@ footer p { margin: 4px 0; }
           <button type="button" data-v="300">5 min</button>
           <button type="button" data-v="600">10 min</button>
         </div>
-        <p class="help">All your messages pass once, then the whole strip disappears for this long.<span id="restNote"> The preview here rests for only 3 seconds. To see the ticker in OBS during a rest, double-click the Browser source and click <b>Refresh cache of current page</b>.</span></p>
+        <p class="help">With None, it keeps scrolling. With a rest, all your messages pass once, then the whole strip disappears for that long.<span id="restNote"> The preview here rests for only 3 seconds. To see the ticker in OBS during a rest, double-click the Browser source and click <b>Refresh cache of current page</b>.</span></p>
       </div>
 
       <div class="field">
@@ -350,7 +350,7 @@ function mkwTicker(C){
   let SL=null,slogo=null;const tiles=new Map(),TW=1024;
 
   function resize(){
-    dpr=Math.min(window.devicePixelRatio||1,2);W=window.innerWidth;H=window.innerHeight;
+    dpr=Math.min(window.devicePixelRatio||1,2);W=window.innerWidth;if(H)pos*=window.innerHeight/H;H=window.innerHeight;
     cv.width=Math.max(1,Math.round(W*dpr));cv.height=Math.max(1,Math.round(H*dpr));ctx.setTransform(dpr,0,0,dpr,0,0);
     cell=H/rows;cols=Math.ceil(W/cell)+1;
     if(smooth&&ready)buildSmooth();
@@ -497,13 +497,15 @@ function buildOverlay(cfg,fontB64){
 
 (function(){
   const $=id=>document.getElementById(id);
-  const KEY='mkw-obs-ticker-v1';
+  const KEY='mkw-obs-ticker-v1',RKEY='mkw-obs-ticker-rest'; /* the rest has its own key: an open tab of an older version would wipe it from KEY */
   const DEF={text:'Welcome to our livestream!\nSay hello in the chat',logo:null,logoSrc:null,white:'edge',look:'led',style:'neon',font:'segoe',color2:'#2266ff',tint:'0',sep:'logo',color:'#ff2a2a',rows:'22',spd:7,dir:'-1',rest:'0',bg:'clear',h:'120'};
   /* only settings this page can make are taken from the browser's storage */
   function load(){
     const o=Object.assign({},DEF);let s=null;
     try{s=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+    try{const v=localStorage.getItem(RKEY);if([...document.querySelectorAll('[data-k=rest] button')].some(b=>b.dataset.v===v))o.rest=v}catch(e){}
     if(!s||typeof s!=='object')return o;
+    delete s.rest;
     if(typeof s.text==='string')o.text=s.text.slice(0,1200);
     for(const k of ['logo','logoSrc'])if(typeof s[k]==='string'&&/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(s[k]))o[k]=s[k];
     if(!o.logo)o.logoSrc=null;
@@ -517,10 +519,11 @@ function buildOverlay(cfg,fontB64){
 
   function save(){
     let note='';
-    try{localStorage.setItem(KEY,JSON.stringify(S))}
+    const put=o=>{localStorage.setItem(KEY,JSON.stringify(Object.assign({},o,{rest:undefined})));localStorage.setItem(RKEY,o.rest)};
+    try{put(S)}
     catch(e){
       note='This browser is not keeping your settings, so they will be gone after a reload. The download still works.';
-      if(S.logo)try{localStorage.setItem(KEY,JSON.stringify(Object.assign({},S,{logo:null,logoSrc:null})));note='This browser has no room to keep your logo, so choose it again after a reload. The download still works.'}catch(e2){}
+      if(S.logo)try{put(Object.assign({},S,{logo:null,logoSrc:null}));note='This browser has no room to keep your logo, so choose it again after a reload. The download still works.'}catch(e2){}
     }
     if($('saveNote').textContent!==note)$('saveNote').textContent=note;
   }
@@ -548,7 +551,7 @@ function buildOverlay(cfg,fontB64){
   }
 
   let timer=null;
-  function refresh(){
+  function refresh(following){
     clearTimeout(timer);
     timer=setTimeout(()=>{$('pv').srcdoc=make(true)},150);
     $('dlNote').textContent='';
@@ -570,7 +573,7 @@ function buildOverlay(cfg,fontB64){
     document.querySelectorAll('.seg[data-k]').forEach(g=>{
       g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===String(S[g.dataset.k]))));
     });
-    save();
+    if(!following)save(); /* saving while following another tab could make two tabs answer each other for ever */
   }
 
   /* Draws the logo at most 300 px big, removes white the way the user chose, and trims empty edges.
@@ -641,8 +644,8 @@ function buildOverlay(cfg,fontB64){
   });
   /* a second tab of this page follows along, so the tabs don't undo each other's settings */
   addEventListener('storage',e=>{
-    if(e.key!==KEY&&e.key!==null)return;
-    job++;S=load();if($('text').value!==S.text)$('text').value=S.text;$('spd').value=S.spd;refresh();
+    if(e.key!==KEY&&e.key!==RKEY&&e.key!==null)return;
+    job++;S=load();if($('text').value!==S.text)$('text').value=S.text;$('spd').value=S.spd;refresh(true);
   });
   refresh();
 })();

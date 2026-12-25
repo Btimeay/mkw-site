@@ -75,6 +75,7 @@ Messages (one per line, max 1200 characters), logo (optional), logo colour (orig
 
 ## Rest after each round (2026-12-25)
 - `rest` in seconds (0/10/60/300/600, default 0). After one full round the whole strip, black board included, is see-through until the rest is over. Counted by the clock, not by frames, so it also runs while OBS hides the source. The preview caps it at 3 s.
+- Saved under its own key (`mkw-obs-ticker-rest`), and a tab that only follows another tab doesn't save. Otherwise a tab still open on the older version and a new tab overwrite each other non-stop.
 - A scene switch does not start a round early, on purpose: it would show the ticker at every switch.
 
 ## Ideas (not built)
