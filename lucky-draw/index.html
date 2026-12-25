@@ -69,7 +69,7 @@ li span:last-child{flex:2;color:var(--gold);text-align:right}
 .row button{background:var(--red)}
 </style>
 <section id="panel"><div>
-<div><h2>Guests</h2><label for="names">One name or ticket number per line</label><textarea id="names" rows="11"></textarea><p class="n" id="cnt"></p><p class="n strong" id="nonum" hidden></p><p class="n strong" id="gone" hidden></p><p class="n strong" id="sample"></p><label class="tick"><input type="checkbox" id="tk"><span>The number at the end of each line is how many tickets that person has</span></label><p class="n">Such as Ana 8, or two columns copied from Excel: name, then number. When someone wins, all their tickets leave the draw. Meant for free draws, such as reward points. A paid raffle may need a licence.</p><p class="n" id="tklock" hidden>To change this box, first undo or clear the draws.</p><p class="n">Names stay on this computer: nothing is uploaded. iPhones and iPads can clear the list if you do not open this page for about a week, so check it on the day.</p></div>
+<div><h2>Guests</h2><label for="names">One name or ticket number per line</label><textarea id="names" rows="11"></textarea><p class="n" id="cnt"></p><p class="n strong" id="nonum" hidden></p><p class="n strong" id="gone" hidden></p><p class="n strong" id="sample"></p><label class="tick"><input type="checkbox" id="tk" autocomplete="off"><span>The number at the end of each line is how many tickets that person has</span></label><p class="n">Such as Ana 8, or two columns copied from Excel: name, then number. When someone wins, all their tickets leave the draw. Meant for free draws, such as reward points. A paid raffle may need a licence.</p><p class="n" id="tklock" hidden>To change this box, first undo or clear the draws.</p><p class="n">Names stay on this computer: nothing is uploaded. iPhones and iPads can clear the list if you do not open this page for about a week, so check it on the day.</p></div>
 <div><h2>Prizes</h2><label for="prizes">One per line, drawn from the top. Add a small x3 for three winners.</label><textarea id="prizes" rows="6"></textarea><p class="n" id="pcnt"></p><p class="n strong" id="capx" hidden></p><p class="n strong" id="psample"></p><p class="n">You can edit this during the event. If you rename a prize that was already won, it goes back in the draw.</p>
 <label for="title">Event title</label><input type="text" id="title" maxlength="80"><label for="file">Event logo</label><input type="file" id="file" accept="image/png,image/jpeg,image/webp">
 <div class="row"><button id="nologo">Remove logo</button></div></div>
@@ -86,10 +86,10 @@ const many=(n,w)=>n+' '+w+(n===1?'':'s'),short=t=>t.length>30?t.slice(0,29)+'\u2
 const lines=t=>t.split(/\r\n?|\n/).map(x=>x.replace(/[\u200b\ufeff]/g,'').replace(/\s+/g,' ').trim()).filter(Boolean);
 // Two names are the same guest when they differ only in capitals or spaces.
 const id=t=>t.normalize('NFC').replace(/[\u200b\u200e\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g,'').replace(/\s+/g,' ').trim().toLowerCase();
-// With the tickets box ticked, "Ana 8" and "Ana x8" are Ana with 8 tickets. The box has its own key, so a tab of an older version can't wipe it.
-const TK=KEY+'-tickets',NUM=/^(.*?\S)\s+(?:[x\u00d7]\s*)?(\d{1,4})$/i;let tk=false,tkHeld=false;
-const entry=g=>{const m=tk&&g.match(NUM);return m?{n:m[1],c:+m[2]}:{n:g,c:1,plain:true}};
-const guests=()=>[...new Map(lines(s.names).reverse().map(entry).map(g=>[id(g.n),g])).values()].reverse();
+// With the tickets box ticked, "Ana 8" and "Ana x8" are Ana with 8 tickets. Excel copies 1250 as it looks: 1,250 or 1.250, or with a narrow space. The box has its own key, so a tab of an older version can't wipe it.
+const TK=KEY+'-tickets',NUM=/^(.*?\S)\s+(?:[x\u00d7]\s*)?(\d{1,5}|\d{1,2}[.,]\d{3})$/;let tk=false,tkHeld=false;
+const entry=g=>{const m=tk&&g.match(NUM);return m?{n:m[1].replace(/\s*[,;:]+$/,'')||m[1],c:+m[2].replace(/\D/,'')}:{n:g,c:1,plain:true}};
+const guests=()=>[...new Map(lines(tk?s.names.replace(/(\d)[\u00a0\u202f](?=\d{3}(?!\d))/g,'$1,'):s.names).reverse().map(entry).map(g=>[id(g.n),g])).values()].reverse();
 const tickets=a=>a.reduce((t,g)=>t+g.c,0);
 // One of the tickets is picked, and its owner is returned.
 const owner=(a,k)=>a.find(g=>(k-=g.c)<0);
@@ -113,9 +113,9 @@ function load(){if(unsaved)return false;try{
  if(o.v!==2)n.prizes=n.prizes.split('\n').map(p=>{const m=p.trim().match(CAPX);return m&&n.log.some(w=>id(w.prize)===id(m[1]))?m[1]+' x'+m[2].trim():p}).join('\n');
  s=n;return true}catch(e){return false}}
 function loadTk(){if(tkHeld)return false;try{const v=localStorage.getItem(TK);if(v!=='1'&&v!=='0'||tk===(v==='1'))return false;tk=v==='1';return true}catch(e){return false}}
-function sync(){const a=loadTk();if(!load()&&!a)return;disarm();for(const k of FIELDS)if($(k).value!==s[k]&&!(document.activeElement===$(k)&&document.hasFocus()))$(k).value=s[k];paint()}
+function sync(){const a=loadTk();$('tk').checked=tk;if(!load()&&!a)return;disarm();for(const k of FIELDS)if($(k).value!==s[k]&&!(document.activeElement===$(k)&&document.hasFocus()))$(k).value=s[k];paint()}
 function warn(t){$('warn').textContent=t;$('warn').hidden=!t}
-function save(){const put=o=>{const raw=JSON.stringify(o);localStorage.setItem(KEY,raw);seen=raw;unsaved=false};
+function save(){const put=o=>{const raw=JSON.stringify(o);localStorage.setItem(KEY,raw);seen=raw;unsaved=false;if(tkHeld){localStorage.setItem(TK,tk?'1':'0');tkHeld=false}};
  try{put(s);keepLogo=false;warn('');return}catch(e){}
  try{put({...s,logo:''});keepLogo=true;warn('The logo is too big to save. Names and winners are saved. Add the logo again after a reload.')}
  catch(e){unsaved=true;noSave()}}
@@ -134,11 +134,11 @@ function paint(){
  const p=pool(),all=slots(),t=togo(),g=guests(),l=last(),dup=lines(s.names).length-g.length,on=new Set(g.map(x=>id(x.n))),gone=s.log.filter(w=>!on.has(id(w.name))).map(w=>w.name);
  $('ttl').textContent=s.title||'Lucky Draw';$('logo').hidden=!s.logo;if(s.logo){if($('logo').src!==s.logo)$('logo').src=s.logo}else $('logo').removeAttribute('src');
  $('left').textContent=many(p.length,'guest')+(tk?' ('+many(tickets(p),'ticket')+')':'')+' left in the draw, '+many(t.length,'prize')+' to go';
- const zero=g.filter(x=>!x.c).length,plain=tk?g.filter(x=>x.plain).map(x=>x.n):[],most=g.reduce((a,x)=>x.c>a.c?x:a,{c:0}),all1=lines(s.names);
+ const zero=g.filter(x=>!x.c).length,plain=tk?g.filter(x=>x.plain).map(x=>x.n).sort((a,b)=>/\d\S*$/.test(b)-/\d\S*$/.test(a)):[],most=g.reduce((a,x)=>x.c>a.c?x:a,{c:0}),all1=lines(s.names);
  $('cnt').textContent=(tk?many(g.length,'guest')+', '+many(tickets(g),'ticket')+(most.c>1?'. Most: '+short(most.n)+' with '+most.c:'')+(zero?'. With 0 tickets, not in the draw: '+zero:'')+(dup?'. '+many(dup,'repeated line')+' ignored: only the first line of a name counts. Two people with the same name? Add a class or table before the number':'')+'.'
   :many(g.length,'guest')+(dup?', '+many(dup,'repeated line')+' ignored. Two people with the same name? Add a table or ticket number.':''));
- $('nonum').hidden=!(plain.length||!tk&&all1.length>1&&all1.every(x=>NUM.test(x)));
- $('nonum').textContent=plain.length?'No number found, so 1 ticket each: '+plain.slice(0,3).map(short).join(', ')+(plain.length>3?' and '+(plain.length-3)+' more':'')+'.':'Every line ends in a number. It is read as part of the name. If it is a number of tickets, tick the box below.';
+ $('nonum').hidden=!(plain.length||!tk&&all1.length>1&&all1.slice(all1.length>2?1:0).every(x=>NUM.test(x)));
+ $('nonum').textContent=plain.length?'No ticket number from 0 to 99,999 at the end, so 1 ticket each: '+plain.slice(0,8).map(short).join(', ')+(plain.length>8?' and '+(plain.length-8)+' more':'')+'. If one is a heading, delete that line.':'These lines end in a number. It is read as part of the name. If it is a number of tickets, tick the box below.';
  $('tk').checked=tk;$('tk').disabled=busy||!!l;$('tklock').hidden=!l;
  $('gone').hidden=!gone.length;$('gone').textContent=gone.length?'Already drawn, but not on this list now: '+gone.slice(0,5).map(short).join(', ')+(gone.length>5?' and '+(gone.length-5)+' more':'')+'. If you only corrected the spelling, that guest could win again. Left over from a test? Press Clear all winners.':'';
  const more=lines(s.prizes).map(x=>x.match(QTY)).filter(m=>m&&+m[2]>1).sort((a,b)=>b[2]-a[2]),caps=lines(s.prizes).filter(x=>CAPX.test(x));
