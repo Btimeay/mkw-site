@@ -169,17 +169,17 @@ select{font:inherit;color:inherit;min-height:44px;padding:8px 10px;border:2px so
 <dialog id="pdlg" aria-labelledby="pT"><div id="pIn"><h2 id="pT" tabindex="-1">Privacy and school IT</h2>
 <p>Class Board is one web page. It has no account, no cookies and no third-party ads. The links at the bottom go to our shop page, GitHub (downloads) and Gumroad (payment), which have their own privacy rules.</p>
 <ul>
-<li><strong>What you type and do on the board</strong> (names, who is away, keep-apart rules, picked names, groups, instructions, schedule and settings) is saved in this browser on this computer, not encrypted. It is not sent to us or to anyone else. Anyone who uses this browser can see it.</li>
+<li><strong>What you type and do on the board</strong> (names, who is away, keep-apart rules, picked names, groups, instructions, schedule, timer and settings) is saved in this browser on this computer, not encrypted. It is not sent to us or to anyone else. Anyone who uses this browser can see it.</li>
 <li><strong>Microphone:</strong> only if you press Start listening. It measures how loud the room is. Sound is never recorded or sent.</li>
 <li><strong>Setup file:</strong> made only when you press Save setup to a file. It holds the same things, except who is away and the running timer, so keep it private.</li>
 <li><strong>Hosting:</strong> the page comes from GitHub Pages. GitHub logs visitors' IP addresses, as web hosts do. A saved copy opened from your computer contacts no one.</li>
 </ul>
 <h3>How IT can check this</h3>
-<p>Press F12, open Network, reload and use the board: it contacts no other address. Lines that start with blob: are made by the page itself. The code is not hidden, so View source shows all of it. Address to allow: btimeay.github.io</p>
+<p>Press F12, open Network, reload and use the board: it contacts no other address. Lines that start with blob: or data: are made by the page itself. The code is not hidden, so View source shows all of it. Address to allow: btimeay.github.io</p>
 <h3>How to erase everything</h3>
-<p>This button erases what Class Board saved in this browser, and nothing else. It can't be undone.</p>
+<p>Close other Class Board tabs first. This button erases what Class Board saved in this browser, and nothing else. It can't be undone.</p>
 <div class="row"><button id="pErase">Erase this board</button><p class="small" id="pMsg" role="status"></p></div>
-<p>A copy saved as a file keeps its own names: open it and press the same button there. Setup files are in your downloads: delete them too.</p>
+<p>A copy saved as a file keeps its own names: open it and press the same button there. If that copy has no such button, it is an older one: open it and clear the names and keep-apart rules of every class in Set up, then delete the file. Setup files are in your downloads: delete them too.</p>
 <h3>Is this page blocked at your school?</h3>
 <p>Please ask your IT team before using it, and send them this link: <strong>https://btimeay.github.io/mkw-site/class-board/#privacy</strong></p>
 <p>Made by Wansan in Malaysia. To ask us something, use the contact on <a href="https://btimeay.github.io/mkw-site/">our shop page</a>. Last checked: 26 December 2026.</p>
@@ -444,7 +444,7 @@ var calmUse=twice($('useFile'),'Press again to replace',function(){if(!ready)ret
 
 /* the same page in another tab: show its changes here, so an old tab never writes over them */
 function repaint(){paintShow();paintLv();paintCls();paintNames();paintNow()}
-function sync(){if(dirty)return;var r=null,o;try{r=localStorage.getItem(KEY);if(!r||r===raw)return;o=JSON.parse(r)}catch(e){return}
+function sync(){if(dirty)return;var r=null,o;try{r=localStorage.getItem(KEY);/* erased while this tab was asleep */if(r===null&&raw!==null&&!gone){gone=true;location.reload()}if(!r||r===raw)return;o=JSON.parse(r)}catch(e){return}
  calmAgain();calmDel();var c0=s.cur,p0=cl().picked.length,f=document.activeElement,o0=s.slots,p;raw=r;s=clean(o);readA();p=cl().picked;
  if(s.cur!==c0||!p.length)$('who').textContent='';else if(p.length>p0)$('who').textContent=p[p.length-1];
  if(s.hide.indexOf('noise')>=0&&(stream||$('mic').disabled))micOff();
@@ -455,12 +455,13 @@ window.addEventListener('storage',function(e){if(e.key===null||e.key===KEY&&e.ne
 document.addEventListener('visibilitychange',function(){sync();syncT();syncC();syncA()});
 
 /* privacy: has its own address, so a teacher can send it to the school's IT */
-function openP(){if(location.hash!=='#privacy'||$('pdlg').open)return;$('pdlg').showModal();$('pT').focus();$('pdlg').scrollTop=0;shut=performance.now()}
+function openP(){if(location.hash==='#erased'){try{history.replaceState(null,'','#privacy')}catch(e){location.hash='#privacy'}$('pMsg').textContent='Erased. This board is empty now.'}
+ if(location.hash!=='#privacy'||$('pdlg').open)return;$('pdlg').showModal();$('pT').focus();if(!$('pMsg').textContent)$('pdlg').scrollTop=0;else $('pMsg').scrollIntoView({block:'center'});shut=performance.now()}
 $('pOpen').onclick=function(e){e.preventDefault();location.hash='#privacy';openP()};
 $('pDone').onclick=function(){$('pdlg').close()};
 /* the page starts again empty. Other tabs of this page do too, or they would save the names again */
-twice($('pErase'),'Press again to erase',function(){try{var ks=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k===KEY||k.indexOf(KEY+'-')===0)ks.push(k)}ks.forEach(function(k){localStorage.removeItem(k)});gone=true;location.reload()}catch(e){$('pMsg').textContent='This browser is blocking storage, so nothing is saved here.'}});
-$('pdlg').addEventListener('close',function(){if(location.hash==='#privacy')try{history.replaceState(null,'',location.href.split('#')[0])}catch(e){location.hash=''}});
+twice($('pErase'),'Press again to erase',function(){try{var ks=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k===KEY||k.indexOf(KEY+'-')===0)ks.push(k)}ks.forEach(function(k){localStorage.removeItem(k)});gone=true;try{history.replaceState(null,'','#erased')}catch(e){}location.reload()}catch(e){$('pMsg').textContent='This browser is blocking storage, so nothing is saved here.'}});
+$('pdlg').addEventListener('close',function(){$('pMsg').textContent='';if(location.hash==='#privacy')try{history.replaceState(null,'',location.href.split('#')[0])}catch(e){location.hash=''}});
 window.addEventListener('hashchange',function(){if(location.hash!=='#privacy'&&$('pdlg').open)$('pdlg').close();else openP()});openP();
 
 $('full').hidden=!document.fullscreenEnabled;
