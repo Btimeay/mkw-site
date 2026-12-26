@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Free classroom timer, noise meter and name picker - Wansan</title>
-<meta name="description" content="A projector screen with a timer, noise meter, name picker and random groups. No third-party ads, no account. Names stay on your computer.">
+<meta name="description" content="A projector screen with a timer, noise meter, name picker and random groups. No account, no third-party ads. Can be saved as one file to use offline. Names stay on your computer.">
 <link rel="canonical" href="https://btimeay.github.io/mkw-site/class-board/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Free classroom timer, noise meter and name picker - Wansan">
-<meta property="og:description" content="A projector screen with a timer, noise meter, name picker and random groups. No third-party ads, no account. Names stay on your computer.">
+<meta property="og:description" content="A projector screen with a timer, noise meter, name picker and random groups. No account, no third-party ads. Can be saved as one file to use offline. Names stay on your computer.">
 <meta property="og:url" content="https://btimeay.github.io/mkw-site/class-board/">
 <meta property="og:image" content="https://btimeay.github.io/mkw-site/img/hall-stage.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -114,6 +114,8 @@ select{font:inherit;color:inherit;min-height:44px;padding:8px 10px;border:2px so
 #aIn{display:grid;gap:14px;padding:clamp(14px,2vw,28px)}
 #aIn h2{font-size:26px;overflow-wrap:anywhere}
 #aIn p{margin:0}
+#pIn{display:grid;gap:12px;padding:clamp(16px,2.6vw,32px);line-height:1.5;overflow-wrap:anywhere}
+#pIn h2{font-size:26px}#pIn h2:focus{outline:0}#pIn h3{font-size:18px;margin:6px 0 0}#pIn p{margin:0}#pIn ul{margin:0;padding-left:1.2em;display:grid;gap:8px}
 #aList{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:2px 16px}
 #aList span{min-width:0;overflow-wrap:anywhere}#aList input{flex:none}
 @media(max-width:480px){.slot{grid-template-columns:minmax(0,1fr)}.slot .two{grid-row:3;justify-self:start}}
@@ -145,7 +147,7 @@ select{font:inherit;color:inherit;min-height:44px;padding:8px 10px;border:2px so
 <section class="card" id="voice"><h2>Voices</h2><div id="levels"><button>Silent</button><button>Whisper</button><button>Partner</button><button>Group</button></div></section>
 <section class="card" id="picker"><div class="row"><h2>Pick a name</h2><select id="cls" aria-label="Class" hidden></select><button id="awayB">Who's away</button></div><div id="who" aria-live="polite"></div><div class="row"><button class="go" id="pick">Pick</button><button id="again">Start over</button><button id="groups">Make groups</button><p class="small" id="count"></p></div></section>
 </main>
-<footer><span>Free from <a href="https://btimeay.github.io/mkw-site/">Wansan <span lang="zh">完善</span></a></span><a href="#" id="dl">Save this page as one file, to use offline</a><span>Your names and messages stay on this computer.</span><div class="ws-bridge"><p>Running a school hall or assembly too? Get <strong>Wansan Countdown</strong> for Windows &mdash; big full-screen timer, no browser bars, works offline. Free to try &middot; USD 10 one-time Pro (up to 3 PCs) &middot; 7-day refund.</p><div class="ws-bridge-links"><a href="https://github.com/Btimeay/mkw-countdown/releases/latest">Download Free</a><a class="ws-pro" href="https://weemeng.gumroad.com/l/teuff">Buy Pro &middot; USD 10</a></div></div></footer>
+<footer><span>Free from <a href="https://btimeay.github.io/mkw-site/">Wansan <span lang="zh">完善</span></a></span><a href="#" id="dl">Save this page as one file, to use offline</a><span>Names stay on this computer: <a href="#privacy" id="pOpen">privacy and school IT</a></span><div class="ws-bridge"><p>Running a school hall or assembly too? Get <strong>Wansan Countdown</strong> for Windows &mdash; big full-screen timer, no browser bars, works offline. Free to try &middot; USD 10 one-time Pro (up to 3 PCs) &middot; 7-day refund.</p><div class="ws-bridge-links"><a href="https://github.com/Btimeay/mkw-countdown/releases/latest">Download Free</a><a class="ws-pro" href="https://weemeng.gumroad.com/l/teuff">Buy Pro &middot; USD 10</a></div></div></footer>
 <dialog id="dlg" aria-labelledby="dlgT"><p class="warn" role="alert" hidden></p><form method="dialog" id="setup">
 <h2 id="dlgT" style="font-size:30px">Set up your board</h2>
 <section><h2>Instructions</h2><label for="fTitle">Heading</label><input type="text" id="fTitle" maxlength="80"><label for="fText">What to do, one per line</label><textarea id="fText" rows="4" maxlength="50000"></textarea><p class="small" id="schMsg" hidden></p></section>
@@ -164,6 +166,22 @@ select{font:inherit;color:inherit;min-height:44px;padding:8px 10px;border:2px so
 <div class="row"><select id="gBy" aria-label="How to make groups"><option value="size">People per group</option><option value="count">Number of groups</option></select><input type="number" id="gNum" min="1" max="100" inputmode="numeric" aria-label="How many"><button class="go" id="gGo">Make groups</button></div>
 <p id="gMsg" role="status"></p><div id="gOut"></div></div></dialog>
 <dialog id="adlg" aria-labelledby="aT"><p class="warn" role="alert" hidden></p><div id="aIn"><h2 id="aT">Who is away today?</h2><p class="small">Tick them, and Pick and Make groups leave them out today. The ticks clear by themselves tomorrow. The board shows how many are away, never who, but this window shows on the projector too.</p><p class="small" id="aSame" hidden>Some people have the same name. Add a letter in Set up, such as Ana B, then tick again.</p><div id="aList"></div><div class="row"><button class="go" id="aDone">Back to the board</button><p class="small" id="aCount" role="status"></p></div></div></dialog>
+<dialog id="pdlg" aria-labelledby="pT"><div id="pIn"><h2 id="pT" tabindex="-1">Privacy and school IT</h2>
+<p>Class Board is one web page. It has no account, no cookies and no third-party ads. The links at the bottom go to our own shop and apps.</p>
+<ul>
+<li><strong>Names, absences and settings</strong> are saved in this browser on this computer, not encrypted. They are not sent to us or to anyone else. Anyone who uses this browser can see them.</li>
+<li><strong>Microphone:</strong> only if you press Start listening. It measures how loud the room is. Sound is never recorded or sent.</li>
+<li><strong>Setup file:</strong> made only when you press Save setup to a file. It holds class names, pupils' names and keep-apart rules, so keep it private.</li>
+<li><strong>Hosting:</strong> the page comes from GitHub Pages. GitHub logs visitors' IP addresses, as web hosts do. A saved copy opened from your computer contacts no one.</li>
+</ul>
+<h3>How IT can check this</h3>
+<p>Press F12, open Network, reload and use the board: it loads only this page. The code is not hidden, so View source shows all of it. Address to allow: btimeay.github.io</p>
+<h3>How to erase everything</h3>
+<p>Clear the site data for btimeay.github.io in the browser's settings. This also clears our other free tools in that browser. Delete any setup files you saved.</p>
+<h3>Is this page blocked at your school?</h3>
+<p>Please ask your IT team before using it, and send them this link: <strong>https://btimeay.github.io/mkw-site/class-board/#privacy</strong></p>
+<p>Made by Wansan in Malaysia. To ask us something, use the contact on <a href="https://btimeay.github.io/mkw-site/">our shop page</a>. Last checked: 26 December 2026.</p>
+<div class="row"><button class="go" id="pDone">Back to the board</button></div></div></dialog>
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)},KEY='wansan-class-board-1';
@@ -218,7 +236,7 @@ function calm(f,ms){var t=-1e9;return function(e){var n=performance.now();if(n-t
 /* a held key must not press a button again and again */
 document.addEventListener('keydown',function(e){if(e.repeat&&(e.key==='Enter'||e.key===' ')&&e.target.tagName==='BUTTON')e.preventDefault()});
 /* the second tap of a double tap that closed a window must not press what was under it */
-var shut=-1e9;['dlg','gdlg','adlg'].forEach(function(i){$(i).addEventListener('close',function(){shut=performance.now()})});
+var shut=-1e9;['dlg','gdlg','adlg','pdlg'].forEach(function(i){$(i).addEventListener('close',function(){shut=performance.now()})});
 document.addEventListener('click',function(e){if(e.isTrusted&&performance.now()-shut<500){e.preventDefault();e.stopImmediatePropagation()}},true);
 /* anything that can't be undone needs a second press, 0.7 to 5 seconds after the first */
 function twice(b,ask,f){var t=0,w=0;function off(){t=0;clearTimeout(w);b.classList.remove('armed')}
@@ -433,6 +451,13 @@ function syncT(){var k=null;try{k=readT(localStorage.getItem(TKEY))}catch(e){}if
 window.addEventListener('storage',function(e){if(e.key===KEY)sync();else if(e.key===TKEY)syncT();else if(e.key===CKEY)syncC();else if(e.key===AKEY)syncA()});
 ['focus','pageshow'].forEach(function(n){window.addEventListener(n,function(){sync();syncT();syncC();syncA()})});
 document.addEventListener('visibilitychange',function(){sync();syncT();syncC();syncA()});
+
+/* privacy: has its own address, so a teacher can send it to the school's IT */
+function openP(){if(location.hash!=='#privacy'||$('pdlg').open)return;$('pdlg').showModal();$('pT').focus();$('pdlg').scrollTop=0;shut=performance.now()}
+$('pOpen').onclick=function(e){e.preventDefault();location.hash='#privacy';openP()};
+$('pDone').onclick=function(){$('pdlg').close()};
+$('pdlg').addEventListener('close',function(){if(location.hash==='#privacy')try{history.replaceState(null,'',location.href.split('#')[0])}catch(e){location.hash=''}});
+window.addEventListener('hashchange',openP);openP();
 
 $('full').hidden=!document.fullscreenEnabled;
 $('full').onclick=function(){var p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(function(){})};
