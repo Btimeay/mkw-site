@@ -115,7 +115,7 @@ select{font:inherit;color:inherit;min-height:44px;padding:8px 10px;border:2px so
 #aIn h2{font-size:26px;overflow-wrap:anywhere}
 #aIn p{margin:0}
 #pIn{display:grid;gap:12px;padding:clamp(16px,2.6vw,32px);line-height:1.5;overflow-wrap:anywhere}
-#pIn h2{font-size:26px}#pIn h2:focus{outline:0}#pIn h3{font-size:18px;margin:6px 0 0}#pIn p{margin:0}#pIn ul{margin:0;padding-left:1.2em;display:grid;gap:8px}
+#pIn a{color:inherit}#pIn h2{font-size:26px}#pIn h2:focus{outline:0}#pIn h3{font-size:18px;margin:6px 0 0}#pIn p{margin:0}#pIn ul{margin:0;padding-left:1.2em;display:grid;gap:8px}
 #aList{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:2px 16px}
 #aList span{min-width:0;overflow-wrap:anywhere}#aList input{flex:none}
 @media(max-width:480px){.slot{grid-template-columns:minmax(0,1fr)}.slot .two{grid-row:3;justify-self:start}}
@@ -147,7 +147,7 @@ select{font:inherit;color:inherit;min-height:44px;padding:8px 10px;border:2px so
 <section class="card" id="voice"><h2>Voices</h2><div id="levels"><button>Silent</button><button>Whisper</button><button>Partner</button><button>Group</button></div></section>
 <section class="card" id="picker"><div class="row"><h2>Pick a name</h2><select id="cls" aria-label="Class" hidden></select><button id="awayB">Who's away</button></div><div id="who" aria-live="polite"></div><div class="row"><button class="go" id="pick">Pick</button><button id="again">Start over</button><button id="groups">Make groups</button><p class="small" id="count"></p></div></section>
 </main>
-<footer><span>Free from <a href="https://btimeay.github.io/mkw-site/">Wansan <span lang="zh">完善</span></a></span><a href="#" id="dl">Save this page as one file, to use offline</a><span>Names stay on this computer: <a href="#privacy" id="pOpen">privacy and school IT</a></span><div class="ws-bridge"><p>Running a school hall or assembly too? Get <strong>Wansan Countdown</strong> for Windows &mdash; big full-screen timer, no browser bars, works offline. Free to try &middot; USD 10 one-time Pro (up to 3 PCs) &middot; 7-day refund.</p><div class="ws-bridge-links"><a href="https://github.com/Btimeay/mkw-countdown/releases/latest">Download Free</a><a class="ws-pro" href="https://weemeng.gumroad.com/l/teuff">Buy Pro &middot; USD 10</a></div></div></footer>
+<footer><span>Free from <a href="https://btimeay.github.io/mkw-site/">Wansan <span lang="zh">完善</span></a></span><a href="#" id="dl">Save this page as one file, to use offline</a><span>Names stay on this computer: <a href="#privacy" id="pOpen" style="display:inline-block;padding:4px 0;margin:-4px 0">privacy and school IT</a></span><div class="ws-bridge"><p>Running a school hall or assembly too? Get <strong>Wansan Countdown</strong> for Windows &mdash; big full-screen timer, no browser bars, works offline. Free to try &middot; USD 10 one-time Pro (up to 3 PCs) &middot; 7-day refund.</p><div class="ws-bridge-links"><a href="https://github.com/Btimeay/mkw-countdown/releases/latest">Download Free</a><a class="ws-pro" href="https://weemeng.gumroad.com/l/teuff">Buy Pro &middot; USD 10</a></div></div></footer>
 <dialog id="dlg" aria-labelledby="dlgT"><p class="warn" role="alert" hidden></p><form method="dialog" id="setup">
 <h2 id="dlgT" style="font-size:30px">Set up your board</h2>
 <section><h2>Instructions</h2><label for="fTitle">Heading</label><input type="text" id="fTitle" maxlength="80"><label for="fText">What to do, one per line</label><textarea id="fText" rows="4" maxlength="50000"></textarea><p class="small" id="schMsg" hidden></p></section>
@@ -167,17 +167,19 @@ select{font:inherit;color:inherit;min-height:44px;padding:8px 10px;border:2px so
 <p id="gMsg" role="status"></p><div id="gOut"></div></div></dialog>
 <dialog id="adlg" aria-labelledby="aT"><p class="warn" role="alert" hidden></p><div id="aIn"><h2 id="aT">Who is away today?</h2><p class="small">Tick them, and Pick and Make groups leave them out today. The ticks clear by themselves tomorrow. The board shows how many are away, never who, but this window shows on the projector too.</p><p class="small" id="aSame" hidden>Some people have the same name. Add a letter in Set up, such as Ana B, then tick again.</p><div id="aList"></div><div class="row"><button class="go" id="aDone">Back to the board</button><p class="small" id="aCount" role="status"></p></div></div></dialog>
 <dialog id="pdlg" aria-labelledby="pT"><div id="pIn"><h2 id="pT" tabindex="-1">Privacy and school IT</h2>
-<p>Class Board is one web page. It has no account, no cookies and no third-party ads. The links at the bottom go to our own shop and apps.</p>
+<p>Class Board is one web page. It has no account, no cookies and no third-party ads. The links at the bottom go to our shop page, GitHub (downloads) and Gumroad (payment), which have their own privacy rules.</p>
 <ul>
-<li><strong>Names, absences and settings</strong> are saved in this browser on this computer, not encrypted. They are not sent to us or to anyone else. Anyone who uses this browser can see them.</li>
+<li><strong>What you type and do on the board</strong> (names, who is away, keep-apart rules, picked names, groups, instructions, schedule and settings) is saved in this browser on this computer, not encrypted. It is not sent to us or to anyone else. Anyone who uses this browser can see it.</li>
 <li><strong>Microphone:</strong> only if you press Start listening. It measures how loud the room is. Sound is never recorded or sent.</li>
-<li><strong>Setup file:</strong> made only when you press Save setup to a file. It holds class names, pupils' names and keep-apart rules, so keep it private.</li>
+<li><strong>Setup file:</strong> made only when you press Save setup to a file. It holds the same things, except who is away and the running timer, so keep it private.</li>
 <li><strong>Hosting:</strong> the page comes from GitHub Pages. GitHub logs visitors' IP addresses, as web hosts do. A saved copy opened from your computer contacts no one.</li>
 </ul>
 <h3>How IT can check this</h3>
-<p>Press F12, open Network, reload and use the board: it loads only this page. The code is not hidden, so View source shows all of it. Address to allow: btimeay.github.io</p>
+<p>Press F12, open Network, reload and use the board: it contacts no other address. Lines that start with blob: are made by the page itself. The code is not hidden, so View source shows all of it. Address to allow: btimeay.github.io</p>
 <h3>How to erase everything</h3>
-<p>Clear the site data for btimeay.github.io in the browser's settings. This also clears our other free tools in that browser. Delete any setup files you saved.</p>
+<p>This button erases what Class Board saved in this browser, and nothing else. It can't be undone.</p>
+<div class="row"><button id="pErase">Erase this board</button><p class="small" id="pMsg" role="status"></p></div>
+<p>A copy saved as a file keeps its own names: open it and press the same button there. Setup files are in your downloads: delete them too.</p>
 <h3>Is this page blocked at your school?</h3>
 <p>Please ask your IT team before using it, and send them this link: <strong>https://btimeay.github.io/mkw-site/class-board/#privacy</strong></p>
 <p>Made by Wansan in Malaysia. To ask us something, use the contact on <a href="https://btimeay.github.io/mkw-site/">our shop page</a>. Last checked: 26 December 2026.</p>
@@ -203,7 +205,7 @@ function clean(o){var c=Object.assign({},base,{slots:[],lists:[newList('')],hide
  [['limit',15,95],['level',0,3],['mins',1,180],['gnum',1,100],['cur',0,c.lists.length-1]].forEach(function(q){var v=o[q[0]];if(typeof v==='number'&&isFinite(v))c[q[0]]=Math.min(q[2],Math.max(q[1],Math.round(v)))});
  return c}
 var s=clean(null);
-var raw=null,dirty=false,stuck=false;
+var raw=null,dirty=false,stuck=false,gone=false;
 /* the circle choice has its own key: a tab still open on an older version drops what it doesn't know from the board */
 var CKEY=KEY+'-circle',circ=false,circHeld=false;
 function readC(){if(circHeld)return;try{var v=localStorage.getItem(CKEY);if(v==='1'||v==='0')circ=v==='1'}catch(e){}}
@@ -217,7 +219,7 @@ function readA(){var v=null;if(!awHeld){aw={d:day(),a:[]};try{v=localStorage.get
  /* classes are added at the end. Fewer classes than lists: an older tab removed one, and nobody knows which */
  if(aw.a.length>s.lists.length){aw.a=[];if(!dirty&&!awHeld)try{localStorage.removeItem(AKEY)}catch(e){}}while(aw.a.length<s.lists.length)aw.a.push([])}
 function localHas(){try{return localStorage.getItem(AKEY)!==null}catch(e){return awHeld}}
-function putA(){try{localStorage.setItem(AKEY,JSON.stringify(aw));awHeld=false;if(!dirty&&!stuck&&!circHeld)warn(false)}catch(e){awHeld=true;warn(true)}}
+function putA(){if(gone)return;try{localStorage.setItem(AKEY,JSON.stringify(aw));awHeld=false;if(!dirty&&!stuck&&!circHeld)warn(false)}catch(e){awHeld=true;warn(true)}}
 /* a tick is for the name, its number among the same names, and how many there are: with one Ana more or less nobody knows which was meant, so it no longer counts */
 function people(){var all=new Map(),seen=new Map(),a=aw.a[s.cur]||[],ns=lines(cl().names);ns.forEach(function(n){all.set(n,(all.get(n)||0)+1)});return ns.map(function(n){var k=(seen.get(n)||0)+1,id=n+'\n'+k+'\n'+all.get(n);seen.set(n,k);return {n:n,id:id,two:all.get(n)>1,away:a.indexOf(id)>=0}})}
 function here(){return people().filter(function(p){return !p.away}).map(function(p){return p.n})}
@@ -226,7 +228,7 @@ function clName(i){return s.lists[i].name.trim()||'Class '+(i+1)}
 /* names and picked are repeated at the top so an older offline copy can still read the file */
 function out(){return Object.assign({},s,{names:cl().names,picked:cl().picked})}
 function warn(on){document.querySelectorAll('.warn').forEach(function(w){if(w.hidden!==on)return;w.textContent=on?'Not saved. This browser is blocking storage or it is full, so your changes will be lost when this page closes. Use Set up, then Save setup to a file.':'';w.hidden=!on})}
-function save(){try{var j=JSON.stringify(out());localStorage.setItem(KEY,j);if(circHeld){localStorage.setItem(CKEY,circ?'1':'0');circHeld=false}if(awHeld){localStorage.setItem(AKEY,JSON.stringify(aw));awHeld=false}raw=j;dirty=stuck=false;warn(false)}catch(e){dirty=true;warn(true)}}
+function save(){if(gone)return;try{var j=JSON.stringify(out());localStorage.setItem(KEY,j);if(circHeld){localStorage.setItem(CKEY,circ?'1':'0');circHeld=false}if(awHeld){localStorage.setItem(AKEY,JSON.stringify(aw));awHeld=false}raw=j;dirty=stuck=false;warn(false)}catch(e){dirty=true;warn(true)}}
 function lines(t){return String(t||'').split(/\r?\n/).map(function(x){return x.trim()}).filter(Boolean)}
 function hm(d){return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
 function nice(t){var p=t.split(':'),d=new Date();d.setHours(+p[0],+p[1],0,0);return d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}
@@ -261,7 +263,7 @@ function clock(){$('clock').textContent=new Date().toLocaleTimeString([],{hour:'
 /* T holds the time left at the moment "at". It is written only when something changes, so other tabs and a reload can work out the rest */
 var T={left:s.mins*60000,run:false,held:false,at:Date.now()},TKEY=KEY+'-timer',MAXT=10800000,ac=null,loud=false,iHold=false,muteAt=0;
 function remain(){return T.run&&!T.held?Math.max(0,T.left-Math.max(0,Date.now()-T.at)):T.left}
-function put(l,run,held){T={left:l,run:run,held:!!held,at:Date.now()};try{localStorage.setItem(TKEY,JSON.stringify(T));if(!dirty&&!stuck&&!awHeld)warn(false)}catch(e){warn(true)}}
+function put(l,run,held){T={left:l,run:run,held:!!held,at:Date.now()};if(gone)return;try{localStorage.setItem(TKEY,JSON.stringify(T));if(!dirty&&!stuck&&!awHeld)warn(false)}catch(e){warn(true)}}
 function readT(r){try{var k=JSON.parse(r),gone=Date.now()-k.at;if(typeof k.left==='number'&&k.left>=0&&k.left<=MAXT&&gone>-2000&&gone<MAXT)return {left:k.left,run:k.run===true,held:k.run===true&&k.held===true,at:k.at}}catch(e){}return null}
 try{var k0=readT(localStorage.getItem(TKEY));if(k0&&(k0.run||k0.left>0)){T=k0;if(T.held)put(T.left,true);else if(T.run&&!remain())put(0,false)}}catch(e){}
 function audio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume().catch(function(){})}catch(e){}return ac}
@@ -448,7 +450,7 @@ function sync(){if(dirty)return;var r=null,o;try{r=localStorage.getItem(KEY);if(
  if(s.hide.indexOf('noise')>=0&&(stream||$('mic').disabled))micOff();
  repaint();if($('dlg').open){fill(o0);if(f&&f.id)f.focus()}if($('gdlg').open)openGroups();if($('adlg').open)paintA()}
 function syncT(){var k=null;try{k=readT(localStorage.getItem(TKEY))}catch(e){}if(!k||k.at<T.at)return;var end=T.run&&!T.held?T.at+T.left:0;T=k;if(end&&!T.run&&T.left<=0&&end<=k.at+50)bell(end);paintTimer()}
-window.addEventListener('storage',function(e){if(e.key===KEY)sync();else if(e.key===TKEY)syncT();else if(e.key===CKEY)syncC();else if(e.key===AKEY)syncA()});
+window.addEventListener('storage',function(e){if(e.key===null||e.key===KEY&&e.newValue===null){gone=true;location.reload()}else if(e.key===KEY)sync();else if(e.key===TKEY)syncT();else if(e.key===CKEY)syncC();else if(e.key===AKEY)syncA()});
 ['focus','pageshow'].forEach(function(n){window.addEventListener(n,function(){sync();syncT();syncC();syncA()})});
 document.addEventListener('visibilitychange',function(){sync();syncT();syncC();syncA()});
 
@@ -456,8 +458,10 @@ document.addEventListener('visibilitychange',function(){sync();syncT();syncC();s
 function openP(){if(location.hash!=='#privacy'||$('pdlg').open)return;$('pdlg').showModal();$('pT').focus();$('pdlg').scrollTop=0;shut=performance.now()}
 $('pOpen').onclick=function(e){e.preventDefault();location.hash='#privacy';openP()};
 $('pDone').onclick=function(){$('pdlg').close()};
+/* the page starts again empty. Other tabs of this page do too, or they would save the names again */
+twice($('pErase'),'Press again to erase',function(){try{var ks=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k===KEY||k.indexOf(KEY+'-')===0)ks.push(k)}ks.forEach(function(k){localStorage.removeItem(k)});gone=true;location.reload()}catch(e){$('pMsg').textContent='This browser is blocking storage, so nothing is saved here.'}});
 $('pdlg').addEventListener('close',function(){if(location.hash==='#privacy')try{history.replaceState(null,'',location.href.split('#')[0])}catch(e){location.hash=''}});
-window.addEventListener('hashchange',openP);openP();
+window.addEventListener('hashchange',function(){if(location.hash!=='#privacy'&&$('pdlg').open)$('pdlg').close();else openP()});openP();
 
 $('full').hidden=!document.fullscreenEnabled;
 $('full').onclick=function(){var p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(function(){})};
